@@ -504,7 +504,11 @@ table.t tr[data-go] td:first-child::after{content:'\203A';margin-left:6px;color:
 .mpp-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.mpp.ab .mpp-c{grid-template-rows:1fr}
 .mpp-in{overflow:hidden;min-height:0}.mpp.ab .mpp-in{padding-bottom:8px}
 .mpp .t{margin:0}
-@media (prefers-reduced-motion:reduce){.mpp-c,.mpp-fl{transition:none}}
+.mpv-f{cursor:pointer}.mpv-f:active td{background:var(--surf2)}.mpv-b{display:inline-flex;align-items:center;gap:6px;text-align:left;min-height:32px;color:inherit}
+.mpv-fl{flex:none;width:15px;height:15px;color:var(--tx4);transition:transform .25s ease}.mpv-f.ab .mpv-fl{transform:rotate(180deg);color:var(--a1)}.mpv-sum td{font-weight:600}
+table.t tr.mpv-x>td.mpv-td{padding:0;border:0}.mpv-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.mpv-x.ab .mpv-c{grid-template-rows:1fr}.mpv-in{overflow:hidden;min-height:0}.mpv-x.ab .mpv-in{padding:4px 2px 12px}
+tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{margin:6px 2px 0;font-size:12.5px;color:var(--tx3)}.mpv-l b{color:var(--tx)}.mpv-uno{display:block}
+@media (prefers-reduced-motion:reduce){.mpp-c,.mpp-fl,.mpv-c,.mpv-fl{transition:none}}
 </style>
 </head>
 <body>
@@ -924,9 +928,13 @@ function antHTML(c){var p=antDe(c);if(!p)return '';var E=p.evs,n=E.length,ul=E[n
  /* 29 nov 2026 · las variables, por grupo y plegadas (Ricky: «sino queda muy largo»): el encabezado dice lo principal */
  var RES={basicas:function(){return antNum(d.masa)?'peso '+antF(d.masa)+' kg':'';},pliegues:function(){return antNum(d.s6)?'Σ6 '+antF(d.s6)+' mm':'';},perimetros:function(){return antNum(d.cintura)?'cintura '+antF(d.cintura)+' cm':'';},
   composicion:function(){return antNum(d.mg)?'grasa '+antF(d.mg)+' kg':'';},diametros:function(){return '';},corregidos:function(){return '';}};
- s+='<div class="sh"><h2>Todas las variables</h2><span>tocá un grupo para abrirlo</span></div><div class="card mpa-c mpp-card">'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
+ s+='<div class="sh"><h2>Todas las variables</h2><span>tocá un grupo y una variable</span></div><div class="card mpa-c mpp-card">'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
    var nx=R.filter(function(x){var z=d[x[0]+'_z'];return antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);}).length,r=RES[g]?RES[g]():'';
-   var tab='<table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+R.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);return '<tr><td>'+esc(x[1])+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>';}).join('')+'</tbody></table>';
+   /* 29 nov 2026 · cada variable se toca y despliega ahí mismo su gráfico a lo largo de las evaluaciones (Ricky) */
+   var R2=R.slice();if(g==='pliegues'){if(antNum(d.s6))R2.push(['s6','Σ6 pliegues','mm']);if(antNum(d.s8))R2.push(['s8','Σ8 pliegues','mm']);}
+   var nc=pd?4:3,tab='<table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+R2.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4),toca=E.some(function(e){return antNum(e.d[x[0]]);}),id='mv-'+esc(c.id)+'-'+x[0];
+     return '<tr class="'+(toca?'mpv-f':'')+(/^s[68]$/.test(x[0])?' mpv-sum':'')+'"'+(toca?' data-mv="'+x[0]+'" data-mvc="'+esc(c.id)+'" data-mvg="'+G[1]+'"':'')+'><td>'+(toca?'<button type="button" class="mpv-b" aria-expanded="false" aria-controls="'+id+'"><span>'+esc(x[1])+'</span><svg class="mpv-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':esc(x[1]))+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>'+
+      (toca?'<tr class="mpv-x"><td colspan="'+nc+'" class="mpv-td"><div class="mpv-c" id="'+id+'" role="region" inert><div class="mpv-in"></div></div></td></tr>':'');}).join('')+'</tbody></table>';
    return plegable('ant-g-'+g,G[0].replace(/ \(.*\)$/,''),R.length+' medida'+(R.length===1?'':'s')+(r?' · '+r:'')+(nx?' · <b class="no">'+nx+' Z extrema'+(nx>1?'s':'')+'</b>':''),tab);}).join('')+'</div>';
  s+='<p class="muted" style="font-size:12.5px;margin:8px 4px 0">'+(mot?nm+' no ve esta evaluación en su app.':nm+' ve en su app la evaluación sin las Z, sin los textos de la ficha y sin «Para revisar» ni «Para decirle».')+'</p>';
  return s;}
@@ -941,6 +949,18 @@ var PLEG=(function(){try{return JSON.parse(localStorage.getItem('mp-pleg')||'{}'
 function plegable(k,tit,res,html){var ab=!!PLEG[k],id='pl-'+k.replace(/[^\w-]/g,'');
  return '<div class="mpp'+(ab?' ab':'')+'" data-pk="'+esc(k)+'"><button type="button" class="mpp-h" aria-expanded="'+ab+'" aria-controls="'+id+'"><span class="mpp-t"><b>'+esc(tit)+'</b><small>'+res+'</small></span><svg class="mpp-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
   '<div class="mpp-c" id="'+id+'" role="region"'+(ab?'':' inert')+'><div class="mpp-in">'+html+'</div></div></div>';}
+/* 29 nov 2026 · gráfico de una variable ISAK, desplegado debajo de su fila (sin redibujar la pantalla) */
+var ANT_UNI={};Object.keys(ANT_G).forEach(function(g){ANT_G[g][2].forEach(function(x){ANT_UNI[x[0]]=[x[1],x[2]];});});ANT_UNI.s6=['Σ6 pliegues','mm'];ANT_UNI.s8=['Σ8 pliegues','mm'];
+function antVarHTML(cid,k,tipo){var p=ANT&&ANT.ant&&ANT.ant[cid];if(!p)return '';var u=ANT_UNI[k]||[k,''],dec=u[1]==='kg'?2:1,baja=tipo==='pliegue'||k==='cintura'||/^s[68]$/.test(k),sube=tipo==='corregido';
+ var P=(p.evs||[]).filter(function(e){return antNum(e.d[k]);});if(!P.length)return '';
+ var fd=function(e,o){return antFe(e.fecha,o||{day:'numeric',month:'short'});},col=/^s[68]$|pliegue/.test(k+tipo)?'var(--cya)':'var(--a1)',a=P[P.length-1],b=P.length>1?P[P.length-2]:null,z=a.d[k+'_z'],g;
+ if(P.length>1)g=grafLinea(P.map(function(e){return Math.round(e.d[k]*100)/100;}),P.map(function(e){return fd(e);}),col,u[1],null,[],P.map(function(e){return 'Evaluación del '+fd(e,{day:'numeric',month:'short',year:'numeric'});}),{mejor:baja?'baja':sube?'sube':'',ant:'la evaluación anterior',por:'por evaluación',hint:'Tocá o deslizá el dedo sobre el gráfico para ver cada evaluación'});
+ else g='<svg class="mpv-uno" viewBox="0 0 340 92" width="100%" role="img" aria-label="'+esc(u[0])+': una sola evaluación"><line x1="30" x2="330" y1="52" y2="52" stroke="var(--line)"/><circle cx="180" cy="52" r="6" fill="'+col+'" stroke="var(--surf)" stroke-width="2"/><text x="180" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="'+col+'">'+antF(a.d[k],dec)+' '+esc(u[1])+'</text><text x="180" y="80" text-anchor="middle" font-size="11" fill="var(--tx3)">'+fd(a)+'</text></svg><p class="ghint">Con la próxima evaluación vas a ver el cambio.</p>';
+ var lin='Último <b>'+antF(a.d[k],dec)+' '+esc(u[1])+'</b> ('+fd(a)+')'+(b?' · '+antDif(a.d[k],b.d[k],dec,baja,sube)+' vs. '+fd(b):'')+(antNum(z)?' · Z '+antZ(z):'');
+ return '<div class="mpv-g">'+g+'<p class="mpv-l">'+lin+'</p></div>';}
+document.addEventListener('click',function(e){var tr=e.target.closest&&e.target.closest('tr.mpv-f');if(!tr)return;var x=tr.nextElementSibling,c=x&&x.querySelector('.mpv-c'),btn=tr.querySelector('.mpv-b');if(!c)return;
+ var ab=!x.classList.contains('ab');if(ab&&!c.firstChild.innerHTML){c.firstChild.innerHTML=antVarHTML(tr.getAttribute('data-mvc'),tr.getAttribute('data-mv'),tr.getAttribute('data-mvg'));try{animarLineas();}catch(er){}}
+ x.classList.toggle('ab',ab);tr.classList.toggle('ab',ab);if(btn)btn.setAttribute('aria-expanded',String(ab));if(ab)c.removeAttribute('inert');else c.setAttribute('inert','');});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mpp-h');if(!b)return;var w=b.parentNode,ab=!w.classList.contains('ab'),k=w.getAttribute('data-pk'),c=w.querySelector('.mpp-c');
  w.classList.toggle('ab',ab);b.setAttribute('aria-expanded',String(ab));if(ab)c.removeAttribute('inert');else c.setAttribute('inert','');
  if(ab)PLEG[k]=1;else delete PLEG[k];try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}});
