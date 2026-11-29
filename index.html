@@ -481,6 +481,20 @@ table.t tr[data-go] td:first-child::after{content:'\203A';margin-left:6px;color:
 .ar-pe .ar-dr{color:var(--vio)}
 .ar-pc b{color:var(--tx3);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px}
 .ar-ajs button[aria-pressed="true"] b i.tc{background:rgba(255,255,255,.28);color:var(--ink)}
+/* 29 nov 2026 · Antropometría (evaluación ISAK) en la ficha */
+:root{--mpa-g:#e0a03a;--mpa-m:#6e9bff;--mpa-l:#4fd1e6}html.claro{--mpa-g:#a8670b;--mpa-m:#1d4ed8;--mpa-l:#1d8fa3}
+.mpa-c{margin-top:10px}.mpa-c .ch{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}.mpa-c .ch b{font:700 15px var(--d)}.mpa-c .ch span{font-size:12px;color:var(--tx3);text-align:right}
+.mpa-rev.hay{border-color:rgba(var(--yelrgb),.45);background:linear-gradient(rgba(var(--yelrgb),.07),rgba(var(--yelrgb),.07)),var(--surf)}.mpa-rev ul,.mpa-dec{margin:4px 0 0;padding-left:18px;font-size:13.5px;line-height:1.45}.mpa-rev li,.mpa-dec li{margin:4px 0}
+.mpa-sc{display:block;width:100%;max-width:290px;height:auto;margin:6px auto 2px}
+.mpa-c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.mpa-c3 b{display:block;font:800 20px var(--d)}.mpa-c3 span{display:block;font-size:12px;font-weight:600}.mpa-c3 small{display:block;font-size:11.5px;color:var(--tx3)}.mpa-c3 em{display:block;font-style:normal;font-size:11.5px;color:var(--tx3);line-height:1.3;margin-top:4px;text-align:left}
+.mpa-dist{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;align-items:start}.mpa-sil{width:104px;height:auto}.mpa-sil path,.mpa-sil ellipse{fill:var(--surf3);stroke:var(--line2);stroke-width:1.2}
+.mpa-et{display:block;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin:2px 0 4px}.mpa-b{margin-bottom:8px}.mpa-b>div{display:flex;justify-content:space-between;font-size:13px}
+.mpa-b>i{display:block;height:6px;border-radius:99px;background:var(--surf3);margin-top:4px;overflow:hidden}.mpa-b>i>i{display:block;height:100%;border-radius:99px}
+.mpa-sr{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.mpa-sr:first-of-type{border-top:0}
+.mpa-sr>i{width:10px;height:10px;border-radius:50%;background:var(--tx4)}.mpa-sr>i.ok{background:var(--grn)}.mpa-sr>i.wa{background:var(--yel)}.mpa-sr>i.no{background:var(--red)}
+.mpa-sr small{display:block;font-size:12px;color:var(--tx3);line-height:1.3}.mpa-sr>b{text-align:right;font-size:16px}.mpa-sr>b small{display:block;font-size:11px;font-weight:500}
+.mpa-ch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mpa-ch .chip{font-size:12.5px;padding:6px 11px}
+.mpa-t td.no{color:var(--red);font-weight:700}
 </style>
 </head>
 <body>
@@ -789,7 +803,7 @@ function dietaHTML(c){var P=(c.plan||[]).filter(function(x){return String(x||'')
  return '<div class="card"><ul class="plan">'+P.map(function(l){var m=String(l).match(/^(\d{1,2}[:.]\d{2})\s*:?\s*(.*)$/);return '<li>'+(m?'<b class="num">'+esc(m[1])+'</b>'+esc(m[2]):esc(l))+'</li>';}).join('')+'</ul></div>';}
 /* tomas con al menos un dato (a veces quedan columnas vacías) */
 function tomas(c){var M=c.medidas||{},F=M.fechas||[];return F.map(function(f,i){return i;}).filter(function(i){return (M.filas||[]).some(function(r){var v=(r.valores||[])[i];return v!=null&&v!=='';});});}
-function medidasHTML(c){var M=c.medidas||{},F=M.fechas||[],T=tomas(c);if(!T.length)return '<div class="card"><div class="vacio">Sin tomas de medidas.</div></div>';
+function medidasHTML0(c){var M=c.medidas||{},F=M.fechas||[],T=tomas(c);if(!T.length)return '<div class="card"><div class="vacio">Sin tomas de medidas.</div></div>';
  var n=T.length,a=T[n-1],b=n>1?T[n-2]:-1,fd=function(i){return fFecha(fechaL(F[i]),{day:'numeric',month:'short'});};
  var hay=function(f,i){return i>=0&&(f.valores||[])[i]!=null&&f.valores[i]!=='';};var fil=(M.filas||[]).filter(function(f){return hay(f,a)||hay(f,b);});
  /* 8 nov 2026: perímetro solo si el nombre lo es (cintura, cadera, pierna, brazo…); lo demás de tu protocolo son pliegues en mm */
@@ -804,6 +818,106 @@ function medidasHTML(c){var M=c.medidas||{},F=M.fechas||[],T=tomas(c);if(!T.leng
 /* 22 nov 2026 · grupo de cada medida (8 nov: perímetro sólo si el nombre lo es; lo demás de tu protocolo son pliegues en mm) */
 function medGrupo(f){var u=f.unidad||'',nn=N(f.nombre);if(/masa corporal|peso|talla|envergadura/.test(nn))return 'Básicas';if(/humero|biestiloideo|femur|biepicond|bicondil|diametro/.test(nn))return 'Diámetros (cm)';
  if(u==='mm')return 'Pliegues (mm)';if(/perim|cintura|cadera|^pierna|brazo|muslo medio|pantorrilla$|cuello|torax|pecho|antebrazo|gemelo|muneca|tobillo/.test(nn))return 'Perímetros (cm)';return 'Pliegues (mm)';}
+/* ================= 29 nov 2026 · ANTROPOMETRÍA (evaluación ISAK) en la ficha del cliente =================
+   Pedido de Ricky: «en las apps del cliente y en mi panel debe estar las antropometrías de cada cliente, optimizadas para el
+   celular». Las fichas llegan del puente (accion=antropoProfe, con tu clave) sólo cuando cambian: profe trae antV (huella) y,
+   si no es la guardada, se piden (comprimidas) y quedan en el celular (mp-antropo). Acá va la ficha completa: con las
+   puntuaciones Z, los textos de la ficha, «Para revisar» (controles internos y valores extremos) y «Para decirle».
+   La app del cliente recibe sólo una versión recortada (sin nada de esto). */
+var K_ANT='mp-antropo', ANT=lee(K_ANT), ANTU={met:'s6'};
+function antDe(c){return c&&ANT&&ANT.ant&&ANT.ant[c.id]&&(ANT.ant[c.id].evs||[]).length?ANT.ant[c.id]:null;}
+async function antSync(){if(!CONF||!D||D.antV===undefined||antSync.on)return;            /* puente viejo (sin antV): no se toca lo guardado */
+ if(!D.antV){if(ANT){ANT=null;try{localStorage.removeItem(K_ANT);}catch(e){}render();}return;}
+ if(ANT&&ANT.v===D.antV)return;antSync.on=true;
+ try{var z=typeof DecompressionStream!=='undefined',u=CONF.url+'?accion=antropoProfe&clave='+encodeURIComponent(CONF.clave)+(z?'&z=1':'');
+  var r=await fetchT(u,{cache:'no-store',redirect:'follow'},35000),j=await r.json();if(j&&j.z)j=JSON.parse(await abrirZ(j.z));
+  if(j&&j.ok&&!j.igual){ANT={v:j.v,ant:j.ant||{}};if(!guarda(K_ANT,ANT))toast('No se pudo guardar la antropometría en el celular');renderSeguro(true);}}
+ catch(e){}
+ antSync.on=false;}
+var antNum=function(v){return typeof v==='number'&&isFinite(v);};
+var antF=function(v,d){if(!antNum(v))return '—';return new Intl.NumberFormat('es-UY',{minimumFractionDigits:d==null?0:d,maximumFractionDigits:d==null?1:d}).format(v);};
+var antFe=function(iso,o){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?esc(iso):fFecha(d,o||{day:'numeric',month:'short',year:'numeric'});};
+var antPct=function(d,k){return antNum(d[k])&&antNum(d.masa)&&d.masa>0?d[k]/d.masa*100:null;};
+var antVal=function(d,k){return k==='pmg'?antPct(d,'mg'):k==='pmu'?antPct(d,'muscular'):d[k];};
+var antZ=function(z){return antNum(z)?(z>0?'+':z<0?'−':'')+antF(Math.abs(z),2):'—';};
+function antDif(a,b,dec,baja,sube){if(!antNum(a)||!antNum(b))return '';var p=Math.pow(10,dec==null?1:dec),df=Math.round((a-b)*p)/p,cl=!df?'':baja?(df<0?'ok':'wa'):sube?(df>0?'ok':'wa'):'';
+ return '<span class="chip '+cl+'">'+(df?(df>0?'+':'−')+antF(Math.abs(df),dec==null?null:dec):'igual')+'</span>';}
+var ANT_G={basicas:['Básicas','basica',[['masa','Masa corporal','kg'],['talla','Talla','cm'],['talla_sent','Talla sentado','cm'],['envergadura','Envergadura','cm']]],
+ pliegues:['Pliegues (mm)','pliegue',[['triceps','Tríceps','mm'],['subescapular','Subescapular','mm'],['biceps','Bíceps','mm'],['cresta','Cresta ilíaca','mm'],['supraespinal','Supraespinal','mm'],['abdominal','Abdominal','mm'],['muslo_pl','Muslo','mm'],['pierna_pl','Pierna','mm']]],
+ perimetros:['Perímetros (cm)','perimetro',[['brazo_rel','Brazo relajado','cm'],['brazo_flex','Brazo flexionado y contraído','cm'],['cintura','Cintura','cm'],['caderas','Caderas','cm'],['muslo_per','Muslo medio','cm'],['pierna_per','Pierna','cm']]],
+ diametros:['Diámetros (cm)','diametro',[['humero','Húmero','cm'],['biestiloideo','Biestiloideo','cm'],['femur','Fémur','cm']]],
+ composicion:['Composición (kg)','masa',[['mg','Masa grasa (Durnin-Womersley)','kg'],['adiposo','Tejido adiposo (Kerr)','kg'],['muscular','Tejido muscular (Lee)','kg'],['oseo','Tejido óseo (Rocha)','kg'],['mlg','Masa libre de grasa','kg']]],
+ corregidos:['Perímetros corregidos (cm)','corregido',[['brazo_corr','Brazo corregido','cm'],['muslo_corr','Muslo corregido','cm'],['pierna_corr','Pierna corregida','cm']]]};
+/* = monitor/antropo/antropo.js (estadoSalud, categoria, revisarDe, msgSalud, msgSoma) */
+function antRango(r){if(!r)return null;var t=String(r).replace(/\s/g,'').replace(/,/g,'.'),m;if((m=t.match(/^<(-?[\d.]+)$/)))return {max:+m[1]};if((m=t.match(/^>(-?[\d.]+)$/)))return {min:+m[1]};if((m=t.match(/^(-?[\d.]+)-(-?[\d.]+)$/)))return {min:+m[1],max:+m[2]};return null;}
+function antEst(v,r,i){var t=N(i);if(/alto riesgo|riesgo (cardiovascular |metabolico )?alto|obesidad/.test(t))return 'no';if(/sobrepeso|moderado|bajo peso|delgadez|insuficiente/.test(t))return 'wa';var R=antRango(r);if(R&&antNum(v)&&((R.max!=null&&v>R.max)||(R.min!=null&&v<R.min)))return 'wa';return R?'ok':'';}
+var ANT_NC={endo:'endomorfia',meso:'mesomorfia',ecto:'ectomorfia'},ANT_SU={endo:'endomorfo',meso:'mesomorfo',ecto:'ectomorfo'},ANT_PR={endo:'Endo',meso:'Meso',ecto:'Ecto'};
+function antCat(d){var c=[['endo',d.endo],['meso',d.meso],['ecto',d.ecto]].sort(function(a,b){return b[1]-a[1];}),A=c[0],B=c[1],C=c[2];
+ if(A[1]-C[1]<=1)return 'Central';if(A[1]-B[1]<=0.5)return {'endo-meso':'Mesomorfo-endomorfo','ecto-meso':'Mesomorfo-ectomorfo','ecto-endo':'Endomorfo-ectomorfo'}[[A[0],B[0]].sort().join('-')];
+ if(B[1]-C[1]<=0.5)return ANT_SU[A[0]].charAt(0).toUpperCase()+ANT_SU[A[0]].slice(1)+' balanceado';return ANT_PR[B[0]]+'-'+ANT_SU[A[0]];}
+var antNiv=function(v){return v<2.75?'baja':v<5.25?'moderada':v<7.25?'alta':'muy alta';};
+function antRevisar(ev){var d=ev.d,q=[];
+ if(antNum(d.dif_brazo)&&d.dif_brazo<0)q.push('El brazo flexionado y contraído ('+antF(d.brazo_flex,1)+' cm) midió menos que el relajado ('+antF(d.brazo_rel,1)+' cm): repetir en la próxima evaluación.');
+ if(antNum(d.pierna_per)&&antNum(d.muslo_per)&&d.pierna_per>=d.muslo_per)q.push('Error seguro: perímetro de pierna ('+antF(d.pierna_per,1)+' cm) ≥ muslo medio ('+antF(d.muslo_per,1)+' cm). Afecta mesomorfia, tejido muscular y distribución muscular.');
+ if(antNum(d.humero)&&antNum(d.femur)&&d.humero>=d.femur)q.push('Error seguro: diámetro de húmero ('+antF(d.humero,1)+' cm) ≥ fémur ('+antF(d.femur,1)+' cm). Afecta la mesomorfia.');
+ Object.keys(ANT_G).forEach(function(g){var G=ANT_G[g];G[2].forEach(function(x){var z=d[x[0]+'_z'];if(antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4))q.push(x[1]+': Z '+antZ(z)+', un valor muy extremo para la referencia; vale la pena revisarlo.');});});
+ (ev.avisos||[]).forEach(function(a){q.push('Control interno: '+a+'.');});
+ (ev.ausentes||[]).forEach(function(a){q.push('La ficha no trae '+String(a).replace(/_z$/,'').replace('_',' ')+(/_z$/.test(a)?' (su Z)':'')+'.');});
+ return q;}
+var ANT_PLANO={endo:'la grasa',meso:'el músculo',ecto:'la linealidad (qué tan alargado y liviano es el cuerpo)'};
+function antDecir(d){var L=[],c=[['endo',d.endo],['meso',d.meso],['ecto',d.ecto]].sort(function(a,b){return b[1]-a[1];}),A=c[0],B=c[1],C=c[2];
+ if(antNum(d.endo)&&antNum(d.meso)&&antNum(d.ecto))L.push(A[1]-C[1]<=1?'Tu forma corporal es equilibrada: grasa, músculo y linealidad están parejos.':A[1]-B[1]<=0.5?'En tu forma corporal '+ANT_PLANO[A[0]]+' y '+ANT_PLANO[B[0]]+' están parejos y por encima de '+ANT_PLANO[C[0]]+'.':
+  ({meso:'Tu cuerpo es predominantemente muscular: tenés buen desarrollo de músculo y hueso para tu altura.',endo:'En tu forma corporal hoy lo que más pesa es la grasa en relación a tu altura.',ecto:'Tu cuerpo es más bien alargado y liviano para tu altura.'}[A[0]])+' Le sigue '+ANT_PLANO[B[0]]+'; lo más bajo es '+ANT_PLANO[C[0]]+'.');
+ if(antNum(d.ict))L.push(d.ict<0.5?'Tu cintura mide menos de la mitad de tu altura ('+antF(d.ict,2)+'): es lo saludable.':'Tu cintura mide la mitad de tu altura o un poco más ('+antF(d.ict,2)+'): es la señal a trabajar. Bajar unos centímetros de cintura reduce el riesgo para la salud.');
+ if(antNum(d.imc)){var s='Tu IMC es '+antF(d.imc,1)+(d.imc_i?' ('+d.imc_i+')':'')+'. Ojo: el IMC no distingue músculo de grasa.';if(antNum(d.muscular_z)&&d.muscular_z>=1&&d.imc>=24)s+=' En tu caso, buena parte del peso es músculo.';L.push(s);}
+ if(antNum(d.dist_grasa))L.push(d.dist_grasa<1?'Acumulás más grasa en el tronco que en brazos y piernas ('+antF(d.dist_grasa,2)+').':'Tu grasa está más en brazos y piernas que en el tronco ('+antF(d.dist_grasa,2)+').');
+ return L;}
+/* somatocarta y silueta (las del Monitor, más chicas) */
+function antSoma(d,pd){var Q=Math.sqrt(3),pts=[{x:d.ecto-d.endo,y:2*d.meso-(d.endo+d.ecto)}];if(pd&&antNum(pd.endo))pts.push({x:pd.ecto-pd.endo,y:2*pd.meso-(pd.endo+pd.ecto)});
+ var x0=-7.2,x1=7.2,y0=-9.8,y1=13.2;pts.forEach(function(p){x0=Math.min(x0,p.x-1.2);x1=Math.max(x1,p.x+1.2);y0=Math.min(y0,p.y-1.4);y1=Math.max(y1,p.y+1.6);});
+ var w=300,u=w/(x1-x0),h=(y1-y0)*u/Q,X=function(x){return (x-x0)*u;},Y=function(y){return (y1-y)*u/Q;},A=[X(-6),Y(-6)],B=[X(0),Y(12)],C=[X(6),Y(-6)],s=12*u,O=[X(0),Y(0)];
+ var e=function(v){var dx=O[0]-v[0],dy=O[1]-v[1],L=Math.hypot(dx,dy);return '<line x1="'+v[0].toFixed(1)+'" y1="'+v[1].toFixed(1)+'" x2="'+(v[0]+dx/L*s).toFixed(1)+'" y2="'+(v[1]+dy/L*s).toFixed(1)+'" stroke="var(--line2)"/>';};
+ var g=pts[1]?'<line x1="'+X(pts[1].x).toFixed(1)+'" y1="'+Y(pts[1].y).toFixed(1)+'" x2="'+X(pts[0].x).toFixed(1)+'" y2="'+Y(pts[0].y).toFixed(1)+'" stroke="var(--tx3)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="'+X(pts[1].x).toFixed(1)+'" cy="'+Y(pts[1].y).toFixed(1)+'" r="5.5" fill="var(--surf)" stroke="var(--tx3)" stroke-width="2"/>':'';
+ return '<svg class="mpa-sc" viewBox="0 0 '+w+' '+h.toFixed(1)+'" role="img" aria-label="Somatocarta"><path d="M'+A+' A'+s+','+s+' 0 0 1 '+B+' A'+s+','+s+' 0 0 1 '+C+' A'+s+','+s+' 0 0 1 '+A+' Z" fill="rgba(var(--a1rgb),.06)" stroke="var(--line2)" stroke-width="1.5"/>'+e(A)+e(B)+e(C)+
+  '<text x="'+B[0].toFixed(1)+'" y="'+(B[1]+17).toFixed(1)+'" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--mpa-m)">Mesomorfia</text><text x="'+(A[0]+6).toFixed(1)+'" y="'+(A[1]-8).toFixed(1)+'" font-size="11.5" font-weight="700" fill="var(--mpa-g)">Endomorfia</text><text x="'+(C[0]-6).toFixed(1)+'" y="'+(C[1]-8).toFixed(1)+'" text-anchor="end" font-size="11.5" font-weight="700" fill="var(--mpa-l)">Ectomorfia</text>'+
+  g+'<circle cx="'+X(pts[0].x).toFixed(1)+'" cy="'+Y(pts[0].y).toFixed(1)+'" r="8" fill="var(--a1)" stroke="var(--surf)" stroke-width="3"/></svg>';}
+var ANT_SIL={M:{h:[120,42,20,25],n:'M110,64 L130,64 L133,84 L107,84 Z',p:[['M106,86 C90,88 76,92 68,100 C70,124 74,148 80,172 L160,172 C166,148 170,124 172,100 C164,92 150,88 134,86 Z','sup',0],['M80,176 L160,176 C158,196 158,214 160,232 L80,232 C82,214 82,196 80,176 Z','cen',0],['M80,236 L160,236 C162,248 164,258 164,268 L124,276 L116,276 L76,268 C76,258 78,248 80,236 Z','cen',0],['M66,102 C56,106 50,118 48,136 C46,156 44,176 44,190 L62,192 C64,176 68,158 72,140 C74,124 72,110 66,102 Z','sup',1],['M44,194 L62,196 C60,220 56,244 52,266 L40,266 C38,244 40,218 44,194 Z','sup',1],['M76,272 L116,280 C114,310 110,340 108,366 L84,366 C80,340 76,306 76,272 Z','inf',1],['M84,370 L108,370 C108,398 106,428 104,458 L90,458 C86,428 82,398 84,370 Z','inf',1]],u:['M40,270 L52,270 C54,282 52,292 46,294 C40,292 38,282 40,270 Z','M90,462 L104,462 L109,478 L84,478 Z']},
+ F:{h:[120,42,18,24],n:'M112,64 L128,64 L131,84 L109,84 Z',p:[['M108,86 C94,88 82,92 76,100 C76,122 80,146 86,172 L154,172 C160,146 164,122 164,100 C158,92 146,88 132,86 Z','sup',0],['M86,176 L154,176 C150,196 150,214 156,232 L84,232 C90,214 90,196 86,176 Z','cen',0],['M84,236 L156,236 C164,248 170,260 170,272 L124,280 L116,280 L70,272 C70,260 76,248 84,236 Z','cen',0],['M74,102 C64,106 58,118 56,136 C54,156 52,174 52,188 L68,190 C70,174 74,156 78,140 C80,124 80,110 74,102 Z','sup',1],['M52,192 L68,194 C66,218 62,242 58,262 L46,262 C44,240 46,216 52,192 Z','sup',1],['M70,276 L116,284 C114,314 110,342 108,368 L84,368 C78,340 70,308 70,276 Z','inf',1],['M84,372 L108,372 C108,400 106,430 104,458 L90,458 C86,430 82,400 84,372 Z','inf',1]],u:['M46,266 L58,266 C60,278 58,288 52,290 C46,288 44,278 46,266 Z','M90,462 L104,462 L109,478 L84,478 Z']}};
+function antSil(fem,d){var S=ANT_SIL[fem?'F':'M'],K={sup:'ad_sup',cen:'ad_cen',inf:'ad_inf'},mx=Math.max(d.ad_sup||0,d.ad_cen||0,d.ad_inf||0)||1;
+ var pz=function(p){var v=d[K[p[1]]],st=antNum(v)?' style="fill:var(--mpa-g);fill-opacity:'+(0.2+0.8*v/mx).toFixed(2)+'"':'',a='<path d="'+p[0]+'"'+st+'/>';return p[2]?a+'<path d="'+p[0]+'" transform="matrix(-1 0 0 1 240 0)"'+st+'/>':a;};
+ return '<svg class="mpa-sil" data-sexo="'+(fem?'F':'M')+'" viewBox="0 0 240 490" role="img" aria-label="Silueta '+(fem?'femenina':'masculina')+': distribución de la grasa"><ellipse cx="'+S.h[0]+'" cy="'+S.h[1]+'" rx="'+S.h[2]+'" ry="'+S.h[3]+'"/><path d="'+S.n+'"/>'+S.u.map(function(n){return '<path d="'+n+'"/><path d="'+n+'" transform="matrix(-1 0 0 1 240 0)"/>';}).join('')+S.p.map(pz).join('')+'</svg>';}
+var ANT_MET=[['s6','Σ6 pliegues','mm',1,1,0],['pmg','% grasa','%',1,1,0],['muscular','Músculo','kg',1,0,1],['masa','Peso','kg',1,0,0],['cintura','Cintura','cm',1,1,0]];
+function antHTML(c){var p=antDe(c);if(!p)return '';var E=p.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null,fem=p.sexo==='F'||/^f/i.test((c.datos||{}).sexo||''),nm=esc(nom1(c.nombre));
+ var s='<div class="sh"><h2>Evaluación ISAK</h2><span>'+antFe(ul.fecha)+(n>1?' · '+n+' evaluaciones':'')+'</span></div>';
+ var mot=p.motivo||(p.por==='resp'?'parecido':'');   /* 29 nov 2026 · por qué la app del cliente no la ve */
+ if(mot)s+='<div class="aviso">'+(mot==='sexo'?'El sexo de la ficha («'+esc(p.nombre)+'») no coincide con el de '+nm+'. '+nm+' no la ve en su app hasta que lo revises.':
+  mot==='marca'?'La ficha «'+esc(p.nombre)+'» tiene el mismo nombre pero no está marcada como cliente. '+nm+' no la ve en su app hasta que la marques (o pongas su id) en marcas.json.':
+  'Ficha ligada por un nombre parecido («'+esc(p.nombre)+'»). '+nm+' no la ve en su app hasta que el nombre sea igual o pongas su id en marcas.json.')+'</div>';
+ var t=[['pmg','Grasa corporal','%',antNum(d.mg)?antF(d.mg,1)+' kg (Durnin-Womersley)':'',1,0],['muscular','Tejido muscular','kg',antNum(antPct(d,'muscular'))?antF(antPct(d,'muscular'),1)+' % del peso (Lee)':'',0,1],['s6','Σ6 pliegues','mm',antNum(d.s8)?'Σ8 '+antF(d.s8,1)+' mm':'',1,0],['masa','Peso','kg',(antNum(d.talla)?'talla '+antF(d.talla,1)+' cm':'')+(antNum(d.imc)?' · IMC '+antF(d.imc,1):''),0,0]];
+ s+='<div class="kp">'+t.map(function(x){var v=antVal(d,x[0]);return '<div class="card"><span>'+x[1]+'</span><b class="num">'+antF(v,1)+' <small>'+x[2]+'</small></b><small>'+x[3]+'</small>'+(pd?'<div style="margin-top:6px">'+antDif(v,antVal(pd,x[0]),1,x[4],x[5])+' <small>vs. '+antFe(pr.fecha,{day:'numeric',month:'short'})+'</small></div>':'')+'</div>';}).join('')+'</div>';
+ /* para revisar y para decirle (sólo acá: nunca van a la app del cliente) */
+ var q=antRevisar(ul);
+ s+='<div class="card mpa-c mpa-rev'+(q.length?' hay':'')+'"><div class="ch"><b>Para revisar en la próxima medición</b><span>'+(q.length?q.length+(q.length>1?' puntos':' punto'):'nada')+'</span></div>'+(q.length?'<ul>'+q.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0;font-size:13px">Sin controles internos ni valores extremos.</p>')+'</div>';
+ var dc=antDecir(d);if(dc.length)s+='<div class="card mpa-c"><div class="ch"><b>Para decirle a '+nm+'</b><span>lenguaje simple</span></div><ul class="mpa-dec">'+dc.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+ if(antNum(d.endo)&&antNum(d.meso)&&antNum(d.ecto))s+='<div class="card mpa-c"><div class="ch"><b>Somatotipo · '+esc(antCat(d))+'</b><span>'+antF(d.endo,2)+' – '+antF(d.meso,2)+' – '+antF(d.ecto,2)+'</span></div>'+antSoma(d,pd)+
+  '<div class="mpa-c3">'+['endo','meso','ecto'].map(function(k){return '<div><b style="color:var(--mpa-'+({endo:'g',meso:'m',ecto:'l'})[k]+')">'+antF(d[k],2)+'</b><span>'+ANT_NC[k]+' · '+antNiv(d[k])+'</span>'+(pd&&antNum(pd[k])?'<small>antes '+antF(pd[k],2)+'</small>':'')+(d[k+'_i']?'<em>'+esc(d[k+'_i'])+'</em>':'')+'</div>';}).join('')+'</div></div>';
+ if(antNum(d.ad_sup)||antNum(d.mu_brazo)){var bar=function(k,l,col){var v=d[k];return antNum(v)?'<div class="mpa-b"><div><span>'+l+'</span><b class="num">'+antF(v,1)+' %'+(pd&&antNum(pd[k])?' <small class="muted">('+antF(pd[k],1)+')</small>':'')+'</b></div><i><i style="width:'+Math.max(0,Math.min(100,v)).toFixed(1)+'%;background:'+col+'"></i></i></div>':'';};
+  s+='<div class="card mpa-c"><div class="ch"><b>Distribución regional</b><span>'+(antNum(d.dist_grasa)?'índice '+antF(d.dist_grasa,2):'')+'</span></div><div class="mpa-dist">'+antSil(fem,d)+'<div><span class="mpa-et" style="color:var(--mpa-g)">Tejido adiposo</span>'+bar('ad_sup','Superior','var(--mpa-g)')+bar('ad_cen','Central','var(--mpa-g)')+bar('ad_inf','Inferior','var(--mpa-g)')+
+   '<span class="mpa-et" style="color:var(--mpa-m)">Tejido muscular</span>'+bar('mu_brazo','Brazo','var(--mpa-m)')+bar('mu_muslo','Muslo','var(--mpa-m)')+bar('mu_pierna','Pierna','var(--mpa-m)')+'</div></div>'+(d.dist_grasa_i?'<p class="muted" style="font-size:12.5px;margin:8px 0 0">'+esc(d.dist_grasa_i)+'</p>':'')+'</div>';}
+ var SAL=[['ict','Índice cintura/talla',2],['icc','Índice cintura/cadera',2],['conicidad','Índice de conicidad',2],['imc','IMC',1]].filter(function(x){return antNum(d[x[0]]);});
+ if(SAL.length)s+='<div class="card mpa-c"><div class="ch"><b>Salud · semáforo de la ficha</b><span>'+SAL.filter(function(x){return antEst(d[x[0]],d[x[0]+'_r'],d[x[0]+'_i'])==='ok';}).length+' de '+SAL.length+' en verde</span></div>'+SAL.map(function(x){var st=antEst(d[x[0]],d[x[0]+'_r'],d[x[0]+'_i']);
+   return '<div class="mpa-sr"><i class="'+st+'"></i><span><b>'+x[1]+'</b><small>'+esc(d[x[0]+'_i']||'')+(d[x[0]+'_r']?' · rango '+esc(d[x[0]+'_r']):'')+'</small></span><b class="num">'+antF(d[x[0]],x[2])+(pd&&antNum(pd[x[0]])?'<small class="muted">antes '+antF(pd[x[0]],x[2])+'</small>':'')+'</b></div>';}).join('')+'</div>';
+ if(pr){var met=ANT_MET.filter(function(m){return E.filter(function(e){return antNum(antVal(e.d,m[0]));}).length>1;});
+  if(met.length){var m=met.filter(function(x){return x[0]===ANTU.met;})[0]||met[0],P=E.filter(function(e){return antNum(antVal(e.d,m[0]));});
+   s+='<div class="card mpa-c"><div class="ch"><b>Evolución · '+esc(m[1])+'</b><span>'+P.length+' evaluaciones</span></div><div class="mpa-ch">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' bl':'')+'" data-antmet="'+x[0]+'" aria-pressed="'+(x===m)+'">'+esc(x[1])+'</button>';}).join('')+'</div>'+
+    grafLinea(P.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),P.map(function(e){return antFe(e.fecha,{day:'numeric',month:'short'});}),'var(--a1)',m[2],null,[],P.map(function(e){return 'Evaluación del '+antFe(e.fecha);}),{mejor:m[4]?'baja':m[5]?'sube':'',ant:'la evaluación anterior',por:'por evaluación'})+'</div>';}}
+ s+='<div class="card mpa-c" style="padding:6px 0 4px"><table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
+   return '<tr class="g"><td colspan="'+(pd?4:3)+'">'+G[0]+'</td></tr>'+R.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);return '<tr><td>'+esc(x[1])+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>';}).join('');}).join('')+'</tbody></table></div>';
+ s+='<p class="muted" style="font-size:12.5px;margin:8px 4px 0">'+(mot?nm+' no ve esta evaluación en su app.':nm+' ve en su app la evaluación sin las Z, sin los textos de la ficha y sin «Para revisar» ni «Para decirle».')+'</p>';
+ return s;}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-antmet]');if(!b)return;ANTU.met=b.getAttribute('data-antmet');render();});
+/* la pestaña Antropometría de la ficha: la evaluación ISAK (si hay) y debajo las medidas anotadas de siempre */
+function medidasHTML(c){var a=antHTML(c),m=medidasHTML0(c);if(!a)return m;if(/Sin tomas de medidas/.test(m))return a;return a+'<div class="sh"><h2>Medidas anotadas</h2><span>peso, cintura y tomas</span></div>'+m;}
 
 V.rutinas=function(){var dow=U.dia!=null?U.dia:new Date().getDay(),lun=lunDatos(),L=sesionesDia(dow);
  var s=cab('Rutinas','Semana del '+dm(lun)+(semVieja()?' (la anterior)':''))+'<div class="semd" role="group" aria-label="Día">'+[1,2,3,4,5,6,0].map(function(i){var f=fechaDe(lun,DS[i]),n=sesionesDia(i).length;return '<button type="button" data-dia="'+i+'" aria-pressed="'+(i===dow)+'">'+D3[i]+'<b class="num">'+f.getDate()+'</b><i class="'+(n?'si':'')+'"></i></button>';}).join('')+'</div>';
@@ -840,8 +954,8 @@ V.dietas=function(){var L=CL(),con=L.filter(function(c){return (c.plan||[]).leng
 V.progreso=function(){var L=CL();return cab('Progreso','Sesiones hechas sobre planificadas, por semana')+'<div class="card" style="margin-top:8px">'+L.map(function(c){var W=semanas(c),tp=0,to=0;W.forEach(function(w){if(!w.act){tp+=w.plan;to+=w.ok;}});var mx=Math.max.apply(null,W.map(function(w){return w.plan;}).concat([1]));
   return '<button type="button" class="row" data-go="c/'+esc(c.id)+'"><span class="tx"><b>'+esc(c.nombre)+'</b><small>'+(tp?Math.round(to/tp*100)+' % de cumplimiento':'sin semanas cerradas')+'</small></span><span class="mini" style="width:120px" aria-hidden="true">'+W.map(function(w){var p=w.plan?w.ok/w.plan:0;return '<i style="height:'+Math.max(8,w.plan/mx*100)+'%;display:flex;flex-direction:column-reverse;overflow:hidden"><i class="'+(w.act?'a':p>=.8?'v':p>=.5?'m':'r')+'" style="height:'+(w.plan?Math.max(w.ok?14:0,p*100):0)+'%;min-height:0;border-radius:0;flex:none"></i></i>';}).join('')+'</span>'+I.fl+'</button>';}).join('')+'</div>'+
   '<p class="muted" style="font-size:12.5px;margin:10px 4px">Cada barra es una semana: el alto son las sesiones planificadas y el color, las hechas. Verde: 80 % o más · ámbar: la mitad · rojo: menos · azul: esta semana.</p>';};
-V.medidas=function(){var L=CL(),con=L.filter(function(c){return tomas(c).length;});
- return cab('Antropometría',con.length+' clientes con tomas')+'<div class="card" style="margin-top:8px">'+(con.map(function(c){var T=tomas(c),F=c.medidas.fechas;return filaCli(c,T.length+' toma'+(T.length===1?'':'s')+' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}),'','medidas');}).join('')||'<div class="vacio">Sin tomas.</div>')+'</div>';};
+V.medidas=function(){var L=CL(),con=L.filter(function(c){return tomas(c).length||antDe(c);}),nA=L.filter(antDe).length;   /* 29 nov 2026 · también los que sólo tienen evaluación ISAK */
+ return cab('Antropometría',con.length+' clientes con tomas'+(nA?' · '+nA+' con evaluación ISAK':''))+'<div class="card" style="margin-top:8px">'+(con.map(function(c){var T=tomas(c),F=(c.medidas||{}).fechas||[],a=antDe(c),ae=a?a.evs[a.evs.length-1]:null;return filaCli(c,(T.length?T.length+' toma'+(T.length===1?'':'s')+' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}):'sin tomas')+(ae?' · ISAK '+antFe(ae.fecha,{day:'numeric',month:'short'}):''),'','medidas');}).join('')||'<div class="vacio">Sin tomas.</div>')+'</div>';};
 V.notas=function(){var T=[];CL().forEach(function(c){(c.observaciones||[]).forEach(function(o){T.push({c:c,o:o,f:fechaObsD(c,o)});});});T.sort(function(a,b){return (b.f?+b.f:0)-(a.f?+a.f:0);});
  return cab('Notas','Observaciones de todos, de la más nueva a la más vieja')+'<div class="card" style="margin-top:8px">'+(T.slice(0,40).map(function(x){return '<div class="nota"><small>'+esc(x.c.nombre)+' · '+(/^semana/i.test(String(x.o.fecha||''))?esc(fechaObs(x.c,x.o)):x.f?fFecha(x.f,{day:'numeric',month:'short'}):esc(x.o.fecha||''))+'</small>'+esc(x.o.texto)+'</div>';}).join('')||'<div class="vacio">Sin observaciones.</div>')+'</div>';};
 
@@ -1715,7 +1829,8 @@ async function actualizar(silencio){if(U.leyendo||!CONF)return;if(!navigator.onL
   else{j.chequeado=j.leido;D=j;cambio=true;if(!guarda(K_DATOS,D))toast('No se pudo guardar en el celular');else if(!silencio)toast('Datos actualizados');limpiarEnviados();}}
  catch(e){if(!silencio)toast(e.message&&!/fetch|network|load/i.test(e.message)?e.message:'No hay conexión con el puente');}
  try{sincPagosMon();}catch(e){}
- U.leyendo=false;if(!silencio)render();else renderSeguro(cambio);}
+ U.leyendo=false;if(!silencio)render();else renderSeguro(cambio);
+ try{antSync();}catch(e){}}   /* 29 nov 2026 · antropometría: sólo si cambió su huella */
 /* 12 nov 2026 · se actualiza solo (pedido de Ricky: lo que se cambia en el Monitor o en la app del cliente tiene que aparecer
    sin tocar nada): al abrir, al volver a la app, al recuperar internet y cada minuto mientras está a la vista. Si nada cambió,
    el puente responde «igual» y casi no gasta datos. Sólo baja datos: lo que anotás acá se sigue mandando con Actualizar. */
@@ -1888,7 +2003,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
  if(a==='abrir'){PREF.abrir=!PREF.abrir;guarda(K_PREF,PREF);render();return;}
  if(a==='tema'){var cl=!document.documentElement.classList.contains('claro');document.documentElement.classList.toggle('claro',cl);try{localStorage.setItem('mp-tema',cl?'claro':'oscuro');}catch(e){}
   var m=document.querySelector('meta[name=theme-color]');if(m)m.content=cl?'#f3f5f9':'#0b1524';render();return;}
- if(a==='salir'){if(!confirm('¿Borrar los datos y la conexión de este celular?'))return;try{localStorage.removeItem(K_CONF);localStorage.removeItem(K_DATOS);localStorage.removeItem(K_CHEQ);}catch(e){}CONF=null;D=null;location.hash='';render();return;}
+ if(a==='salir'){if(!confirm('¿Borrar los datos y la conexión de este celular?'))return;try{localStorage.removeItem(K_CONF);localStorage.removeItem(K_DATOS);localStorage.removeItem(K_CHEQ);localStorage.removeItem(K_ANT);}catch(e){}CONF=null;D=null;ANT=null;location.hash='';render();return;}
  if(a==='copiar'){var c=U.cod||'';(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(function(){toast('Código copiado');},function(){prompt('Copiá el código:',c);});return;}
  if(a==='aqui'){U.aqui=true;var tx=U.cod;history.replaceState(null,'','#/conectar');U.cod=tx;conectar(decod(tx));return;}
  if(a==='conectar'){var cf=decod(($('#cod')||{}).value)||(function(){var u=(($('#url')||{}).value||'').trim(),k=(($('#cla')||{}).value||'').trim();return u&&k?{url:u,clave:k}:null;})();conectar(cf);}
@@ -1897,7 +2012,7 @@ async function conectar(cf){var E=$('#err'),B=document.querySelector('[data-act=
  if(!cf){if(E)E.textContent='Ese código no se reconoce. Copialo de nuevo desde el Monitor.';return;}
  if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(cf.url)&&!/^http:\/\/localhost/.test(cf.url)){if(E)E.textContent='La URL del puente tiene que terminar en /exec.';return;}
  if(E)E.textContent='';if(B){B.disabled=true;B.textContent='Bajando tus datos…';}
- try{var j=await bajar(cf,null);j.chequeado=j.leido;CONF=cf;D=j;guarda(K_CONF,CONF);guarda(K_DATOS,D);try{sincPagosMon();}catch(e){}history.replaceState(null,'','#/');render();toast('Listo: tus datos ya están en el celular');}
+ try{var j=await bajar(cf,null);j.chequeado=j.leido;CONF=cf;D=j;guarda(K_CONF,CONF);guarda(K_DATOS,D);try{sincPagosMon();}catch(e){}history.replaceState(null,'','#/');render();toast('Listo: tus datos ya están en el celular');try{antSync();}catch(e){}}
  catch(e){if(E)E.textContent=e.message&&!/fetch|network|load/i.test(e.message)?e.message:'No hay conexión con el puente. Probá de nuevo en un rato.';if(B){B.disabled=false;B.textContent='Conectar y bajar los datos';}}}
 document.addEventListener('input',function(ev){if(ev.target.id==='q'){U.q=ev.target.value;var r=ruta();if(r.v==='clientes'){var pos=ev.target.selectionStart;render();var q=$('#q');q.focus();try{q.setSelectionRange(pos,pos);}catch(e){}}}});
 
