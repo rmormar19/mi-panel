@@ -409,8 +409,10 @@ input,textarea,select,input.in,textarea.wab,.minin{font-size:16px!important}
 .dsem>summary{list-style:none;cursor:pointer}.dsem>summary::-webkit-details-marker{display:none}
 .dsem>summary .fl{transition:transform .2s}.dsem[open]>summary .fl{transform:rotate(180deg)}
 .dsem[open]>summary{border-bottom-color:transparent}.dsr{padding:0 0 12px;border-bottom:1px solid var(--line)}
-/* 11 nov 2026 · «Antropometría» no entra en un recuadro chico: se corta en dos renglones con guion */
-.mas .tile b{overflow-wrap:break-word;hyphens:manual;line-height:1.1}
+/* 29 nov 2026 · «Antropometría» entera en un renglón (Ricky): las seis tarjetas con la misma letra, que se achica con el
+   ancho; debajo de 375 px la grilla pasa a 2 columnas */
+.mas .tile{padding:11px 10px}.mas .tile b{white-space:nowrap;line-height:1.15;font-size:min(13.5px,calc(((100vw - 48px) / 3 - 20px) / 7.4))}
+@media (max-width:374px){.mas{grid-template-columns:repeat(2,1fr)}.mas .tile b{font-size:13.5px}}
 /* 11 nov 2026 · ficha → Progreso */
 /* 22 nov 2026 · Antropometría: cada medida se toca para ver su gráfico */
 table.t tr[data-go]{cursor:pointer;-webkit-tap-highlight-color:transparent}table.t tr[data-go]:active td{background:var(--surf2)}
@@ -495,6 +497,14 @@ table.t tr[data-go] td:first-child::after{content:'\203A';margin-left:6px;color:
 .mpa-sr small{display:block;font-size:12px;color:var(--tx3);line-height:1.3}.mpa-sr>b{text-align:right;font-size:16px}.mpa-sr>b small{display:block;font-size:11px;font-weight:500}
 .mpa-ch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mpa-ch .chip{font-size:12.5px;padding:6px 11px}
 .mpa-t td.no{color:var(--red);font-weight:700}
+.mpp-card{padding:2px 16px}.mpp{border-top:1px solid var(--line)}.mpp:first-child{border-top:0}
+.mpp-h{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 0;text-align:left}
+.mpp-t{flex:1;min-width:0}.mpp-t b{display:block;font:700 14.5px var(--d)}.mpp-t small{display:block;font-size:12.5px;color:var(--tx3);margin-top:1px}.mpp-t small b.no{display:inline;font:inherit;font-weight:700;color:var(--red)}
+.mpp-fl{flex:none;width:20px;height:20px;color:var(--tx3);transition:transform .25s ease}.mpp.ab .mpp-fl{transform:rotate(180deg)}
+.mpp-c{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.mpp.ab .mpp-c{grid-template-rows:1fr}
+.mpp-in{overflow:hidden;min-height:0}.mpp.ab .mpp-in{padding-bottom:8px}
+.mpp .t{margin:0}
+@media (prefers-reduced-motion:reduce){.mpp-c,.mpp-fl{transition:none}}
 </style>
 </head>
 <body>
@@ -672,7 +682,7 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
   tile('rutinas','rut','Rutinas',sesSem+' en la semana')+
   tile('progreso','prog','Progreso',K.pc!=null?K.pc+' %':'sin datos')+
   tile('dietas','diet','Dietas',dietas+' plan'+(dietas===1?'':'es'))+
-  tile('medidas','med','Antropo&shy;metría',medir?medir+' para medir':'al día')+
+  tile('medidas','med','Antropometría',medir?medir+' para medir':'al día')+
   tile('notas','nota','Notas','recientes')+'</div>';
  return s;};
 function tile(go,ic,t,sub,num,cls){return '<button type="button" class="tile '+(cls||'')+'" data-go="'+go+'">'+I[ic]+(num!=null?'<em class="num">'+num+'</em>':'')+'<b>'+t+'</b><span>'+sub+'</span></button>';}
@@ -911,13 +921,29 @@ function antHTML(c){var p=antDe(c);if(!p)return '';var E=p.evs,n=E.length,ul=E[n
   if(met.length){var m=met.filter(function(x){return x[0]===ANTU.met;})[0]||met[0],P=E.filter(function(e){return antNum(antVal(e.d,m[0]));});
    s+='<div class="card mpa-c"><div class="ch"><b>Evolución · '+esc(m[1])+'</b><span>'+P.length+' evaluaciones</span></div><div class="mpa-ch">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' bl':'')+'" data-antmet="'+x[0]+'" aria-pressed="'+(x===m)+'">'+esc(x[1])+'</button>';}).join('')+'</div>'+
     grafLinea(P.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),P.map(function(e){return antFe(e.fecha,{day:'numeric',month:'short'});}),'var(--a1)',m[2],null,[],P.map(function(e){return 'Evaluación del '+antFe(e.fecha);}),{mejor:m[4]?'baja':m[5]?'sube':'',ant:'la evaluación anterior',por:'por evaluación'})+'</div>';}}
- s+='<div class="card mpa-c" style="padding:6px 0 4px"><table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
-   return '<tr class="g"><td colspan="'+(pd?4:3)+'">'+G[0]+'</td></tr>'+R.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);return '<tr><td>'+esc(x[1])+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>';}).join('');}).join('')+'</tbody></table></div>';
+ /* 29 nov 2026 · las variables, por grupo y plegadas (Ricky: «sino queda muy largo»): el encabezado dice lo principal */
+ var RES={basicas:function(){return antNum(d.masa)?'peso '+antF(d.masa)+' kg':'';},pliegues:function(){return antNum(d.s6)?'Σ6 '+antF(d.s6)+' mm':'';},perimetros:function(){return antNum(d.cintura)?'cintura '+antF(d.cintura)+' cm':'';},
+  composicion:function(){return antNum(d.mg)?'grasa '+antF(d.mg)+' kg':'';},diametros:function(){return '';},corregidos:function(){return '';}};
+ s+='<div class="sh"><h2>Todas las variables</h2><span>tocá un grupo para abrirlo</span></div><div class="card mpa-c mpp-card">'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
+   var nx=R.filter(function(x){var z=d[x[0]+'_z'];return antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);}).length,r=RES[g]?RES[g]():'';
+   var tab='<table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+R.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);return '<tr><td>'+esc(x[1])+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>';}).join('')+'</tbody></table>';
+   return plegable('ant-g-'+g,G[0].replace(/ \(.*\)$/,''),R.length+' medida'+(R.length===1?'':'s')+(r?' · '+r:'')+(nx?' · <b class="no">'+nx+' Z extrema'+(nx>1?'s':'')+'</b>':''),tab);}).join('')+'</div>';
  s+='<p class="muted" style="font-size:12.5px;margin:8px 4px 0">'+(mot?nm+' no ve esta evaluación en su app.':nm+' ve en su app la evaluación sin las Z, sin los textos de la ficha y sin «Para revisar» ni «Para decirle».')+'</p>';
  return s;}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-antmet]');if(!b)return;ANTU.met=b.getAttribute('data-antmet');render();});
 /* la pestaña Antropometría de la ficha: la evaluación ISAK (si hay) y debajo las medidas anotadas de siempre */
-function medidasHTML(c){var a=antHTML(c),m=medidasHTML0(c);if(!a)return m;if(/Sin tomas de medidas/.test(m))return a;return a+'<div class="sh"><h2>Medidas anotadas</h2><span>peso, cintura y tomas</span></div>'+m;}
+function medidasHTML(c){var a=antHTML(c),m=medidasHTML0(c);if(!a)return m;if(/Sin tomas de medidas/.test(m))return a;
+ var T=tomas(c),F=(c.medidas||{}).fechas||[];
+ return a+'<div class="card mpp-card" style="margin-top:14px">'+plegable('ant-med','Medidas anotadas',T.length+' toma'+(T.length===1?'':'s')+(T.length?' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}):''),m.replace(/^<div class="card">/,'<div>'))+'</div>';}
+/* 29 nov 2026 · plegables (encabezado que abre/cierra con una flecha que gira y un deslizamiento corto). Arrancan plegados;
+   lo que dejaste abierto se recuerda en este celular (mp-pleg). Abrir/cerrar no redibuja la pantalla. */
+var PLEG=(function(){try{return JSON.parse(localStorage.getItem('mp-pleg')||'{}')||{};}catch(e){return {};}})();
+function plegable(k,tit,res,html){var ab=!!PLEG[k],id='pl-'+k.replace(/[^\w-]/g,'');
+ return '<div class="mpp'+(ab?' ab':'')+'" data-pk="'+esc(k)+'"><button type="button" class="mpp-h" aria-expanded="'+ab+'" aria-controls="'+id+'"><span class="mpp-t"><b>'+esc(tit)+'</b><small>'+res+'</small></span><svg class="mpp-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+  '<div class="mpp-c" id="'+id+'" role="region"'+(ab?'':' inert')+'><div class="mpp-in">'+html+'</div></div></div>';}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.mpp-h');if(!b)return;var w=b.parentNode,ab=!w.classList.contains('ab'),k=w.getAttribute('data-pk'),c=w.querySelector('.mpp-c');
+ w.classList.toggle('ab',ab);b.setAttribute('aria-expanded',String(ab));if(ab)c.removeAttribute('inert');else c.setAttribute('inert','');
+ if(ab)PLEG[k]=1;else delete PLEG[k];try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}});
 
 V.rutinas=function(){var dow=U.dia!=null?U.dia:new Date().getDay(),lun=lunDatos(),L=sesionesDia(dow);
  var s=cab('Rutinas','Semana del '+dm(lun)+(semVieja()?' (la anterior)':''))+'<div class="semd" role="group" aria-label="Día">'+[1,2,3,4,5,6,0].map(function(i){var f=fechaDe(lun,DS[i]),n=sesionesDia(i).length;return '<button type="button" data-dia="'+i+'" aria-pressed="'+(i===dow)+'">'+D3[i]+'<b class="num">'+f.getDate()+'</b><i class="'+(n?'si':'')+'"></i></button>';}).join('')+'</div>';
