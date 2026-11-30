@@ -497,6 +497,7 @@ table.t tr[data-go] td:first-child::after{content:'\203A';margin-left:6px;color:
 .mpa-sr small{display:block;font-size:12px;color:var(--tx3);line-height:1.3}.mpa-sr>b{text-align:right;font-size:16px}.mpa-sr>b small{display:block;font-size:11px;font-weight:500}
 .mpa-ch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mpa-ch .chip{font-size:12.5px;padding:6px 11px}
 .mpa-t td.no{color:var(--red);font-weight:700}
+.molmp{padding:2px 16px}.molmp .molr{align-items:flex-start}.molmp .molr:last-child{border-bottom:0}.molmp .molr .chip{flex:none;margin-top:2px}.molmp .moln{display:block;font-size:13px;color:var(--tx2);margin-top:3px;overflow-wrap:anywhere}.molmp .mpp{border-top:1px solid var(--line)}
 .mpp-card{padding:2px 16px}.mpp{border-top:1px solid var(--line)}.mpp:first-child{border-top:0}
 .mpp-h{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 0;text-align:left}
 .mpp-t{flex:1;min-width:0}.mpp-t b{display:block;font:700 14.5px var(--d)}.mpp-t small{display:block;font-size:12.5px;color:var(--tx3);margin-top:1px}.mpp-t small b.no{display:inline;font:inherit;font-weight:700;color:var(--red)}
@@ -721,7 +722,7 @@ V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);
  return cab('Clientes',L.length+' clientes')+'<input class="buscar" type="search" id="q" placeholder="Buscar cliente" value="'+esc(U.q)+'" autocomplete="off" aria-label="Buscar cliente">'+
   '<div class="tabs" role="group" aria-label="Filtro">'+[['act','Activos'],['aus','De viaje o en pausa'],['todos','Todos']].map(function(f){return '<button type="button" data-filtro="'+f[0]+'" aria-pressed="'+(U.filtro===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
   '<button type="button" class="sec ncli" data-act="nuevoCli">+ Nuevo cliente</button>'+altasPendHTML()+
-  '<div class="card" id="lista">'+(vis.map(function(c){var e=c.estado&&ESTADO[c.estado.e],obj=(c.datos||{}).objetivos||'';return filaCli(c,(e&&c.estado.e!=='activo'?'<span class="'+e[1]+'">'+e[0]+'</span> · ':'')+esc(txtObj(obj)||'Sin objetivo cargado'),pagoDe(c)+dots(c));}).join('')||'<div class="vacio">Nadie con ese nombre.</div>')+'</div>'+(vis.length&&!q?'<div class="lg2 pt"><span><i class="ok"></i>Hecho</span><span><i class="fa"></i>Faltó</span><span><i class="sm"></i>Sin marcar</span><span><i class="hoy"></i>Hoy</span><span><i class="pl"></i>Planificado</span></div>':'');};
+  '<div class="card" id="lista">'+(vis.map(function(c){var e=c.estado&&ESTADO[c.estado.e],obj=(c.datos||{}).objetivos||'';return filaCli(c,(e&&c.estado.e!=='activo'?'<span class="'+e[1]+'">'+e[0]+'</span> · ':'')+esc(txtObj(obj)||'Sin objetivo cargado'),(molFuertes(c).length?'<span class="chip no" title="Molestia fuerte (4 o 5 de 5)">Molestia</span>':'')+pagoDe(c)+dots(c));}).join('')||'<div class="vacio">Nadie con ese nombre.</div>')+'</div>'+(vis.length&&!q?'<div class="lg2 pt"><span><i class="ok"></i>Hecho</span><span><i class="fa"></i>Faltó</span><span><i class="sm"></i>Sin marcar</span><span><i class="hoy"></i>Hoy</span><span><i class="pl"></i>Planificado</span></div>':'');};
 
 /* ================= 29 nov 2026 · Ficha del cliente rediseñada (Ricky eligió la mezcla de los bocetos 6 + 1) =================
    Arriba, la semana como eje: los 7 días con su estado, ‹ › para ir a otras semanas y el día elegido (hoy, de entrada) con la
@@ -736,6 +737,7 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  var cb=cobros(),pg=(cb.L||[]).filter(function(z){return z.c&&z.c.id===c.id;})[0],e=c.estado&&ESTADO[c.estado.e];
  var vh=ausente(c)?viajeHasta(c):null;
  var s=cab(esc(c.nombre),(e?'<span class="'+e[1]+'">'+(c.estado.e==='viaje'?'✈ ':'')+e[0]+(vh?' hasta el '+dm(vh):'')+'</span> · ':'')+esc(txtObj(d.objetivos)||'Sin objetivo'));
+ var mfz=molFuertes(c);if(mfz.length)s+='<div class="aviso molav" role="note"><span><b>Molestia fuerte</b> · '+mfz.map(function(m){return esc(molNom(m))+' '+(+m.nivel||0)+' de 5 (desde el '+molF(m.fecha)+')';}).join(' · ')+'</span></div>';   /* 30 nov 2026 · molestias */
  /* 14 nov 2026 · el texto del estado sólo mientras está de viaje o en pausa (no el «Retoma…» una vez decidido) */
  if(c.estado&&c.estado.txt&&/^(viaje|pausa|ausente)$/.test(c.estado.e)&&!vh)s+='<div class="aviso az">'+esc(c.estado.txt)+'</div>';
  /* 14 nov 2026 · volvió de un viaje o una pausa: con reentrada (bloque nuevo desde esta semana) o donde quedó. Lo aplica el Monitor. */
@@ -750,6 +752,7 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  /* el link de una pestaña vieja (desde Medidas, Dietas, el buscador…) abre su plegable, una vez por visita */
  var kT=FTAB[tab];if(kT&&U.fAbre!==location.hash){U.fAbre=location.hash;if(!PLEG[kT]){PLEG[kT]=1;try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}}}
  var SW=semanasCli(c);s+=fichaSemHTML(c,sm,SW,vh);
+ s+=molFichaHTML(c);   /* 30 nov 2026 · molestias: las abiertas a la vista y las cerradas plegadas */
  var pc=tp?Math.round(to/tp*100):null,P=(c.plan||[]).filter(function(x){return String(x||'').trim();}).length,nO=(c.observaciones||[]).length,mesT=cap1(MES[new Date().getMonth()]);
  s+='<div class="card mpp-card fpl">'+
   fPleg('f-sem','Últimas semanas',(pc!=null?'cumplimiento '+pc+' % · ':'')+'hechas / planificadas',function(){return barrasSem(W);})+
@@ -760,6 +763,23 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
   fPleg('f-cob','Cobro',(pg?(pg.pago?'<span class="ok">Pagó</span>':'<span class="wa">Debe</span>')+' · '+mesT+(pg.cuota?' · '+usd(pg.cuota):''):gymC?'Lo cubre el sueldo del gimnasio':mesT+' · sin cuota en Mi negocio'),function(){return fichaCobroHTML(c,pg,gymC,mesT);})+
   '</div>';
  return s;};
+/* 30 nov 2026 · MOLESTIAS (fin de sesión, etapa 2): lo que el cliente anota en su app al terminar la sesión (c.molestias, del
+   puente con lo que el Monitor todavía no aplicó encima). Las abiertas se ven en la ficha y las cerradas en un plegable; una de
+   4 o 5 de 5 avisa en la cabecera de la ficha, en Avisos (Resumen) y con una etiqueta en Clientes. Sólo se miran: las cierra el
+   cliente («Ya no me duele») o vos desde el Monitor. Zonas = MOL_ZONAS del puente. */
+var MOLZ={cuello:['Cuello',0],hombro:['Hombro',1],codo:['Codo',1],muneca:['Muñeca',1],espalda:['Espalda baja',0],cadera:['Cadera',1],rodilla:['Rodilla',1],tobillo:['Tobillo',1]};
+function molZ(k){return Object.prototype.hasOwnProperty.call(MOLZ,k)?MOLZ[k]:null;}
+function molNom(m){var z=m?molZ(m.zona):null;if(!z)return 'Molestia';var a=/^(Muñeca|Cadera|Rodilla|Espalda)/.test(z[0])?'a':'o';return z[0]+(z[1]&&m.lado==='izq'?' izquierd'+a:z[1]&&m.lado==='der'?' derech'+a:'');}
+function molDe(c){return (Array.isArray(c&&c.molestias)?c.molestias:[]).filter(function(m){return m&&typeof m==='object'&&m.id&&molZ(m.zona);});}
+function molAb(c){return molDe(c).filter(function(m){return m.estado!=='cerrada';});}
+function molFuertes(c){return molAb(c).filter(function(m){return +m.nivel>=4;});}
+var molF=function(iso){var p=String(iso||'').split('-');return p.length===3?(+p[2])+'/'+(+p[1]):'';};
+function molFila(m){var ab=m.estado!=='cerrada',n=+m.nivel||0;
+ return '<div class="row molr"><span class="tx"><b>'+esc(molNom(m))+'</b><small>Anotada el '+molF(m.fecha)+(m.ejercicio?' · en '+esc(m.ejercicio):'')+(ab?'':' · cerrada el '+molF(m.fechaCierre)+(m.cerro==='entrenador'?' por vos':' por '+(m.cerro==='cliente'?'el cliente':'—')))+'</small>'+(m.nota?'<span class="moln">“'+esc(m.nota)+'”</span>':'')+'</span><span class="chip '+(ab?(n>=4?'no':n===3?'wa':'bl'):'')+'">'+n+' de 5</span></div>';}
+function molFichaHTML(c){var L=molDe(c);if(!L.length)return '';var ab=L.filter(function(m){return m.estado!=='cerrada';}),ce=L.filter(function(m){return m.estado==='cerrada';}).reverse();
+ return '<div class="sh"><h2>Molestias</h2><span>'+(ab.length?ab.length+(ab.length===1?' abierta':' abiertas'):'ninguna abierta')+'</span></div><div class="card molmp">'+
+  (ab.length?ab.map(molFila).join(''):'<div class="vacio" style="padding:14px 10px">Ninguna abierta.</div>')+
+  (ce.length?plegable('f-molh','Cerradas',ce.length+(ce.length===1?' molestia':' molestias')+' · la última el '+molF(ce[0].fechaCierre||ce[0].fecha),'<div>'+ce.map(molFila).join('')+'</div>'):'')+'</div>';}
 /* un plegable de la ficha: el contenido se arma recién al abrirlo (o al pintar, si quedó abierto) */
 function fPleg(k,tit,res,fn){FLZ[k]=fn;return plegable(k,tit,res,PLEG[k]?fn():'').replace('<div class="mpp','<div data-lz="1" class="mpp');}
 function fichaDatosHTML(c){var d=c.datos||{},s='';
@@ -1602,18 +1622,19 @@ function gruposMP(c,R,lunR){var RG=c.regionesEj||{},act=lunR==null,P={},H={},Fu=
  return {plan:plan,hechos:plan.filter(function(r){return H[r];}),falta:falta,sinDia:falta.filter(function(r){return !Fu[r];}),pend:pend};}
 var yG=function(a){return a.length>1?a.slice(0,-1).join(', ')+' y '+a[a.length-1]:(a[0]||'');};
 /* 8 nov 2026 · avisos agrupados por cliente y ordenados: faltas, sin marcar, cobros, medidas y estados */
-function avisos(){var G={no:[],sm:[],cob:[],med:[],est:[],env:[]},L=CL(),diasTx=function(a){return yG(a.map(function(x){return DS[x].toLowerCase();}));};
+function avisos(){var G={no:[],sm:[],cob:[],med:[],est:[],env:[],mol:[]},L=CL(),diasTx=function(a){return yG(a.map(function(x){return DS[x].toLowerCase();}));};
  if(COLA.length)G.env.push({t:COLA.length+' cambio'+(COLA.length===1?'':'s')+' sin enviar',s:'Se mandan solos apenas haya internet · tocá para mandarlos ya',go:'sync'});
  L.forEach(function(c){var sm=semana(c),fa=sm.filter(function(x){return x.e==='fa'&&!x.local;}).map(function(x){return x.i;}),gr=!semVieja()&&!ausente(c)?gruposMP(c).sinDia:[],p=[];
   if(fa.length)p.push(fa.length>1?'faltó '+fa.length+' veces: '+yG(fa.map(function(x){return D3[x].toLowerCase();})):'faltó el '+DS[fa[0]].toLowerCase());
   if(gr.length)p.push('le falta '+yG(gr).toLowerCase()+(fa.length?'':' y no tiene otro día pautado'));
   if(p.length)G.no.push({c:c,t:nom1(c.nombre),s:cap1(p.join(' · ')),go:'c/'+c.id,n:fa.length});
   var sn=sm.filter(function(x){return x.e==='sm';}).map(function(x){return x.i;});if(sn.length)G.sm.push({c:c,t:nom1(c.nombre),s:cap1(diasTx(sn)),go:'turno'});});
+ L.forEach(function(c){var f=molFuertes(c);if(f.length)G.mol.push({c:c,t:nom1(c.nombre),s:'Molestia fuerte: '+f.map(function(m){return molNom(m).toLowerCase()+' '+(+m.nivel||0)+' de 5';}).join(', '),go:'c/'+c.id});});   /* 30 nov 2026 · molestias */
  G.no.sort(function(a,b){return b.n-a.n;});
  var cb=cobros();if(!cb.sin&&cb.pend.length&&new Date().getDate()>=5)G.cob.push({t:yG(cb.pend.map(function(x){return nom1(x.nombre);})),s:usd(cb.pend.reduce(function(a,x){return a+x.cuota;},0))+' sin cobrar',go:'cobros'});
  L.forEach(function(c){if(ausente(c))return;var T=tomas(c);if(!T.length)return;var f=fechaL(c.medidas.fechas[T[T.length-1]]),sem=Math.floor((Date.now()-f)/(7*864e5));if(sem>=8)G.med.push({c:c,t:nom1(c.nombre),s:'Le toca medirse · última: '+dm(f)+' (hace '+sem+' semanas)',go:'c/'+c.id+'/medidas'});});
  L.forEach(function(c){var e=c.estado&&c.estado.e;if(e==='viaje'||e==='pausa'){var vh=viajeHasta(c);G.est.push({c:c,t:nom1(c.nombre),s:(e==='viaje'?'De viaje':'En pausa')+(vh?' hasta el '+dm(vh):''),go:'c/'+c.id});}if(e==='retoma')G.est.push({c:c,t:nom1(c.nombre),s:'Retoma esta semana',go:'c/'+c.id});});
- return [['env','Sin enviar','bl'],['no','Faltas','no'],['sm','Sin marcar','wa'],['cob','Cobros','wa'],['med','Antropometría','vi'],['est','Viajes y retomas','bl']].map(function(g){return {k:g[0],t:g[1],cls:g[2],L:G[g[0]]};}).filter(function(g){return g.L.length;});}
+ return [['env','Sin enviar','bl'],['mol','Molestias','no'],['no','Faltas','no'],['sm','Sin marcar','wa'],['cob','Cobros','wa'],['med','Antropometría','vi'],['est','Viajes y retomas','bl']].map(function(g){return {k:g[0],t:g[1],cls:g[2],L:G[g[0]]};}).filter(function(g){return g.L.length;});}
 V.resumen=function(){var L=CL(),cerr=U.rsem===1,h=+hoy0(),s=cab('Resumen semanal','Semana del '+dm(cerr?new Date(+lunDatos()-7*864e5):lunDatos()),false);
  s+='<div class="tabs" role="group"><button type="button" data-rsem="0" aria-pressed="'+!cerr+'">Esta semana</button><button type="button" data-rsem="1" aria-pressed="'+cerr+'">La que cerró</button></div>';
  var lunR=cerr?+lunDatos()-7*864e5:+lunDatos(),filas=[],plan=0,ok=0,fal=[],sube=0,nEj=0,conSab=false,conDom=false;
