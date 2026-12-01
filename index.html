@@ -654,7 +654,9 @@ function cumplSem(){var plan=0,ok=0;CL().forEach(function(c){semana(c).forEach(f
 function semana(c){var lun=lunDatos();return [1,2,3,4,5,6,0].map(function(i){var d=rutinaLocal(c).filter(function(x){return iDia(x.dia)===i;})[0],f=fechaDe(lun,DS[i]),e=est(d,f),lo=tiene(d)?estLocal(c.id,ymd(f)):null;
   if(lo)e=lo.v==='verde'?'ok':lo.v==='rojo'?'fa':'li';return {i:i,d:d,f:f,e:e,local:lo};});}
 /* hora según el Horario de su ficha ("16hs", "Mar 16:00, Jue 15:00") */
-function horaDe(c,dow){var h=String((c.datos||{}).horario||''),re=/(lun|mar|mi[eé]|jue|vie|s[aá]b|dom)[a-zé]*\.?\s*(\d{1,2})(?::(\d{2}))?/gi,m,por={},n=0;
+/* 30 nov 2026: primero la hora del día de esta semana (la que pone el Monitor con «Mover de día u hora»), igual que el Monitor y la app; si no tiene, la del horario de la ficha */
+function horaDe(c,dow){var dH=rutinaLocal(c).filter(function(x){return x&&iDia(x.dia)===dow&&x.hora;})[0],mH=dH&&String(dH.hora).match(/^\s*(\d{1,2})(?::(\d{2}))?/);if(mH)return String(+mH[1])+(mH[2]&&mH[2]!=='00'?':'+mH[2]:'');
+ var h=String((c.datos||{}).horario||''),re=/(lun|mar|mi[eé]|jue|vie|s[aá]b|dom)[a-zé]*\.?\s*(\d{1,2})(?::(\d{2}))?/gi,m,por={},n=0;
  while((m=re.exec(h))){por[iDia(m[1])]=m[2]+(m[3]&&m[3]!=='00'?':'+m[3]:'');n++;}
  if(por[dow]!=null)return por[dow];if(n)return null;var g=h.match(/(\d{1,2})(?::(\d{2}))?/);return g?g[1]+(g[2]&&g[2]!=='00'?':'+g[2]:''):null;}
 var horaNum=function(h){if(!h)return 99;var p=String(h).split(':');return +p[0]+(+p[1]||0)/60;};
