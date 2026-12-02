@@ -534,6 +534,43 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .strip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:360px){.strip span{font-size:9.5px}}
 @media (prefers-reduced-motion:reduce){.fani{animation:none}.fsem button{transition:none}}
+/* 2 dic 2026 · Inicio en una sola pantalla (Ricky: «quiero que esté todo en la misma pantalla del celular»). El Inicio ocupa
+   justo el alto de la pantalla (menos la barra de abajo y las zonas seguras): todo queda fijo y sólo la lista de «Hoy» se
+   achica y se desliza por dentro, arrancando en el que sigue. Con Novedades abiertas, la página crece y se desliza como antes. */
+.ini1{display:flex;flex-direction:column;height:calc(100vh - var(--st) - 8px - var(--navh) - var(--sb) - 18px);height:calc(100dvh - var(--st) - 8px - var(--navh) - var(--sb) - 18px)}
+.ini1>*{flex:none}
+.ini1 .top{padding:2px 0}
+.ini1 .estado{margin:2px 0 2px}
+.ini1 .sh{margin:8px 2px 6px}
+.ini1 .sh button{padding:14px 4px;margin:-14px -4px}
+.ini1 .hoyc{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 14px;overflow:hidden}
+.hoyl{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;scrollbar-width:none}
+.hoyl::-webkit-scrollbar{display:none}
+.hoyl.fa-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
+.hoyl.fa-t{-webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px)}
+.hoyl.fa-t.fa-b{-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 30px),transparent)}
+.hoyl .row{min-height:46px;padding:5px 0;gap:10px}
+.hoyl .row .hr{font-size:14px;min-width:38px}
+.hoyl .row .ini{width:30px;height:30px;font-size:11.5px}
+.hoyl .row .tx b{font-size:14.5px;line-height:1.25}
+.hoyl .row .tx small{font-size:11.5px;line-height:1.25;-webkit-line-clamp:1}
+.hoyl .row .chip{flex:none}
+.hoyl .row.sig .hr{color:var(--a1)}
+.ini1 .novw{margin-top:4px}
+.ini1 .novt{min-height:44px;margin:0 2px;align-items:center}
+.ini1 .k2i{margin-top:6px;gap:8px}
+.ini1 .k2i .card{padding:8px 12px 9px;border-radius:18px}
+.ini1 .k2i span,.ini1 .k2i small{font-size:11.5px;line-height:1.3}
+.ini1 .k2i b{font-size:20px;line-height:1.15;margin-top:1px}
+.ini1 .mas{gap:6px}
+.ini1 .mas .tile{padding:8px 10px;border-radius:14px;gap:1px}
+.ini1 .mas .tile svg{width:17px;height:17px}
+.ini1 .mas .tile b{margin-top:3px}
+.ini1 .mas .tile span{line-height:1.3}
+/* con Novedades abiertas, o en una pantalla muy baja (celular acostado), vuelve a ser una página que se desliza */
+.ini1:has(.novw.ab){height:auto}
+.ini1:has(.novw.ab) .hoyl{max-height:282px}
+@media (max-height:560px){.ini1{height:auto}.ini1 .hoyl{max-height:282px}}
 </style>
 </head>
 <body>
@@ -692,15 +729,19 @@ function dots(c){return '<span class="dots" aria-hidden="true">'+semana(c).filte
 V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesDia(dow),cb=cobros(),activos=L.filter(function(c){return !ausente(c);}).length,K=cumplSem();
  var dietas=L.filter(function(c){return (c.plan||[]).length;}).length,medir=L.filter(function(c){if(ausente(c))return false;var T=tomas(c);if(!T.length)return false;return (Date.now()-new Date(c.medidas.fechas[T[T.length-1]]))/(7*864e5)>=8;}).length;
  var sesSem=0;L.forEach(function(c){sesSem+=semana(c).filter(function(x){return x.e!=='de'&&x.e!=='li';}).length;});
- var s='<div class="top"><span class="av">R</span><div><h1>Hola, Ricky</h1><p>'+activos+' activos'+(L.length-activos?' · '+(L.length-activos)+' de viaje o en pausa':'')+'</p></div><div class="der"><button type="button" class="ib'+(U.leyendo?' gira':'')+'" data-act="sync" aria-label="Actualizar datos">'+I.sync+'</button><button type="button" class="ib" data-go="ajustes" aria-label="Ajustes">'+I.aj+'</button></div></div>'+lineaEstado();
+ var s='<div class="ini1"><div class="top"><span class="av">R</span><div><h1>Hola, Ricky</h1><p>'+activos+' activos'+(L.length-activos?' · '+(L.length-activos)+' de viaje o en pausa':'')+'</p></div><div class="der"><button type="button" class="ib'+(U.leyendo?' gira':'')+'" data-act="sync" aria-label="Actualizar datos">'+I.sync+'</button><button type="button" class="ib" data-go="ajustes" aria-label="Ajustes">'+I.aj+'</button></div></div>'+lineaEstado();
  /* 1 · lo de hoy arriba */
  s+='<div class="sh"><h2>Hoy · '+DS[dow].toLowerCase()+' '+dm(new Date())+'</h2>'+(hoyS.length?'<button type="button" data-go="turno">Ver turno</button>':'')+'</div>';
- s+='<div class="card">'+(hoyS.length?hoyS.map(function(x){var e=x.s.e;return filaCli(x.c,esc(gTxt(x.s.d.grupo))+(ausente(x.c)?' · '+ESTADO[x.c.estado.e][0].toLowerCase():''),'<span class="chip '+ESCH[e]+'">'+ESTX[e]+'</span>').replace('<span class="ini"','<span class="hr num">'+(x.h||'—')+'</span><span class="ini"');}).join(''):'<div class="vacio">'+(semVieja()?'Actualizá para ver las sesiones de esta semana.':'Nadie entrena hoy.')+'</div>')+'</div>';
+ /* 2 dic 2026 · la lista de hoy se desliza por dentro y arranca en el que sigue (el primero de esta hora o después; si ya
+    pasaron todos, el último). Los que ya pasaron quedan arriba. */
+ var hN=new Date().getHours(),sigI=-1;hoyS.forEach(function(x,i){if(sigI<0&&x.h&&Math.floor(horaNum(x.h))>=hN)sigI=i;});if(sigI<0)sigI=hoyS.length-1;
+ s+='<div class="card hoyc"><div class="hoyl">'+(hoyS.length?hoyS.map(function(x,i){var e=x.s.e;return filaCli(x.c,esc(gTxt(x.s.d.grupo))+(ausente(x.c)?' · '+ESTADO[x.c.estado.e][0].toLowerCase():''),'<span class="chip '+ESCH[e]+'">'+ESTX[e]+'</span>').replace('class="row"','class="row'+(i===sigI?' sig':'')+'"').replace('<span class="ini"','<span class="hr num">'+(x.h||'—')+'</span><span class="ini"');}).join(''):'<div class="vacio">'+(semVieja()?'Actualizá para ver las sesiones de esta semana.':'Nadie entrena hoy.')+'</div>')+'</div></div>';
  /* 14 nov 2026 · Novedades: lo último que anotaron tus clientes en la app (peso, notas, sesiones…), aunque el Monitor esté cerrado */
  var NV=((D&&D.nov)||[]).filter(function(x){return porId(x.cid);}).slice(-6).reverse();
  /* 15 nov 2026 · Ricky: «las novedades, con un deslizante para poder verlas o minimizarlas». Se abre y se cierra con el
     título (queda como lo dejaste) y, cerradas, dicen cuántas hay y cuántas son nuevas desde la última vez que las abriste. */
- var abN=true,visN=0;try{abN=localStorage.getItem('mp-nov-ab')!=='0';visN=+localStorage.getItem('mp-nov-visto')||0;}catch(e){}
+ /* 2 dic 2026 · arrancan plegadas (una sola línea), así el Inicio entra en una pantalla; abiertas, la página crece */
+ var abN=false,visN=0;try{abN=localStorage.getItem('mp-nov-ab')==='1';visN=+localStorage.getItem('mp-nov-visto')||0;}catch(e){}
  var nuN=NV.filter(function(x){return +new Date(x.t)>visN;}).length;if(abN&&NV.length)try{localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(e){}
  if(NV.length)s+='<div class="novw'+(abN?' ab':'')+'"><button type="button" class="sh novt" data-novt aria-expanded="'+abN+'" aria-controls="novc"><h2>Novedades</h2><span class="novn">'+(nuN&&!abN?'<i>'+nuN+' nueva'+(nuN===1?'':'s')+'</i>':'')+'<em>'+(abN?'últimos 3 días':NV.length+' en 3 días')+'</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="novc" id="novc"><div><div class="card nov">'+NV.map(function(x){var c=porId(x.cid);return '<button type="button" class="row" data-go="c/'+esc(c.id)+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(nom1(c.nombre))+' '+esc(x.txt)+'</b><small>'+hace(new Date(x.t).toISOString())+'</small></span></button>';}).join('')+'</div></div></div></div>';
  /* 2 · la semana y lo que falta cobrar */
@@ -714,8 +755,12 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
   tile('progreso','prog','Progreso',K.pc!=null?K.pc+' %':'sin datos')+
   tile('dietas','diet','Dietas',dietas+' plan'+(dietas===1?'':'es'))+
   tile('medidas','med','Antropometría',medir?medir+' para medir':'al día')+
-  tile('notas','nota','Notas','recientes')+'</div>';
+  tile('notas','nota','Notas','recientes')+'</div></div>';
  return s;};
+/* la lista de hoy: degradé arriba y abajo cuando hay más para deslizar */
+function hoyFade(t){if(!t)return;var m=t.scrollHeight-t.clientHeight;t.classList.toggle('fa-t',m>1&&t.scrollTop>2);t.classList.toggle('fa-b',m>1&&m-t.scrollTop>2);}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('hoyl'))hoyFade(t);},true);
+window.addEventListener('resize',function(){hoyFade($('.hoyl'));});
 function tile(go,ic,t,sub,num,cls){return '<button type="button" class="tile '+(cls||'')+'" data-go="'+go+'">'+I[ic]+(num!=null?'<em class="num">'+num+'</em>':'')+'<b>'+t+'</b><span>'+sub+'</span></button>';}
 
 V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);},aus:ausente,todos:function(){return true;}};
@@ -1935,7 +1980,10 @@ function render0(){var r=ruta(),v=$('#v');
  /* 18 nov 2026 · fluidez: si la pantalla que está a la vista queda igual (la vuelta del minuto sin cambios, un toque que no cambia nada),
     no se reemplaza: no se frena el desplazamiento, no se cierran los días abiertos ni se vuelven a animar los gráficos */
  var f=V[r.v]||V[''],hoja=hojaHTML(),y=scrollY,mismo=U.ultV===location.hash;GRAF={};GRAFn=0;var html=f.apply(null,r.a),igual=mismo&&html===U.ultHTML&&!!v.firstChild;
- if(!igual)v.innerHTML=html;U.ultHTML=html;$('#nb').hidden=false;U.ultV=location.hash;
+ /* 2 dic 2026 · la lista de hoy del Inicio: si se repinta la misma pantalla queda donde la dejaste; si se entra, arranca en el que sigue */
+ var hl0=mismo&&!igual?v.querySelector('.hoyl'):null,hlT=hl0?hl0.scrollTop:null;
+ if(!igual)v.innerHTML=html;U.ultHTML=html;
+ var hl=igual?null:v.querySelector('.hoyl');if(hl){if(hlT!=null)hl.scrollTop=hlT;else{var hs0=hl.querySelector('.sig');hl.scrollTop=hs0&&hs0.previousElementSibling?Math.max(0,hs0.offsetTop-14):0;}hoyFade(hl);}$('#nb').hidden=false;U.ultV=location.hash;
  var tp=igual?null:v.querySelector('.tabs [aria-pressed="true"]'),tb=tp&&tp.parentNode;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=Math.max(0,tp.getBoundingClientRect().left-tb.getBoundingClientRect().left+tb.scrollLeft-(tb.clientWidth-tp.offsetWidth)/2);
  var hj=$('#hoja'),habia=!!hj.innerHTML;if(hoja&&!habia){var tt=$('#toast');if(tt&&tt.classList.contains('conb')){tt.classList.remove('on','conb');U.deshacer=null;}}var shA=habia&&hj._h===U.hoja&&hj.querySelector('.sheet'),stA=shA?shA.scrollTop:0;hj.innerHTML=hoja;hj._h=U.hoja;if(shA){var shN=hj.querySelector('.sheet');if(shN)shN.scrollTop=stA;}hj.classList.toggle('nueva',!!hoja&&!habia);   /* 12 nov 2026 · la ventana no vuelve arriba al tocar algo adentro (el 2.º toque de «Quitar ejercicio» caía en otro lado) */document.body.style.overflow=hoja?'hidden':'';
  if(igual)return;
@@ -2173,7 +2221,10 @@ window.MP={render:render,actualizar:actualizar,datos:function(){return D;},seman
 <script>
 /* 15 nov 2026 · Novedades plegables: abre y cierra sin redibujar la pantalla (así se ve el deslizamiento) */
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-novt]');if(!t)return;var w=t.closest('.novw');if(!w)return;
- var ab=!w.classList.contains('ab');w.classList.toggle('ab',ab);t.setAttribute('aria-expanded',String(ab));
+ var ab=!w.classList.contains('ab');
+ /* 2 dic 2026 · Inicio en una pantalla: al abrirlas la lista de hoy queda del mismo alto y la página crece */
+ var hl=document.querySelector('.hoyl');if(hl){if(ab)hl.style.maxHeight=hl.clientHeight+'px';else hl.style.maxHeight='';}
+ w.classList.toggle('ab',ab);t.setAttribute('aria-expanded',String(ab));
  try{localStorage.setItem('mp-nov-ab',ab?'1':'0');if(ab)localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(er){}
  var em=t.querySelector('.novn em'),n=w.querySelectorAll('.nov .row').length;if(em)em.textContent=ab?'últimos 3 días':n+' en 3 días';var i=t.querySelector('.novn i');if(i&&ab)i.remove();
  try{if(navigator.vibrate)navigator.vibrate(8);}catch(er){}});
