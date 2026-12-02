@@ -571,6 +571,12 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .ini1:has(.novw.ab){height:auto}
 .ini1:has(.novw.ab) .hoyl{max-height:282px}
 @media (max-height:560px){.ini1{height:auto}.ini1 .hoyl{max-height:282px}}
+/* 2 dic 2026 · agregar series o ejercicios a un día que ya pasó (o a hoy) desde la ficha */
+.hej .s{align-items:center}
+.hej .s .hsx{display:inline-flex;gap:5px;margin-left:auto;flex:none;background:none;border:0;padding:0;border-radius:0}.hsb{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px dashed var(--line2);background:transparent;color:var(--tx2);font:700 20px/1 var(--d);display:inline-flex;align-items:center;justify-content:center}
+.hsb.mas1{color:var(--a1);border-color:rgba(var(--a1rgb),.55)}
+.fdp .agej{width:100%;margin:10px 0 2px;min-height:44px}
+.agrir{margin-top:2px}
 </style>
 </head>
 <body>
@@ -740,8 +746,10 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
  var NV=((D&&D.nov)||[]).filter(function(x){return porId(x.cid);}).slice(-6).reverse();
  /* 15 nov 2026 · Ricky: «las novedades, con un deslizante para poder verlas o minimizarlas». Se abre y se cierra con el
     título (queda como lo dejaste) y, cerradas, dicen cuántas hay y cuántas son nuevas desde la última vez que las abriste. */
- /* 2 dic 2026 · arrancan plegadas (una sola línea), así el Inicio entra en una pantalla; abiertas, la página crece */
- var abN=false,visN=0;try{abN=localStorage.getItem('mp-nov-ab')==='1';visN=+localStorage.getItem('mp-nov-visto')||0;}catch(e){}
+ /* 2 dic 2026 · arrancan SIEMPRE plegadas (una sola línea), así el Inicio entra en una pantalla. Abrirlas vale mientras estás
+    en el Inicio (aunque se repinte); al irte y volver, o al recargar, arrancan plegadas otra vez. Antes se guardaba abiertas/
+    plegadas en mp-nov-ab («0» = plegadas, cualquier otro = abiertas): ya no se usa y se borra, así nadie queda abierto de arranque. */
+ var abN=!!window.__novAb,visN=0;try{localStorage.removeItem('mp-nov-ab');visN=+localStorage.getItem('mp-nov-visto')||0;}catch(e){}
  var nuN=NV.filter(function(x){return +new Date(x.t)>visN;}).length;if(abN&&NV.length)try{localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(e){}
  if(NV.length)s+='<div class="novw'+(abN?' ab':'')+'"><button type="button" class="sh novt" data-novt aria-expanded="'+abN+'" aria-controls="novc"><h2>Novedades</h2><span class="novn">'+(nuN&&!abN?'<i>'+nuN+' nueva'+(nuN===1?'':'s')+'</i>':'')+'<em>'+(abN?'últimos 3 días':NV.length+' en 3 días')+'</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="novc" id="novc"><div><div class="card nov">'+NV.map(function(x){var c=porId(x.cid);return '<button type="button" class="row" data-go="c/'+esc(c.id)+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(nom1(c.nombre))+' '+esc(x.txt)+'</b><small>'+hace(new Date(x.t).toISOString())+'</small></span></button>';}).join('')+'</div></div></div></div>';
  /* 2 · la semana y lo que falta cobrar */
@@ -873,7 +881,10 @@ function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U
   (!c.regionesEj?'':'<button type="button" class="scb'+(hx.local&&hx.local.sc||hx.d.soloCardio?' on':'')+'" data-sc="'+esc(c.id)+'|'+hx.i+'">'+(hx.local&&hx.local.sc||hx.d.soloCardio?'✓ ':'')+'🏃 Hizo solo cardio</button>')+
   (hx.local&&hx.local.pend?'<p class="muted" style="font-size:12.5px;margin:8px 0 0">Guardado en el celular · se manda solo al Monitor en unos segundos.</p>':'')+'</div>';
  else if(+x.f<=h0)s+='<div class="hde"><button type="button" class="sec'+(x.e==='ok'?' on':'')+'" data-act="hest" data-v="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'|verde">✓ Hecho</button><button type="button" class="sec'+(x.e==='fa'?' on fa':'')+'" data-act="hest" data-v="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'|rojo">✕ Faltó</button></div>';
- s+=hejHTML(c,w,prev,x,E,iso)+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+'</div>';
+ /* 2 dic 2026 · Ricky: «quiero poder agregar series o ejercicios desde mi app de entrenador el día anterior». En un día que ya
+    pasó de la semana en curso (y en hoy): + / − serie en cada ejercicio y «+ Agregar ejercicio». En una semana que ya cerró, no. */
+ var ed=puedeAgregar(w,x)&&!cardioSolo(x.d);
+ s+=hejHTML(c,w,prev,x,E,iso,ed)+(ed?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.i+'">+ Agregar ejercicio</button>':'')+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+'</div>';
  return s+(E.length?'<p class="fhint">Tocá una serie para corregir peso, reps o RIR. Llega al Monitor y a la app del cliente.</p>':'')+'</section>';}
 /* 12 nov 2026 · altas y bajas desde el celular: van al Monitor (y de ahí a Mi negocio y a la app) al tocar Actualizar */
 function altasPend(){return COLA.concat(ENVI).filter(function(x){return x.d&&x.d.tipo==='altaCliente'&&!porId(x.cid);});}
@@ -932,11 +943,16 @@ function serieVista(cid,iso,e,n){var z=seriesDe(e)[n-1]||{},r=buscaK(corK(cid,is
 function semLbl(w){var f=w.lun;return w.act?'Esta semana':f.getDate()+'/'+(f.getMonth()+1);}
 function kgTop(e,c){var b=null;seriesDe(e||{}).forEach(function(s){if(s.tipo==='aprox')return;var k=PESOS.aKg(s.peso,e.nombre,grEj(c.id,e.nombre));if(k!=null&&(b==null||k>b))b=k;});return b;}
 /* los ejercicios de un día con la comparación con la semana anterior (▲ / ▼ / nuevo) y las series que se tocan para corregir */
-function hejHTML(c,w,prev,x,E,iso){return E.map(function(e,ei){var pe=null,pd=null;if(prev)prev.R.forEach(function(d){(d.ejercicios||[]).forEach(function(z){if(z&&z.nombre&&N(z.nombre)===N(e.nombre)){if(iDia(d.dia)===x.i)pd=z;else if(!pe)pe=z;}});});pe=pd||pe;
+/* 2 dic 2026 · se puede agregar a ese día si es de la semana que corre (con los datos de esta semana), ya pasó o es hoy, y la
+   semana no está cerrando (el cierre es el domingo a las 22:00: ahí el Monitor archiva la semana) */
+function cierreYa(ts){return Date.now()>=+lunesCal(new Date(ts))+6*864e5+22*36e5;}
+function puedeAgregar(w,x){return !!(w&&w.act&&!semVieja()&&x&&+x.f<=+hoy0()&&tiene(x.d)&&!cierreYa(+x.f));}
+function hejHTML(c,w,prev,x,E,iso,ed){return E.map(function(e,ei){var pe=null,pd=null;if(prev)prev.R.forEach(function(d){(d.ejercicios||[]).forEach(function(z){if(z&&z.nombre&&N(z.nombre)===N(e.nombre)){if(iDia(d.dia)===x.i)pd=z;else if(!pe)pe=z;}});});pe=pd||pe;
     var a=pe?kgTop(pe,c):null,h=kgTop(e,c),dl=a!=null&&h!=null?Math.round((h-a)*10)/10:null;
     return '<div class="ej hej"><b>'+esc(acentos(e.nombre))+'</b>'+(dl!=null?'<small class="'+(dl>0?'ok':dl<0?'wa':'muted')+'">'+(dl>0?'▲ +'+PESOS.fmt(dl)+' kg':dl<0?'▼ '+PESOS.fmt(dl)+' kg':'= igual')+'</small>':pe?'':'<small class="muted">nuevo</small>')+
      '<div class="s">'+seriesDe(e).map(function(_,q){var v=serieVista(c.id,iso,e,q+1),z=v.s,tg={aprox:'Ap',rp:'RP',fallo:'F',neg:'N',cluster:'C'}[z.tipo]||(z.drops&&z.drops.length?'D':'');
-      return '<button type="button" class="hs'+(v.cor?' cor':'')+(x.e==='ok'?' h':'')+'" data-act="hser" data-v="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'|'+ei+'|'+(q+1)+'">'+(tg?'<i>'+tg+'</i>':'')+esc(z.peso||'—')+' × '+esc(PESOS.repsRota(z.reps)?'—':(z.reps||'—'))+(z.rir!==''&&z.rir!=null?' · RIR '+esc(z.rir):'')+esc(dropTx(z))+'</button>';}).join('')+'</div></div>';}).join('');}
+      return '<button type="button" class="hs'+(v.cor?' cor':'')+(x.e==='ok'?' h':'')+'" data-act="hser" data-v="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'|'+ei+'|'+(q+1)+'">'+(tg?'<i>'+tg+'</i>':'')+esc(z.peso||'—')+' × '+esc(PESOS.repsRota(z.reps)?'—':(z.reps||'—'))+(z.rir!==''&&z.rir!=null?' · RIR '+esc(z.rir):'')+esc(dropTx(z))+'</button>';}).join('')+
+      (ed?'<span class="hsx">'+((e.series||[]).length>1?'<button type="button" class="hsb" data-act="hsn" data-v="'+esc(c.id)+'|'+x.i+'|'+ei+'|-1" aria-label="Quitar la última serie de '+esc(acentos(e.nombre))+'">−</button>':'')+'<button type="button" class="hsb mas1" data-act="hsn" data-v="'+esc(c.id)+'|'+x.i+'|'+ei+'|1" aria-label="Agregar una serie a '+esc(acentos(e.nombre))+'">+</button></span>':'')+'</div></div>';}).join('');}
 function rutinaHTML(c){var W=semanasCli(c),wi=0;W.forEach(function(w,k){if(+w.lun===+U.semH)wi=k;});var w=W[wi],prev=W[wi+1];
  var fin=new Date(+w.lun+6*864e5),rg=w.lun.getDate()+'/'+(w.lun.getMonth()+1)+' al '+fin.getDate()+'/'+(fin.getMonth()+1);
  var s='<div class="semnav"><button type="button" data-act="hsem" data-v="'+(W[wi+1]?+W[wi+1].lun:'')+'"'+(W[wi+1]?'':' disabled')+' aria-label="Semana anterior">‹</button><span><b>'+(w.act?'Esta semana':'Semana del '+w.lun.getDate()+'/'+(w.lun.getMonth()+1))+'</b><small>'+rg+'</small></span><button type="button" data-act="hsem" data-v="'+(wi>0?+W[wi-1].lun:'')+'"'+(wi>0?'':' disabled')+' aria-label="Semana siguiente">›</button></div>';
@@ -1492,8 +1508,8 @@ function hojaHTML(){var h=U.hoja;if(!h)return '';var s='';
    '<label class="l" for="ncI">Empieza</label><input id="ncI" class="in" type="date" value="'+esc(h.ini||hoyISO())+'">'+
    (h.err?'<p class="wa" style="margin:10px 2px 0;font-size:13px">'+esc(h.err)+'</p>':'')+
    '<button type="button" class="pri" style="margin-top:14px" data-act="g-nuevoCli">Guardar en el celular</button>';}
- if(h.t==='agregar'){var cA2=porId(h.cid);
-  s='<h3>Agregar ejercicio</h3><p class="muted" style="margin:2px 0 12px;font-size:13px">'+esc(nom1(cA2.nombre))+' · '+esc(h.dia)+'. Va al final de la sesión.</p>'+
+ if(h.t==='agregar'){var cA2=porId(h.cid),xA2=h.pas?semana(cA2).filter(function(z){return z.i===h.i;})[0]:null;
+  s='<h3>Agregar ejercicio</h3><p class="muted" style="margin:2px 0 12px;font-size:13px">'+esc(nom1(cA2.nombre))+' · '+(xA2?DS[xA2.i].toLowerCase()+' '+dm(xA2.f)+'. Queda anotado en ese día, al final de la sesión.':esc(h.dia)+'. Va al final de la sesión.')+'</p>'+
    (h.sg&&h.sg.length?'<div class="qn sug" style="margin-bottom:10px">'+h.sg.map(function(n,k){return '<button type="button" data-h="asug|'+k+'" aria-pressed="'+(N(n)===N(h.nn||''))+'">'+esc(acentos(n))+'</button>';}).join('')+'</div>':'')+
    '<label class="l" for="hejn">'+(h.sg&&h.sg.length?'U otro':'Ejercicio')+'</label><input id="hejn" class="in" list="ejlist" autocomplete="off" placeholder="Ej.: Curl martillo" value="'+esc(h.nn||'')+'">'+listaEj()+
    '<div class="stp"><div><span class="l">Series</span><div class="stc"><button type="button" data-h="as|-1" aria-label="Una serie menos">−</button><b>'+h.ns+'</b><button type="button" data-h="as|1" aria-label="Una serie más">+</button></div></div>'+
@@ -1502,6 +1518,8 @@ function hojaHTML(){var h=U.hoja;if(!h)return '';var s='';
     /* 14 nov 2026 · como en el Monitor: kg, lb o placas, con la equivalencia; tocar otra unidad convierte el peso */
     return '<span class="l">Peso</span><div class="stc ajp"><button type="button" data-h="ap|-1" aria-label="Bajar peso">−</button><input id="hejpn" class="jin" placeholder="Sin peso" autocomplete="off" aria-label="Peso" value="'+esc(h.np||'')+'"><button type="button" data-h="ap|1" aria-label="Subir peso">+</button></div>'+
      '<div class="aju" id="hejaju">'+ajuAgr(h,nmP,h.np||'')+'</div>';})()+
+   /* 2 dic 2026 · en un día que ya pasó, lo que hizo: también el RIR (opcional) */
+   (h.pas?'<span class="l">RIR · cuántas le sobraban (opcional)</span><div class="rir agrir">'+['0','1','2','3','4'].map(function(r){return '<button type="button" data-h="rir|'+r+'" aria-pressed="'+(h.rir===r)+'">'+r+'</button>';}).join('')+'</div>':'')+
    '<button type="button" class="pri" style="margin-top:12px" data-act="g-agr">Agregar</button><p class="muted" style="font-size:12px;text-align:center;margin:8px 0 0">Se manda solo al Monitor en unos segundos</p>';}
  if(h.t==='cardio'){var cC=porId(h.cid),sC=semana(cC),xC=sC.filter(function(z){return z.i===h.i;})[0],frz=(xC.d&&(xC.d.ejercicios||[]).filter(function(e){return e&&e.nombre;}).length)?xC.d:null;
   s='<h3>Solo cardio</h3><p class="muted" style="margin:2px 0 12px;font-size:13px">'+esc(nom1(cC.nombre))+' · '+DS[h.i].toLowerCase()+' '+dm(xC.f)+'. Hizo cardio en vez de fuerza: el día cuenta como entrenado.</p>'+
@@ -1993,7 +2011,8 @@ function render0(){var r=ruta(),v=$('#v');
  v.style.animation='none';void v.offsetWidth;v.style.animation='';}
 function ir(go){if(/^#\/c\//.test(location.hash))FY[location.hash]=scrollY;var h='#/'+go;if(location.hash===h){render();return;}location.hash=h;window.scrollTo(0,0);}
 var FPILA=[location.hash];   /* 29 nov 2026 · para saber si se volvió atrás (y devolver la ficha a donde estaba) */
-window.addEventListener('hashchange',function(){var h=location.hash;U.fAtras=FPILA.length>1&&FPILA[FPILA.length-2]===h;if(U.fAtras)FPILA.pop();else{FPILA.push(h);if(FPILA.length>60)FPILA.shift();}if(!/^#\/c\//.test(h))U.fAbre=null;render();window.scrollTo(0,0);fichaIr();});
+window.addEventListener('hashchange',function(){var h=location.hash;window.__novAb=false;   /* 2 dic 2026 · Novedades: al cambiar de pantalla vuelven plegadas */
+ U.fAtras=FPILA.length>1&&FPILA[FPILA.length-2]===h;if(U.fAtras)FPILA.pop();else{FPILA.push(h);if(FPILA.length>60)FPILA.shift();}if(!/^#\/c\//.test(h))U.fAbre=null;render();window.scrollTo(0,0);fichaIr();});
 /* la ficha al llegar: atrás → donde estaba; link de una pestaña → su plegable a la vista */
 function fichaIr(){var r=ruta(),h=location.hash;if(r.v!=='c')return;if(U.fAtras&&FY[h]!=null){window.scrollTo(0,FY[h]);return;}var k=FTAB[r.a[1]],e=k&&document.querySelector('[data-pk="'+k+'"]');if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-70));}
 var toastT;function toast(t,uids){var e=$('#toast');U.deshacer=uids&&uids.length?uids:null;e.textContent=t;if(U.deshacer){var b=document.createElement('button');b.type='button';b.dataset.act='deshacer';b.textContent='Deshacer';e.appendChild(b);}
@@ -2064,7 +2083,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
  if(d.quitar){COLA=COLA.filter(function(x){return x.uid!==d.quitar;});guarda(K_COLA,COLA);if(!COLA.length)U.hoja=null;render();return;}
  if(d.agr){var pg2=d.agr.split('|'),cG2=porId(pg2[0]),xG2=cG2&&semana(cG2).filter(function(z){return z.i===+pg2[1];})[0];if(!xG2)return;
   var enD=(xG2.d.ejercicios||[]).filter(function(z){return z.nombre;}).map(function(z){return z.nombre;}),GM=mapaGrupos(),gD=[];enD.forEach(function(n){var g=(cG2.regionesEj||{})[n]||GM[N(n)];if(g&&gD.indexOf(g)<0)gD.push(g);});
-  U.hoja={t:'agregar',cid:pg2[0],i:+pg2[1],dia:xG2.d.dia,ns:3,nr:10,nn:'',np:'',sg:gD.length?sugeridos(cG2,null,gD,enD,8):[]};render();if(!U.hoja.sg.length)setTimeout(function(){var f=$('#hejn');if(f)f.focus();},50);return;}
+  if(semVieja()||cierreYa(+xG2.f)){toast('Esa semana ya cerró: no se le puede agregar');return;}
+  U.hoja={t:'agregar',cid:pg2[0],i:+pg2[1],dia:xG2.d.dia,ns:3,nr:10,nn:'',np:'',pas:+xG2.f<+hoy0(),rir:null,sg:gD.length?sugeridos(cG2,null,gD,enD,8):[]};render();if(!U.hoja.sg.length)setTimeout(function(){var f=$('#hejn');if(f)f.focus();},50);return;}
  if(d.ser){var ps2=d.ser.split('|'),cR=porId(ps2[0]),xR=cR&&semana(cR).filter(function(z){return z.i===+ps2[1];})[0],eR=xR&&(xR.d.ejercicios||[]).filter(function(e){return e.nombre;})[+ps2[2]],nR=+ps2[3];if(!eR)return;
   var kR=serK(cR.id,ymd(xR.f),eR.nombre,nR),bR=buscaK(kR);
   if(bR&&bR.pend){COLA=COLA.filter(function(x){return x.k!==kR;});guarda(K_COLA,COLA);render();toast('Serie '+nR+' sin marcar');return;}
@@ -2164,9 +2184,22 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
   U.hoja=null;render();toast('Guardado en el celular');return;}
  if(a==='g-agr'){var Ha=U.hoja,nmA=(($('#hejn')||{}).value||'').trim(),pA=(($('#hejpn')||{}).value||'').trim();pA=PESOS.prolijo(pA,Ha.nu||PESOS.uniDe(pA,nmA,grEj(Ha.cid,nmA)));if(!nmA){toast('Escribí el nombre del ejercicio');return;}
   var cAg=porId(Ha.cid),xAg=semana(cAg).filter(function(z){return z.i===Ha.i;})[0],EA=(xAg.d.ejercicios||[]).filter(function(e){return e.nombre;});
-  if(EA.some(function(e){return N(e.nombre)===N(nmA);})){toast('Ese ejercicio ya está en la sesión');return;}
+  /* 2 dic 2026 · «+» entre dos ejercicios = superserie: se agregan los dos, uno detrás del otro, y se unen */
+  var NA=nmA.split(/\s+\+\s+/).map(function(z){return z.trim();}).filter(Boolean);
+  if(NA.some(function(n,k){return EA.some(function(e){return N(e.nombre)===N(n);})||NA.slice(0,k).some(function(m){return N(m)===N(n);});})){toast('Ese ejercicio ya está en la sesión');return;}
   var ser=[];for(var q3=0;q3<Ha.ns;q3++)ser.push({reps:String(Ha.nr),peso:pA});
-  var n5=COLA.length;editarEj(Ha.cid,Ha.i,Ha.dia,'agregar',EA.length?EA[EA.length-1].nombre:null,{nuevo:{nombre:nmA,series:ser}});U.hoja=null;render();toast('Agregado: '+nmA,COLA.slice(n5).map(function(q){return q.uid;}));return;}
+  var n5=COLA.length,antA=EA.length?EA[EA.length-1].nombre:null;
+  NA.forEach(function(nm){editarEj(Ha.cid,Ha.i,Ha.dia,'agregar',antA,{nuevo:{nombre:nm,series:ser}});antA=nm;});
+  for(var kA=0;kA+1<NA.length;kA++)editarEj(Ha.cid,Ha.i,Ha.dia,'ss',NA[kA],{con:NA[kA+1],on:true});
+  /* en un día que ya pasó, con RIR: las series quedan anotadas con ese RIR (la misma corrección de serie de la ficha) */
+  if(Ha.pas&&Ha.rir!=null){var isoA=ymd(xAg.f);NA.forEach(function(nm){ser.forEach(function(z,q){encolar(Ha.cid,{tipo:'serie',dia:xAg.d.dia,ejercicio:{nombre:nm},n:q+1,serie:{peso:z.peso,reps:z.reps,rir:Ha.rir},profe:true,corr:true,ts:Date.now(),fechaDia:isoA},[nom1(cAg.nombre)+' · '+nm,'Serie '+(q+1)+' · '+(z.peso||'—')+' × '+(z.reps||'—')+' · RIR '+Ha.rir],corK(Ha.cid,isoA,nm,q+1));});});}
+  U.hoja=null;render();toast('Agregado: '+NA.join(' + ')+(Ha.pas&&xAg.e!=='ok'?' · si entrenó, marcá ✓ Hecho':''),COLA.slice(n5).map(function(q){return q.uid;}));return;}
+ /* 2 dic 2026 · + / − serie en un ejercicio de la ficha (día que ya pasó u hoy): la nueva copia la última; se toca para corregirla */
+ if(a==='hsn'){var qS=d.v.split('|'),cS4=porId(qS[0]),xS4=cS4&&semana(cS4).filter(function(z){return z.i===+qS[1];})[0],eS4=xS4&&(xS4.d.ejercicios||[]).filter(function(e){return e&&e.nombre;})[+qS[2]];if(!eS4)return;
+  if(!puedeAgregar({act:true},xS4)){toast('Esa semana ya cerró: no se le puede agregar');return;}
+  var nS4=Math.max(1,Math.min(10,(eS4.series||[]).length+(+qS[3])));if(nS4===(eS4.series||[]).length)return;
+  editarEj(cS4.id,xS4.i,xS4.d.dia,'series',eS4.nombre,{n:nS4});FD[cS4.id]={l:+lunDatos(),i:xS4.i};render();
+  toast(+qS[3]>0?'Serie '+nS4+' agregada · tocala para cambiar peso, reps o RIR':'Quitada la serie '+(nS4+1)+' · quedan '+nS4);if(navigator.vibrate)try{navigator.vibrate(10);}catch(er){}return;}
  if(a==='g-camb'){var Hc2=U.hoja,nmC=(($('#hej')||{}).value||'').trim(),pC=(($('#hejp')||{}).value||'').trim();pC=PESOS.prolijo(pC,PESOS.uniDe(pC,nmC,grEj(Hc2.cid,nmC)));if(!nmC){toast('Escribí el ejercicio nuevo');return;}
   if(N(nmC)===N(Hc2.e.nombre)){toast('Es el mismo ejercicio');return;}
   var n3=COLA.length;editarEj(Hc2.cid,Hc2.i,Hc2.dia,'reemplazar',Hc2.e.nombre,{nuevo:{nombre:nmC,peso:pC}});U.hoja=null;render();toast(Hc2.e.nombre+' → '+nmC,COLA.slice(n3).map(function(q){return q.uid;}));return;}
@@ -2225,7 +2258,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  /* 2 dic 2026 · Inicio en una pantalla: al abrirlas la lista de hoy queda del mismo alto y la página crece */
  var hl=document.querySelector('.hoyl');if(hl){if(ab)hl.style.maxHeight=hl.clientHeight+'px';else hl.style.maxHeight='';}
  w.classList.toggle('ab',ab);t.setAttribute('aria-expanded',String(ab));
- try{localStorage.setItem('mp-nov-ab',ab?'1':'0');if(ab)localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(er){}
+ window.__novAb=ab;try{if(ab)localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(er){}   /* 2 dic 2026 · sólo para esta visita al Inicio */
  var em=t.querySelector('.novn em'),n=w.querySelectorAll('.nov .row').length;if(em)em.textContent=ab?'últimos 3 días':n+' en 3 días';var i=t.querySelector('.novn i');if(i&&ab)i.remove();
  try{if(navigator.vibrate)navigator.vibrate(8);}catch(er){}});
 </script>
