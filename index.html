@@ -39,7 +39,7 @@ html.claro{color-scheme:light;
   --glass:rgba(255,255,255,.92);--sh:0 16px 34px -22px rgba(14,26,43,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;background:var(--bg);color:var(--tx)}
+html,body{margin:0;background:var(--bg);color:var(--tx)}body{overflow-x:clip}
 body{font-family:var(--f);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;min-height:100vh;
   background:radial-gradient(700px 380px at 85% -10%,rgba(var(--a1rgb),.13),transparent 65%),var(--bg);background-attachment:fixed;
   padding:calc(var(--st) + 8px) 0 calc(var(--navh) + var(--sb) + 18px)}
@@ -270,9 +270,9 @@ main{animation:ent .35s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* 8 nov 2026 · auditoría */
-.k2i{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.k2i .card{margin:0!important;padding:13px 14px;text-align:left;display:flex;flex-direction:column}
-.k2i span{font-size:12px;color:var(--tx3)}.k2i b{font:800 26px/1.15 var(--d);letter-spacing:-.4px;margin-top:3px}.k2i small{font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.mas .tile{min-height:0;padding:11px 12px;border-radius:16px;justify-content:flex-start;gap:2px}.mas .tile svg{position:static;width:19px;height:19px;color:var(--a1)}.mas .tile b{font-size:13.5px;margin-top:6px;letter-spacing:0;text-transform:none}.mas .tile span{font-size:11.5px}.mas .tile em{display:none}
+.k2i{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:12px}.k2i .card{min-width:0;margin:0!important;padding:13px 14px;text-align:left;display:flex;flex-direction:column}
+.k2i span{font-size:12px;color:var(--tx3)}.k2i b{font:800 26px/1.15 var(--d);letter-spacing:-.4px;margin-top:3px}.k2i small{font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:100%}.k2i span,.k2i b{min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.mas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mas .tile{min-width:0;min-height:0;padding:11px 12px;border-radius:16px;justify-content:flex-start;gap:2px}.mas .tile svg{position:static;width:19px;height:19px;color:var(--a1)}.mas .tile b{font-size:13.5px;margin-top:6px;letter-spacing:0;text-transform:none}.mas .tile span{font-size:11.5px}.mas .tile em{display:none}
 .acc button{flex-direction:row!important;justify-content:center;gap:5px!important;padding:9px 4px;border-radius:12px;background:var(--surf);border:1px solid var(--line);font-size:12px!important}
 .acc .ic{width:auto!important;height:auto!important;background:none!important;border:0!important;border-radius:0!important}.acc .ic svg{width:16px!important;height:16px!important}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:9px 2px;margin:0 0 10px}
