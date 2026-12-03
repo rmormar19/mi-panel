@@ -1255,8 +1255,9 @@ function hechasEj(cid,iso,e){var n=0;seriesDe(e).forEach(function(z,j){if(serLoc
 function marcarSerie(c,xs,e,n,sv){var iso=ymd(xs.f),z=seriesDe(e)[n-1]||{},cambio=(String(sv.peso||'')!==String(z.peso||''))||(String(sv.reps||'')!==String(z.reps||''));
  encolar(c.id,{tipo:'serie',dia:xs.d.dia,ejercicio:{nombre:e.nombre},n:nReal(e,n),serie:{reps:String(sv.reps||''),peso:String(sv.peso||''),rir:sv.rir!=null?String(sv.rir):''},ts:+xs.f+12*36e5},
   [nom1(c.nombre)+' · '+e.nombre,'Serie '+n+' hecha · '+(sv.peso||'—')+' × '+(sv.reps||'—')+(cambio?' (cambiada)':'')+(sv.rir!=null?' · RIR '+sv.rir:'')],serK(c.id,iso,e.nombre,n));
- /* la primera serie marca la sesión como hecha */
- var ke='est|'+c.id+'|'+iso;if(!buscaK(ke)&&xs.e!=='ok')encolar(c.id,{tipo:'sesion',dia:xs.d.dia,estado:'verde',auto:true,ts:+xs.f+12*36e5,series:0,total:0},[nom1(c.nombre)+' · '+DS[xs.i].toLowerCase()+' '+dm(xs.f),'Sesión hecha'],ke);}
+ /* 3 dic 2026 · Ricky: «marca como hecho pero aún no realicé el entrenamiento». Antes la primera serie marcaba sola la sesión
+    (auto, «parcial»); anotar series para planificar dejaba el día «Hecho». Ahora el día sólo queda hecho con «Hecho» o desde la app del cliente */
+}
 function estLocal(cid,iso){var r=buscaK('est|'+cid+'|'+iso);if(!r)return estApp(cid,iso);var d=r.x.d;return {v:d.tipo==='libre'?'libre':d.tipo==='soloCardio'?'verde':d.estado,pend:r.pend,sc:d.tipo==='soloCardio',auto:!!d.auto};}
 /* 12 nov 2026 · lo que el cliente marcó en su app y el Monitor todavía no aplicó (lo manda el puente aparte) */
 function estApp(cid,iso){var L=(D&&D.app&&D.app[cid])||[],x=null;for(var i=0;i<L.length;i++)if(L[i].iso===iso)x=L[i];if(!x||!x.estado)return null;return {v:x.estado,pend:false,app:true};}
@@ -1275,8 +1276,17 @@ function sincPagosMon(){var n=NEG();if(!n||!D||!D.mesPagos)return;var mes=D.mesP
    [nom1(p.nombre)+' · cuota de '+MES[+mes.slice(5)-1],quiere==='crear'?'Pagó (marcado en el Monitor)':'Pago destildado en el Monitor'],k);});}
 var hoyISO=function(){return ymd(new Date());};
 /* lo enviado se sigue mostrando hasta que el Monitor lo aplica (o 7 días) */
-function limpiarEnviados(){ENVI=ENVI.filter(function(x){if(Date.now()-(x.env||x.t)>7*864e5)return false;
-  if(x.d.tipo==='ejercicio'){var cE=porId(x.cid);if(!cE)return false;return opEj(JSON.parse(JSON.stringify(cE.rutina||[])),x.d);}
+/* 3 dic 2026 · Ricky: «cambio el press inclinado con mancuerna a press plano con barra y se vuelve». Un ejercicio agregado (o renombrado)
+   desde acá y después renombrado o quitado: cuando la Base trae los dos, el «agregar» parecía sin aplicar (el nombre ya no está) y quedaba
+   para siempre, y el ejercicio viejo volvía a aparecer en Mi panel (la Base estaba bien). Ahora ese paquete sigue mientras siga el que lo
+   cambió después; el último de la cadena se mira contra la Base (un renombre, por el nombre nuevo) */
+function ejSucesor(x,EJ){var d=x.d,r=(d.op==='agregar'||d.op==='reemplazar')&&d.nuevo?d.nuevo.nombre:null;if(!r)return null;
+ return EJ.filter(function(y){return y!==x&&y.cid===x.cid&&y.t>x.t&&(y.d.fechaDia||'')===(d.fechaDia||'')&&iDia(y.d.dia)===iDia(d.dia)&&(y.d.op==='reemplazar'||y.d.op==='quitar')&&y.d.ejercicio&&N(y.d.ejercicio.nombre)===N(r);}).sort(function(a,b){return a.t-b.t;})[0]||null;}
+function ejVivo(x,EJ,k){var cE=porId(x.cid);if(!cE)return false;var s=ejSucesor(x,EJ);if(s&&(k||0)<10)return COLA.indexOf(s)>=0||ejVivo(s,EJ,(k||0)+1);
+ if(x.d.op==='reemplazar'&&x.d.nuevo&&(k||EJ.some(function(p){return ejSucesor(p,EJ)===x;}))){var dd=(cE.rutina||[]).filter(function(z){return iDia(z.dia)===iDia(x.d.dia);})[0];return !(dd&&(dd.ejercicios||[]).some(function(e){return e&&N(e.nombre)===N(x.d.nuevo.nombre);}));}
+ return opEj(JSON.parse(JSON.stringify(cE.rutina||[])),x.d);}
+function limpiarEnviados(){var EJ=COLA.concat(ENVI).filter(function(x){return x.d&&x.d.tipo==='ejercicio';});ENVI=ENVI.filter(function(x){if(Date.now()-(x.env||x.t)>7*864e5)return false;
+  if(x.d.tipo==='ejercicio')return ejVivo(x,EJ);
   if(x.d.tipo==='rutinaSemana'){var cR=porId(x.cid);if(!cR||x.d.semana!==ymd(lunDatos()))return false;return !(cR.observaciones||[]).some(function(o){return o&&o.app===x.uid;})&&Date.now()-(x.env||x.t)<7*864e5;}   /* 16 nov 2026 · Armar rutina desde Mi panel: hasta que el Monitor la guarda (deja su nota) */
   if(x.d.tipo==='altaCliente')return !porId(x.cid)&&Date.now()-(x.env||x.t)<7*864e5;
   if(x.d.tipo==='bajaCliente'){var cb2=porId(x.cid);return !!cb2&&!cb2.baja&&Date.now()-(x.env||x.t)<7*864e5;}
