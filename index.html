@@ -1428,7 +1428,8 @@ if(typeof module!=='undefined')module.exports=PESOS;
    pauta; eso NO se revierte acá, salvo que la serie tenga cp (entonces vuelve la pauta de Ricky). Con
    {limpiarAnotado:true} además se vacía el rir de cada serie (rir anotado) y se quita lo de la semana del día
    (estado = null, sin parcial, soloCardio, agenda, libre ni avisoLibre, y estado/minReal/fc del cardio vacíos): lo mismo que SEMANA.limpiar
-   del Monitor al pasar de semana, más parcial (y sin hc, la marca de serie hecha). El tipo de serie (aprox, rp, fallo…) es pauta de Ricky: no se toca.
+   del Monitor al pasar de semana, más parcial (y sin hc ni pp, las marcas de serie hecha y su pauta previa; 4 dic 2026: con cp, la pp
+   que quede pasa a {} porque la pauta vigente vuelve a ser la de Ricky). El tipo de serie (aprox, rp, fallo…) es pauta de Ricky: no se toca.
 
    Normalización de nombres: la misma de APPX.n del Monitor (sin tildes ni mayúsculas, signos y espacios dobles = un espacio).
    VISTA_RICKY.filtrar(cliCam, lun, dia)  → las entradas de ese lunes ('AAAA-MM-DD') y ese día (4 dic 2026: también las 'agregar', que
@@ -1502,9 +1503,10 @@ function deRicky(dia,entradas,opts){
     L.forEach(function(e){ if(!esObj(e)||!Array.isArray(e.series)) return;
       e.series=e.series.filter(function(s){ return !(esObj(s)&&s.cs); });
       e.series.forEach(function(s){ if(!esObj(s)) return;
-        if(esObj(s.cp)){ if(s.cp.peso!==undefined) s.peso=s.cp.peso; if(s.cp.reps!==undefined) s.reps=s.cp.reps; }
+        /* 4 dic 2026 (revisión) · vuelve la pauta de Ricky: es la pauta vigente, la pp que había (de la del cliente) ya no vale */
+        if(esObj(s.cp)){ if(s.cp.peso!==undefined) s.peso=s.cp.peso; if(s.cp.reps!==undefined) s.reps=s.cp.reps; if(s.pp!=null) s.pp={}; }
         delete s.cp; delete s.cs;
-        if(opts.limpiarAnotado){ s.rir=''; delete s.hc; } }); });
+        if(opts.limpiarAnotado){ s.rir=''; delete s.hc; delete s.pp; } }); });
   }
   if(opts.limpiarAnotado){ d.estado=null; delete d.parcial; delete d.soloCardio; delete d.agenda; delete d.libre; delete d.avisoLibre;
     (Array.isArray(d.cardio)?d.cardio:[]).forEach(function(z){ if(esObj(z)){ z.estado=''; z.minReal=''; z.fc=''; } }); }
