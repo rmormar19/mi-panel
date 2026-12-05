@@ -522,7 +522,7 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .fsem button:active{transform:scale(.94)}
 .fsem button b{font:800 16px var(--d);color:var(--tx)}
 .fsem button i{width:7px;height:7px;border-radius:50%;flex:none}
-.fsem i.ok{background:var(--grn)}.fsem i.fa{background:var(--red)}.fsem i.hoy{background:var(--a1)}.fsem i.pl{box-shadow:inset 0 0 0 1.5px var(--a1)}.fsem i.sm{box-shadow:inset 0 0 0 1.5px var(--yel)}.fsem i.li{background:var(--tx4)}.fsem i.vj{background:none;width:auto;height:auto;border-radius:0;font-size:9px;line-height:7px}.fsem i.sc{background:var(--cya)}
+.fsem i.ok{background:var(--grn)}.fsem i.fa{background:var(--red)}.fsem i.hoy{background:var(--a1)}.fsem i.pl{box-shadow:inset 0 0 0 1.5px var(--a1)}.fsem i.sm{box-shadow:inset 0 0 0 1.5px var(--yel)}.fsem i.li{background:var(--tx4)}.fsem i.vj{background:none;width:auto;height:auto;border-radius:0;font-size:11px;line-height:8px}.fsem i.sc{background:var(--cya)}
 .fsem button.hoyd{border-color:rgba(var(--a1rgb),.6)}
 .fsem button[aria-pressed="true"]{background:var(--grad);border-color:transparent;color:var(--ink)}
 .fsem button[aria-pressed="true"] b{color:var(--ink)}
@@ -693,7 +693,7 @@ function txtObj(o){var P=acentos(o).split(',').map(function(x){return x.trim();}
 function enViaje(c,f){var e=c.estado&&c.estado.e;if(e!=='viaje'&&e!=='pausa')return false;var t=+new Date(f.getFullYear(),f.getMonth(),f.getDate());
  var de=c.estado.desde?new Date(c.estado.desde+'T00:00'):null;if(de&&!isNaN(de)&&t<+de)return false;var vh=viajeHasta(c);if(vh&&t>+vh)return false;return true;}
 function viajeTxt(c){var vh=viajeHasta(c),e=c.estado.e;return (e==='viaje'?'✈️ De viaje':'⏸️ En pausa')+(vh?' hasta el '+dm(vh):'');}
-function viajeHasta(c){var t=c.estado&&c.estado.txt||'',m=t.match(/hasta (?:el )?(?:\w+ )?(\d{1,2})\/(\d{1,2})/i);if(!m)return null;var h=new Date(),y=h.getFullYear(),f=new Date(y,+m[2]-1,+m[1]);if(+f<+h-180*864e5)f=new Date(y+1,+m[2]-1,+m[1]);return f;}
+function viajeHasta(c){var t=c.estado&&c.estado.txt||'',m=t.match(/hasta (?:el )?(?:[a-záéíóúñ]+ )?(\d{1,2})\/(\d{1,2})/i);if(!m)return null;var h=new Date(),y=h.getFullYear(),f=new Date(y,+m[2]-1,+m[1]);if(+f<+h-180*864e5)f=new Date(y+1,+m[2]-1,+m[1]);return f;}
 function enPauta(c,i){var P=((c.datos||{}).diasPauta||[]).map(function(x){return iDia(x);});return P.length?P.indexOf(i)>=0:(i>=1&&i<=5);}
 /* cuenta para el cumplimiento: días ya pasados con entreno, y hoy solo si ya está marcado */
 function cuenta(e,f,todo){if(e==='de'||e==='li')return false;if(todo)return true;var h=+hoy0();return +f<h||(+f===h&&(e==='ok'||e==='fa'));}
@@ -2402,7 +2402,7 @@ V.resumen=function(){var L=CL(),cerr=U.rsem===1,h=+hoy0(),s=cab('Resumen semanal
  var lunR=cerr?+lunDatos()-7*864e5:+lunDatos(),filas=[],plan=0,ok=0,fal=[],sube=0,nEj=0,conSab=false,conDom=false;
  L.forEach(function(c){var R=cerr?null:c.rutina;if(cerr)(c.historial||[]).forEach(function(x){if(+lunesOp(new Date(x.fecha))===lunR)R=x.rutina;});if(!R)return;
   var RC=cuentaR(R,lunR);   /* 4 dic 2026 · regla «hecho»: «subieron carga» con sólo lo que cuenta (sin la regla, RC = R) */
-  var dias=[1,2,3,4,5,6,0].map(function(i){var d=R.filter(function(z){return iDia(z.dia)===i;})[0],f=fechaDe(new Date(lunR),DS[i]),e=est(d,f);if(cerr&&e==='sm'&&d&&!d.estado)e='sm';if(!cerr&&tiene(d)){var lo=estLocal(c.id,ymd(f));if(lo)e=lo.v==='verde'?'ok':lo.v==='rojo'?'fa':'li';}if(!cerr&&e!=='ok'&&e!=='fa'&&enViaje(c,f))e='vj';
+  var dias=[1,2,3,4,5,6,0].map(function(i){var d=R.filter(function(z){return iDia(z.dia)===i;})[0],f=fechaDe(new Date(lunR),DS[i]),e=est(d,f);if(cerr&&e==='sm'&&d&&!d.estado)e='sm';if(!cerr&&tiene(d)){var lo=estLocal(c.id,ymd(f));if(lo)e=lo.v==='verde'?'ok':lo.v==='rojo'?'fa':'li';}if(!cerr&&e!=='ok'&&e!=='fa'&&tiene(d)&&enViaje(c,f))e='vj';   /* 4 dic 2026 · ✈️ sólo en los días que tenían rutina, como el Monitor */
    if(i===6&&e!=='de')conSab=true;if(i===0&&e!=='de')conDom=true;if(cuenta(e,f,cerr)){plan++;if(e==='ok')ok++;}if(e==='fa')fal.push(nom1(c.nombre)+' '+D3[i].toLowerCase());
    var dC=(RC!==R&&d&&!(lo&&!lo.app))?RC[R.indexOf(d)]:d;
    if(d&&(d.estado==='verde'||e==='ok'))(dC.ejercicios||[]).forEach(function(ej){var t=topSerie(ej),W=semanasEj(c,ej.nombre).filter(function(w){return w.l<lunR;}),a=W[W.length-1];if(t&&a&&t.v!=null&&a.v!=null&&t.u===a.u){nEj++;if(t.v>a.v)sube++;}});return e;});
