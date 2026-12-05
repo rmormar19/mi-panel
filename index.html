@@ -13,7 +13,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
-<script>try{var t=localStorage.getItem('mp-tema');if(t==='claro'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('claro');}catch(e){}</script>
+<script>try{var t=localStorage.getItem('mp-tema');if(t==='claro'||(!t&&matchMedia('(prefers-color-scheme: light)').matches))document.documentElement.classList.add('claro');}catch(e){}
+/* 4 dic 2026 · iPhone con la app instalada: iOS pone una franja propia debajo de la hora que tapa y difumina el encabezado; se baja el contenido para que quede fuera */
+try{if(/iphone|ipod/i.test(navigator.userAgent)&&(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches))document.documentElement.classList.add('iosinst');}catch(e){}</script>
 <style>
 @font-face{font-family:'IBM Plex Sans';font-weight:400;font-display:swap;src:url(fuentes/plex-400.woff2) format('woff2')}
 @font-face{font-family:'IBM Plex Sans';font-weight:500;font-display:swap;src:url(fuentes/plex-500.woff2) format('woff2')}
@@ -30,6 +32,7 @@
   --glass:rgba(16,29,48,.86);--sh:0 18px 40px -22px rgba(0,0,0,.7);
   --f:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--d:'Manrope','IBM Plex Sans',system-ui,sans-serif;
   --navh:66px;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+html.iosinst{--st:calc(env(safe-area-inset-top,0px) + 50px)}
 html.claro{color-scheme:light;
   --bg:#f3f5f9;--surf:#ffffff;--surf2:#f7f9fc;--surf3:#eef2f7;--line:#e3e8ef;--line2:#d5dce6;
   --tx:#0e1a2b;--tx2:#46536a;--tx3:#5f6b82;--tx4:#8a96aa;
@@ -717,15 +720,20 @@ function rigeMP(l){return !!rhMP()&&PROGRESO.rige(cxMP(l));}
 function cuentaR(R,l){if(!rigeMP(l))return R;var cx=cxMP(l);return (R||[]).map(function(d){if(!d||typeof d!=='object')return d;
  if(!PROGRESO.cuenta(d,cx))return Object.assign({},d,{ejercicios:(d.ejercicios||[]).map(function(e){return e&&typeof e==='object'?Object.assign({},e,{series:[]}):e;})});
  return PROGRESO.soloLoQueCuenta(d,cx);});}
+/* 4 dic 2026 (arreglo F) · con la regla: ¿el día x de la semana l lo diste por hecho vos (cuentan todas las series)? Tu «Hecho» marcado
+   acá (sin mandar o sin aplicar), o en la Base hechoPor 'ent' (gana sobre la app, aunque el cliente lo cierre después). Faltó o no viene
+   marcado acá: no. Lo usan la ficha (cuentaSerMP, porTxtMP) y el Turno (diaCompleto, hechasEj), así las dos dicen lo mismo */
+function entMP(x,l){var lo=x&&(x.lo||x.local)||null;if(!x||!x.d)return false;if(lo&&lo.v!=='verde')return false;if(lo&&!lo.app&&!lo.auto)return true;
+ return PROGRESO.serieCuenta({},x.d,cxMP(l));}
 /* con la regla: ¿cuenta la serie q (desde 1, como seriesDe) del ejercicio e en el día x de la semana l? (lo marcado acá y todavía sin aplicar también) */
 function cuentaSerMP(c,l,x,e,q){var z=seriesDe(e)[q-1]||{},iso=ymd(x.f),lo=x.lo||x.local||null;
  if(lo&&lo.v!=='verde')return false;                                  /* faltó o no viene, marcado acá */
- if(lo&&!lo.app&&!lo.auto)return true;                                /* tu «Hecho» (sin mandar o sin aplicar): cuentan todas */
+ if(entMP(x,l))return true;                                           /* tu «Hecho» (acá o en la Base): cuentan todas */
  if(serLocal(c.id,iso,e.nombre,q)||buscaK(corK(c.id,iso,e.nombre,q)))return true;   /* anotada desde acá */
  if(lo&&lo.app)return !!z.hc;                                          /* la cerró la app: sólo las que tildó */
  return PROGRESO.serieCuenta(z,x.d,cxMP(l));}
 /* con la regla, quién dio el día por hecho (texto discreto para la cabecera del día); sin la regla o sin hecho, nada */
-function porTxtMP(x,l){if(!x||x.e!=='ok'||!x.d||!rigeMP(l))return '';var lo=x.lo||x.local||null,ent=lo?(!lo.app&&!lo.auto):PROGRESO.serieCuenta({},x.d,cxMP(l));
+function porTxtMP(x,l){if(!x||x.e!=='ok'||!x.d||!rigeMP(l))return '';var ent=entMP(x,l);
  return ent?'hecho por vos · cuentan todas las series':'lo cerró el cliente · cuentan las series que tildó';}
 /* semanas cerradas + la actual, para el progreso (con la regla, sólo lo que cuenta) */
 function semanas(c){var por={};(c.historial||[]).forEach(function(h){var l=+lunFoto(h.fecha);por[l]=h.rutina||[];});por[+lunDatos()]=c.rutina||[];
@@ -1278,7 +1286,8 @@ function fechaObsD(c,o){var f=String(o&&o.fecha||'');if(!f)return null;var m=f.m
 function serK(cid,iso,nom,n){return 'ser|'+cid+'|'+iso+'|'+N(nom)+'|'+n;}
 function serLocal(cid,iso,nom,n){var r=buscaK(serK(cid,iso,nom,n));return r&&!r.x.d.des?{s:r.x.d.serie,pend:r.pend}:null;}   /* 4 dic 2026 · des:1 (destildada) = sin anotar */
 /* 4 dic 2026 · regla «hecho»: destildar una serie ya anotada (por el cliente o desde acá): des:1 como decisión tuya (corr: también desmarca
-   una corrección tuya, hc 2). Misma clave que la serie, así tildar y destildar sin mandar se reemplazan */
+   una corrección tuya, hc 2, o una serie de un día que diste por hecho). Arreglo D: corr ya no saltea el freno del servidor; si después
+   la tocaste en el Monitor, queda lo del Monitor. Misma clave que la serie, así tildar y destildar sin mandar se reemplazan */
 function desmarcarSerie(c,xs,e,n){var iso=ymd(xs.f);encolar(c.id,{tipo:'serie',dia:xs.d.dia,ejercicio:{nombre:e.nombre},n:nReal(e,n),des:1,corr:true,ts:Date.now(),fechaDia:iso},[nom1(c.nombre)+' · '+e.nombre,'Serie '+n+' sin marcar · vuelve la pauta'],serK(c.id,iso,e.nombre,n));}
 function pasoPeso(p,dir,nom,gr){return PESOS.paso(p,dir,nom,gr);}
 /* 13 nov 2026 · grupo del ejercicio (lo calcula el Monitor) y n real de la serie: el Monitor cuenta todas las series, también las vacías */
@@ -1289,12 +1298,13 @@ function ajuAgr(h,nm,pv){var gr=grEj(h.cid,nm),fam=PESOS.familia(nm,gr),u=pv?PES
  return '<span class="eq" id="hejeq">'+esc(eq||(fam?'Máquina: '+PESOS.stacks()[fam].et:''))+'</span><span class="uns" role="group" aria-label="Unidad">'+['kg','lb'].concat(fam?['placas']:[]).map(function(x){return '<button type="button" data-h="au|'+x+'" aria-pressed="'+(u===x)+'">'+(x==='placas'?'Placas':x)+'</button>';}).join('')+'</span>';}
 /* 14 nov 2026 · el día cuenta «completo» (todas las series en verde) cuando se tocó «Hecho»; si se marcó solo con la primera serie, o quedó parcial, no */
 function diaCompleto(x){if(!x||x.e!=='ok')return false;var rg=rigeMP(lunDatos());
- if(rg&&x.local&&x.local.app)return false;   /* 4 dic 2026 · regla «hecho»: lo cerró la app = cuentan sólo las tildadas */
- if(x.local)return !x.local.auto;if(rg)return !!x.d&&PROGRESO.serieCuenta({},x.d,cxMP(lunDatos()));   /* tu «Hecho» ('ent') = todas */
+ if(rg)return entMP(x,lunDatos());   /* 4 dic 2026 · regla «hecho»: sólo tu «Hecho» ('ent', acá o en la Base) = todas; lo cerró la app = sólo las tildadas (arreglo F: lo mismo que la ficha) */
+ if(x.local)return !x.local.auto;
  return !(x.d&&x.d.parcial);}
 function grEj(cid,nom){var c=porId(cid);return c&&c.regionesEj&&c.regionesEj[nom]||'';}
 function nReal(e,n){var z=seriesDe(e)[n-1],i=z?(e.series||[]).indexOf(z):-1;return i>=0?i+1:n;}
-function hechasEj(cid,iso,e){var n=0,rg=rigeMP(lunDatos());seriesDe(e).forEach(function(z,j){if(serLocal(cid,iso,e.nombre,j+1)||(rg&&z.hc))n++;});return n;}   /* 4 dic 2026 · con la regla, también las que tildó el cliente */
+function hechasEj(cid,iso,e,x){var n=0,rg=rigeMP(lunDatos()),c=rg&&x?porId(cid):null;if(c){seriesDe(e).forEach(function(z,j){if(cuentaSerMP(c,lunDatos(),x,e,j+1))n++;});return n;}   /* arreglo F: con la regla y el día, lo mismo que la ficha */
+ seriesDe(e).forEach(function(z,j){if(serLocal(cid,iso,e.nombre,j+1)||(rg&&z.hc))n++;});return n;}   /* 4 dic 2026 · con la regla, también las que tildó el cliente */
 function marcarSerie(c,xs,e,n,sv){var iso=ymd(xs.f),z=seriesDe(e)[n-1]||{},cambio=(String(sv.peso||'')!==String(z.peso||''))||(String(sv.reps||'')!==String(z.reps||''));
  encolar(c.id,{tipo:'serie',dia:xs.d.dia,ejercicio:{nombre:e.nombre},n:nReal(e,n),serie:{reps:String(sv.reps||''),peso:String(sv.peso||''),rir:sv.rir!=null?String(sv.rir):''},ts:+xs.f+12*36e5},
   [nom1(c.nombre)+' · '+e.nombre,'Serie '+n+' hecha · '+(sv.peso||'—')+' × '+(sv.reps||'—')+(cambio?' (cambiada)':'')+(sv.rir!=null?' · RIR '+sv.rir:'')],serK(c.id,iso,e.nombre,n));
@@ -1635,7 +1645,8 @@ if(typeof module!=='undefined')module.exports=VISTA_RICKY;
    · serie s.pp:{p?,r?}  pauta previa: peso (p) y reps (r) planificados antes de que el cliente escribiera lo que hizo.
                          Se guarda sólo lo que cambió, y una sola vez (la primera pauta manda). pp:{} = la pauta es lo que tiene.
                          Si Ricky cambia peso o reps de la serie (Monitor, o la pauta de Ricky que vuelve desde cp) pp queda {}:
-                         lo de Ricky pasa a ser la pauta.
+                         lo de Ricky pasa a ser la pauta. Si el cliente cambia la pauta (cambioCli) de una serie ya anotada, pp
+                         también queda {}: su pauta nueva es la que vale (arreglo A, 4 dic 2026).
    · serie s.hc:2        hecha, y lo último anotado es una corrección de Ricky (corr, Mi panel): el desmarcar del cliente no la toca.
    · día d.hechoPor      'ent' | 'app' ('ent' gana).
    · día hecho  = d.hecho o d.estado 'verde'; faltó = d.falto o d.estado 'rojo'. «parcial» deja de usarse.
@@ -1646,8 +1657,8 @@ if(typeof module!=='undefined')module.exports=VISTA_RICKY;
    · marcar(serie, hecho)       hc=1 y, si cambia peso/reps, guarda la pauta en pp; hecho = {peso, reps, rir} (lo que hizo).
                                 La primera vez deja siempre pp (vacía {} si no cambió nada); si ya estaba hecha y sin pp
                                 (anotada antes de la regla, pauta desconocida) no crea pp.
-   · desmarcar(serie)           saca hc, repone peso/reps desde pp (salvo que tenga cp: la pauta vigente es la del cliente),
-                                saca pp; rir vuelve al objetivo (rirObj) o vacío.
+   · desmarcar(serie)           saca hc, repone peso/reps desde pp (la pauta que tenía al marcarla, también si el cliente la
+                                había cambiado con cp), saca pp; rir vuelve al objetivo (rirObj) o vacío.
    · marcarDia(dia, por)        por 'ent' | 'app': día hecho (estado verde, sin parcial ni falto), hechoPor ('ent' gana).
    · ponerPor(dia, por)         sólo hechoPor ('ent' gana), sin tocar estado ni parcial (lo usa el servidor sin la regla).
    · reponerPauta(dia, ctx)     con la regla: las series que no cuentan vuelven a su pauta (pp); para la semana nueva.
@@ -1781,8 +1792,10 @@ function marcar(serie,hecho){ if(!esObj(serie)) return serie; var h=esObj(hecho)
   if(!vacio(P)) serie.peso=P; if(!vacio(R)) serie.reps=R; if(!vacio(h.rir)) serie.rir=h.rir;
   serie.hc=1; return serie; }
 function desmarcar(serie){ if(!esObj(serie)) return serie; delete serie.hc;
-  /* con cp (el cliente cambió la pauta desde su app) la pauta vigente es la suya: no se repone la de antes */
-  if(esObj(serie.pp)&&serie.cp==null){ if(tiene(serie.pp,'p')) serie.peso=serie.pp.p; if(tiene(serie.pp,'r')) serie.reps=serie.pp.r; }
+  /* 4 dic 2026 (arreglo A) · pp es siempre la pauta que tenía al marcarla, también con cp: si el cliente cambió su pauta y después
+     anotó, pp guarda SU pauta; si la cambió después de anotar, el cambioCli deja pp {} (vale la nueva). Antes, con cp no se reponía
+     y lo anotado quedaba como pauta */
+  if(esObj(serie.pp)){ if(tiene(serie.pp,'p')) serie.peso=serie.pp.p; if(tiene(serie.pp,'r')) serie.reps=serie.pp.r; }
   delete serie.pp; serie.rir=vacio(serie.rirObj)?'':serie.rirObj; return serie; }
 function marcarDia(dia,por){ if(!esObj(dia)) return dia; dia.estado='verde'; delete dia.parcial; delete dia.falto;
   dia.hechoPor=(por==='ent'||dia.hechoPor==='ent')?'ent':'app'; return dia; }
@@ -2075,7 +2088,7 @@ function sugeridos(c,base,grupos,fuera,max){var G=mapaGrupos(),tb=base?tokEj(bas
 function ultimoDe(c,nombre){var W=semanasEj(c,nombre);return W.length?W[W.length-1]:null;}
 function pesoPara(c,viejo,nuevo){var u=ultimoDe(c,nuevo);if(u&&u.peso)return u.peso;var tv=tokEj(viejo.nombre),mov=tokEj(nuevo).some(function(w){return !EQW[w]&&tv.indexOf(w)>=0;}),t=topSerie(viejo);return mov&&t&&t.peso?t.peso:'';}
 function horaK(x){return x.h?String(x.h).split(':')[0]:'—';}
-function avanceTurno(x){var iso=ymd(x.s.f),n=0,t=0,hD=diaCompleto(x.s);(x.s.d.ejercicios||[]).filter(function(e){return e.nombre;}).forEach(function(e){var k=seriesDe(e).length;t+=k;n+=hD?k:hechasEj(x.c.id,iso,e);});return {n:n,t:t};}   /* 14 nov 2026: día «Hecho» = todas las series hechas */
+function avanceTurno(x){var iso=ymd(x.s.f),n=0,t=0,hD=diaCompleto(x.s);(x.s.d.ejercicios||[]).filter(function(e){return e.nombre;}).forEach(function(e){var k=seriesDe(e).length;t+=k;n+=hD?k:hechasEj(x.c.id,iso,e,x.s);});return {n:n,t:t};}   /* 14 nov 2026: día «Hecho» = todas las series hechas */
 /* menú rápido: las series que faltan (las que no marcaste) y cómo quedan con los cambios */
 function ajFaltan(H){var r=[];seriesDe(H.e).forEach(function(z,j){if(!serLocal(H.cid,H.iso,H.e.nombre,j+1))r.push({n:j+1,z:z});});return r;}
 /* 12 nov 2026 · cada serie que falta guarda su peso y reps: «Todas» cambia todas juntas (respeta las pirámides), «S2» cambia solo esa */
@@ -2259,9 +2272,9 @@ V.turno=function(){var dow=new Date().getDay(),L=semVieja()?[]:sesionesDia(dow),
  s+='<div class="tc"><button type="button" class="tch" data-go="c/'+esc(c.id)+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(c.nombre)+'</b><small>'+(E.length?esc(gTxt(d.grupo))+' · '+E.length+' ejercicios':'Cardio')+(x.h?' · '+(String(x.h).indexOf(':')>0?x.h:x.h+' h'):'')+'</small></span><span class="chip '+ESCH[x.s.e]+'">'+ESTX[x.s.e]+(x.s.local&&x.s.local.pend?' · sin enviar':'')+'</span></button>'+(porTxtMP(x.s,lunDatos())?'<p class="muted" style="font-size:12px;margin:2px 4px 6px">'+esc(cap1(porTxtMP(x.s,lunDatos())))+'</p>':'')+
   (ausente(c)?'<div class="aviso" style="margin:4px 0 8px">'+esc((c.estado.txt||ESTADO[c.estado.e][0]))+'</div>':'')+
   E.map(function(e,j){var h=topSerie(e),a=anterior(c,e.nombre),ss=seriesDe(e),s0=ss[0]||{},nota=anotado(c.id,iso,e.nombre);
-   var hD=diaCompleto(x.s),hh=hD?ss.length:hechasEj(c.id,iso,e),todas=ss.length&&hh===ss.length;   /* 14 nov 2026: con «Hecho», todo en verde */
+   var hD=diaCompleto(x.s),hh=hD?ss.length:hechasEj(c.id,iso,e,x.s),todas=ss.length&&hh===ss.length;   /* 14 nov 2026: con «Hecho», todo en verde */
    return '<div class="exb"><button type="button" class="ex" data-aj="'+esc(c.id)+'|'+x.s.i+'|'+j+'" aria-label="Cambiar '+esc(acentos(e.nombre))+'"><span class="ck'+(todas?' ok':'')+'">'+(todas?I.ok:(j+1))+'</span><span class="tx"><b>'+esc(acentos(e.nombre))+'</b><small>'+(hh?hh+' de '+ss.length+' hechas':ss.length+' × '+esc(s0.reps||'—'))+(nota?' · <span class="bl">'+esc(nota)+'</span>':'')+(K&&K.de(e)&&K.de(e).t?' · <span class="bl">'+ccCorto(K.de(e))+'</span>':'')+'</small></span>'+compPw(h,a)+'<span class="aje" aria-hidden="true">'+I.edit+'</span></button>'+
-    (ss.length&&!ausente(c)?'<div class="srs" style="--n:'+(ss.length<=5?ss.length:ss.length===6?3:ss.length<=8?4:5)+'">'+ss.map(function(z,k){var Ls=serLocal(c.id,iso,e.nombre,k+1)||(diaCompleto(x.s)?{s:z,dia:true}:null)||(rigeMP(lunDatos())&&z.hc?{s:z,base:true}:null),v=Ls?Ls.s:z,cam=Ls&&(String(v.peso||'')!==String(z.peso||'')||String(v.reps||'')!==String(z.reps||''));
+    (ss.length&&!ausente(c)?'<div class="srs" style="--n:'+(ss.length<=5?ss.length:ss.length===6?3:ss.length<=8?4:5)+'">'+ss.map(function(z,k){var Ls=rigeMP(lunDatos())?(cuentaSerMP(c,lunDatos(),x.s,e,k+1)?(serLocal(c.id,iso,e.nombre,k+1)||{s:z,base:true}):null):(serLocal(c.id,iso,e.nombre,k+1)||(diaCompleto(x.s)?{s:z,dia:true}:null)),v=Ls?Ls.s:z,cam=Ls&&(String(v.peso||'')!==String(z.peso||'')||String(v.reps||'')!==String(z.reps||''));
      return '<button type="button" class="sr'+(Ls?' ok':'')+(cam?' cam':'')+'" data-ser="'+esc(c.id)+'|'+x.s.i+'|'+j+'|'+(k+1)+'" aria-pressed="'+(!!Ls)+'" aria-label="Serie '+(k+1)+': '+esc(v.peso||'sin peso')+' por '+esc(v.reps||'—')+(Ls?', hecha':'')+'"><i>'+(Ls?I.ok:'S'+(k+1))+'</i><b>'+esc(v.peso||'—')+'</b><small>× '+esc(v.reps||'—')+'</small>'+(dropTx(z,1)?'<small class="drp">'+esc(dropTx(z,1))+'</small>':'')+'</button>';}).join('')+'</div>':'')+'</div>';}).join('')+
   (K&&K.Q.length?'<p class="muted" style="font-size:12.5px;margin:8px 4px 0">Lo quitó el cliente: '+K.Q.map(function(q){return '<b>'+esc(acentos(q.r.nombre))+'</b> (tu pauta: '+esc(ccPautaTx(q.r))+')';}).join(' · ')+'. Lo volvés a poner desde su ficha.</p>':'')+
   (!ausente(c)?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.s.i+'">+ Agregar ejercicio</button>':'')+
