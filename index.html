@@ -662,6 +662,40 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .strip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:360px){.strip span{font-size:9.5px}}
 @media (prefers-reduced-motion:reduce){.fani{animation:none}.fsem button{transition:none}}
+/* 6 dic 2026 · ficha boceto C («Una sola página ordenada»): debajo del nombre, en el encabezado fijo, el índice de 5 botones
+   (Semana · Progreso · Medidas · Datos · Cobro) que salta a cada sección y se marca solo al desplazarse; secciones con título
+   grande; la sesión del día elegido cerrada en una línea con «Ver». El índice va DENTRO de .hd: hdMedir lo cuenta en --hdh. */
+.hdf{flex-direction:column;align-items:stretch;gap:0}
+.hdf .hdr{display:flex;align-items:center;gap:10px}.hdf .hdr>div{min-width:0}
+.fidx{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.fidx button{min-height:44px;padding:0 2px;border-radius:12px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx2);background:var(--surf);border:1px solid var(--line);transition:background-color .2s ease,color .2s ease}
+.fidx button[aria-current="true"]{background:var(--grad);color:var(--ink);border-color:transparent}
+@media (max-width:374px){.fidx button{letter-spacing:-.3px}}
+@media (max-width:339px){.fidx{gap:3px;margin-left:-6px;margin-right:-6px}.fidx button{padding:0;letter-spacing:-.45px}}
+#v .fsc{scroll-margin-top:calc(var(--hdh,0px) + 12px)}
+.fsh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:28px 2px 10px}
+.fsc:first-of-type .fsh{margin-top:14px}
+.fsh h2{margin:0;font:800 21px var(--d);letter-spacing:-.3px;color:var(--tx)}
+.fsh span{margin-left:auto;font-size:13px;color:var(--tx3);text-align:right}
+.fsr{margin:-4px 2px 10px}.fsr .mpp-t small{margin:0;font-size:13px}
+.strip.s3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:none;border:0;border-radius:0;padding:0;margin:0 0 12px}
+.strip.s3>div,.strip.s3>div:first-child{text-align:left;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:9px 11px}
+.strip.s3 span{font-size:13px}.strip.s3 b{font:800 17px/1.25 var(--d);font-variant-numeric:tabular-nums}
+@media (max-width:360px){.strip.s3{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px}.strip.s3>div,.strip.s3>div:first-child{padding:9px 9px}}   /* 6 dic 2026 · «Cumplimiento» entero a 320 px en 13 px: la del medio toma su ancho */
+.fsc .fsw{margin-bottom:10px}
+.fdp.fdc{padding:0;overflow:hidden}
+.fdh.fdt{align-items:center;width:100%;min-height:60px;margin:0;padding:12px 14px 12px 16px;text-align:left;color:inherit}
+.fdt .chip{margin-top:0}
+.fver{flex:none;display:flex;align-items:center;gap:2px;min-height:44px;font-size:13px;font-weight:600;color:var(--a1)}.fver em{font-style:normal}
+.fver svg{width:18px;height:18px;transition:transform .22s ease}.fdc.ab .fver svg{transform:rotate(180deg)}
+.fdb{display:none;padding:0 16px 14px;border-top:1px solid var(--line)}.fdc.ab>.fdb{display:block}
+.fdb.fabre{animation:fdia .22s ease both}
+.fsc .semres{margin:10px 4px 10px}
+.fsc .fpl{margin-top:10px}
+.fnota .fnh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:2px}.fnota .fnh b{font:700 17px var(--d)}.fnota .fnh small{font-size:13px;color:var(--tx3)}
+.fnota .nota{border:0;padding-bottom:2px}
+.fsc .molmp+.fpl,.fsc .fnota+.fpl{margin-top:10px}
+@media (prefers-reduced-motion:reduce){.fdb.fabre{animation:none}.fver svg{transition:none}.fidx button{transition:none}}
 /* 2 dic 2026 · Inicio en una sola pantalla (Ricky: «quiero que esté todo en la misma pantalla del celular»). El Inicio ocupa
    justo el alto de la pantalla (menos la barra de abajo y las zonas seguras): todo queda fijo y sólo la lista de «Hoy» se
    achica y se desliza por dentro, arrancando en el que sigue. Con Novedades abiertas, la página crece y se desliza como antes. */
@@ -934,18 +968,31 @@ V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);
   '<div class="card" id="lista">'+(vis.map(function(c){var e=c.estado&&ESTADO[c.estado.e],obj=(c.datos||{}).objetivos||'';return filaCli(c,(e&&c.estado.e!=='activo'?'<span class="'+e[1]+'">'+e[0]+'</span> · ':'')+esc(txtObj(obj)||'Sin objetivo cargado'),(molFuertes(c).length?'<span class="chip no" title="Molestia fuerte (4 o 5 de 5)">Molestia</span>':'')+pagoDe(c)+dots(c));}).join('')||'<div class="vacio">Nadie con ese nombre.</div>')+'</div>'+(vis.length&&!q?'<div class="lg2 pt"><span><i class="ok"></i>Hecho</span><span><i class="fa"></i>Faltó</span><span><i class="sm"></i>Sin marcar</span><span><i class="hoy"></i>Hoy</span><span><i class="pl"></i>Planificado</span></div>':'');};
 
 /* ================= 29 nov 2026 · Ficha del cliente rediseñada (Ricky eligió la mezcla de los bocetos 6 + 1) =================
-   Arriba, la semana como eje: los 7 días con su estado, ‹ › para ir a otras semanas y el día elegido (hoy, de entrada) con la
-   sesión entera: las series se tocan para corregir, Hecho / Faltó / No viene y «Hizo solo cardio», y el cardio chico al final.
-   Abajo, plegables con su dato en la cabecera (Últimas semanas, Progreso, Antropometría, Dieta, Datos y notas, Cobro): se arman
-   recién al abrirlos y este celular recuerda cuál quedó abierto (mp-pleg). Los links viejos #/c/<id>/<pestaña> abren ese plegable.
+   6 dic 2026 · boceto C («Una sola página ordenada», elegido por Ricky). Arriba, fijo, el nombre y un índice de 5 botones
+   (Semana · Progreso · Medidas · Datos · Cobro) que salta a cada sección sin cambiar el hash y se marca solo al desplazarse
+   (fEspia). Debajo, los avisos que no pueden perderse (molestia fuerte, viaje o pausa, «¿Ya volvió?») y las secciones con
+   título grande: 1 Semana y rutina (tira de 3 datos, ‹ semana ›, los 7 días, la sesión del día elegido cerrada en una línea
+   con «Ver» —U.sesAb por cliente|día, sobrevive a render()—, Armar rutina y «Últimas semanas» plegado); 2 Progreso (las 4
+   pestañas de PROGCLI, abierto); 3 Medidas (ISAK + tomas, como medidasHTML); 4 Datos y notas (la última nota y las molestias
+   a la vista; notas anteriores, datos personales y dieta plegados); 5 Cobro y «Dar de baja». El dato del mes (pagó / debe /
+   lo cubre el gimnasio) va en el subtítulo y en Cobro. Las secciones Progreso, Medidas y Cobro llevan el data-pk del plegable
+   que reemplazan (f-prog, f-ant, f-cob), la clase «ab» (siempre abiertas) y su resumen en .mpp-t small, para que fichaIr y los
+   selectores de siempre sigan encontrándolas (no tienen .mpp-h: no se pliegan).
+   Los links viejos #/c/<id>/<pestaña> llevan a su sección o abren su plegable (FTAB; notas → sección Datos y «Notas anteriores»).
    Todo lo que se marca o corrige sale por los mismos caminos de siempre (data-est, data-sc, hest, hser, hsem, vuelta, bajaCli). */
-var FTAB={progreso:'f-prog',medidas:'f-ant',dieta:'f-die',datos:'f-dat',notas:'f-dat',semanas:'f-sem'},FLZ={},FD={},FY={};
+var FTAB={progreso:'f-prog',medidas:'f-ant',dieta:'f-die',datos:'f-dat',notas:'f-not',semanas:'f-sem'},FLZ={},FD={},FY={};
+var FSEC=[['semana','Semana'],['progreso','Progreso'],['medidas','Medidas'],['datos','Datos'],['cobro','Cobro']],FPLK=/^f-(sem|die|dat|not)$/,FIRK=null;
+function cabF(c,sub){return '<div class="hd hdf"><div class="hdr"><button type="button" class="ib" data-atras="1" aria-label="Volver">'+I.atr+'</button><div><h1>'+esc(c.nombre)+'</h1><p>'+sub+'</p></div></div>'+
+ '<nav class="fidx" aria-label="Ir a una parte de la ficha">'+FSEC.map(function(x,k){return '<button type="button" data-fir="'+x[0]+'" aria-current="'+(k===0)+'">'+x[1]+'</button>';}).join('')+'</nav></div>';}
+function fSec(k,tit,der,pk){return '<section class="fsc'+(pk?' ab':'')+'" id="fs-'+k+'" data-fs="'+k+'"'+(pk?' data-pk="'+pk+'"':'')+' aria-labelledby="fst-'+k+'"><div class="fsh"><h2 id="fst-'+k+'">'+tit+'</h2>'+(der?'<span>'+der+'</span>':'')+'</div>';}
 V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div class="vacio">Ese cliente ya no está en los datos guardados.</div>';
  var d=c.datos||{},sm=semana(c),pl=sm.filter(function(x){return x.e!=='de'&&x.e!=='li';}),hechas=pl.filter(function(x){return x.e==='ok';}).length;
  var W=semanas(c),tp=0,to=0;W.forEach(function(w){if(!w.act){tp+=w.plan;to+=w.ok;}});
  var cb=cobros(),pg=(cb.L||[]).filter(function(z){return z.c&&z.c.id===c.id;})[0],e=c.estado&&ESTADO[c.estado.e];
- var vh=ausente(c)?viajeHasta(c):null;
- var s=cab(esc(c.nombre),(e?'<span class="'+e[1]+'">'+e[0]+(vh?' hasta el '+dm(vh):'')+'</span> · ':'')+esc(txtObj(d.objetivos)||'Sin objetivo'));
+ var vh=ausente(c)?viajeHasta(c):null,gymC=cb.gym&&cb.gym.some(function(g){return panelDe(g)===c;});
+ /* el dato del mes, en el subtítulo: pagó / debe / lo cubre el gimnasio (el detalle, en Cobro) */
+ var mesD=pg?(pg.pago?'<span class="ok">pagó el mes</span>':'<span class="wa">debe el mes</span>'):gymC?'lo cubre el gimnasio':'';
+ var s=cabF(c,(e?'<span class="'+e[1]+'">'+e[0]+(vh?' hasta el '+dm(vh):'')+'</span> · ':'')+esc(txtObj(d.objetivos)||'Sin objetivo')+(mesD?' · '+mesD:''));
  var mfz=molFuertes(c);if(mfz.length)s+='<div class="aviso molav" role="note"><span><b>Molestia fuerte</b> · '+mfz.map(function(m){return esc(molNom(m))+' '+(+m.nivel||0)+' de 5 (desde el '+molF(m.fecha)+')';}).join(' · ')+'</span></div>';   /* 30 nov 2026 · molestias */
  /* 14 nov 2026 · el texto del estado sólo mientras está de viaje o en pausa (no el «Retoma…» una vez decidido) */
  if(c.estado&&c.estado.txt&&/^(viaje|pausa|ausente)$/.test(c.estado.e)&&!vh)s+='<div class="aviso az">'+esc(c.estado.txt)+'</div>';
@@ -953,25 +1000,56 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  var vu=buscaK('vuelta|'+c.id);
  var decidido=vu||(c.estado&&c.estado.e==='retoma'&&/^\s*retoma:\s*(con reentrada|donde qued)/i.test(String(c.estado.txt||'')));
  if(!decidido&&c.estado&&/^(viaje|pausa|ausente|retoma)$/.test(c.estado.e))s+='<div class="vuel"><span>'+(c.estado.e==='retoma'?'¿Cómo retoma?':'¿Ya volvió?')+'</span><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|reentrada">↩ Con reentrada</button><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|retoma">↩ Donde quedó</button></div>';
- var gymC=cb.gym&&cb.gym.some(function(g){return panelDe(g)===c;});
- s+='<div class="strip"><div><span>Semana</span><b class="num">'+(pl.length?hechas+'/'+pl.length:'—')+'</b></div>'+
+ /* el link de una pestaña vieja (desde Medidas, Dietas, el buscador…) abre su plegable (si es uno), una vez por visita */
+ var kT=FTAB[tab];if(kT&&U.fAbre!==location.hash){U.fAbre=location.hash;if(FPLK.test(kT)&&!PLEG[kT]&&(kT!=='f-not'||(c.observaciones||[]).length>1)){PLEG[kT]=1;try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}}}
+ var pc=tp?Math.round(to/tp*100):null,P=(c.plan||[]).filter(function(x){return String(x||'').trim();}).length,O=c.observaciones||[],nO=O.length,mesT=cap1(MES[new Date().getMonth()]);
+ var fz=c.fase||null,fN=fz&&fz.f?String(fz.f).replace(/^ventana de /i,'').replace(/^./,function(x){return x.toUpperCase();}):'';
+ /* 1 · Semana y rutina */
+ s+=fSec('semana','Semana y rutina',fN?esc(fN)+(fz.sem?' · sem. '+esc(fz.sem):''):'');
+ s+='<div class="strip s3"><div><span>Semana</span><b class="num">'+(pl.length?hechas+'/'+pl.length:'—')+'</b></div>'+
   '<div><span>Cumplimiento</span><b class="num">'+(tp?Math.round(to/tp*100)+' %':'—')+'</b></div>'+
-  '<div><span>'+cap1(MES[new Date().getMonth()])+'</span><b class="'+(pg?pg.pago?'ok':'wa':'')+'">'+(pg?pg.pago?'Pagó':'Debe':gymC?'Gimnasio':'—')+'</b></div>'+
-  '<div title="'+esc(c.fase?(c.fase.f||'')+(c.fase.sem?' · semana '+c.fase.sem:'')+(c.fase.rir?' · '+c.fase.rir:''):'')+'"><span>Fase</span><b>'+esc(c.fase&&c.fase.f?String(c.fase.f).replace(/^ventana de /i,'').replace(/^./,function(x){return x.toUpperCase();}):'—')+'</b></div></div>';
- /* el link de una pestaña vieja (desde Medidas, Dietas, el buscador…) abre su plegable, una vez por visita */
- var kT=FTAB[tab];if(kT&&U.fAbre!==location.hash){U.fAbre=location.hash;if(!PLEG[kT]){PLEG[kT]=1;try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}}}
+  '<div title="'+esc(fz?(fz.f||'')+(fz.sem?' · semana '+fz.sem:'')+(fz.rir?' · '+fz.rir:''):'')+'"><span>'+(fz&&fz.rir?'Esfuerzo':'Fase')+'</span><b>'+esc(fz&&fz.rir?fz.rir:fN||'—')+'</b></div></div>';
  var SW=semanasCli(c);s+=fichaSemHTML(c,sm,SW,vh);
+ s+='<div class="card mpp-card fpl">'+fPleg('f-sem','Últimas semanas',(pc!=null?'cumplimiento '+pc+' % · ':'')+'hechas / planificadas',function(){return barrasSem(W);})+'</div></section>';
+ /* 2 · Progreso: las 4 pestañas de la app (PROGCLI), abiertas (5 dic 2026) */
+ s+=fSec('progreso','Progreso','','f-prog')+'<div class="fsr"><span class="mpp-t"><small>'+pgcRes(c)+'</small></span></div>'+pgcHTML(c)+'</section>';
+ /* 3 · Medidas: la evaluación ISAK y las tomas, como siempre (medidasHTML: lo demás ya viene plegado) */
+ var aR=antRes(c);s+=fSec('medidas','Medidas','','f-ant')+(aR!=='Sin medidas'?'<div class="fsr"><span class="mpp-t"><small>'+aR+'</small></span></div>':'')+medidasHTML(c)+'</section>';
+ /* 4 · Datos y notas: la última nota y las molestias a la vista; lo demás plegado */
+ var oU=nO?O[nO-1]:null,dP=(d.diasPauta||[]).slice().sort(function(a,b){return ((iDia(a)+6)%7)-((iDia(b)+6)%7);}).map(function(x){return D3[iDia(x)]||x;}).join(' ');
+ s+=fSec('datos','Datos y notas',[d.edad!=null?d.edad+' años':'',c.inicio?'desde '+esc(c.inicio.split('-').reverse().slice(0,2).map(Number).join('/')):''].filter(Boolean).join(' · '));
+ s+='<div class="card fnota"><div class="fnh"><b>Notas</b><small>'+(nO?nO+(nO===1?' nota':' notas'):'')+'</small></div>'+(oU?'<div class="nota"><small>'+esc(fechaObs(c,oU))+'</small>'+esc(oU.texto)+'</div>':'<div class="vacio" style="padding:12px 4px">Sin notas.</div>')+'</div>';
  s+=molFichaHTML(c);   /* 30 nov 2026 · molestias: las abiertas a la vista y las cerradas plegadas */
- var pc=tp?Math.round(to/tp*100):null,P=(c.plan||[]).filter(function(x){return String(x||'').trim();}).length,nO=(c.observaciones||[]).length,mesT=cap1(MES[new Date().getMonth()]);
- s+='<div class="card mpp-card fpl">'+
-  fPleg('f-sem','Últimas semanas',(pc!=null?'cumplimiento '+pc+' % · ':'')+'hechas / planificadas',function(){return barrasSem(W);})+
-  fPleg('f-prog','Progreso',pgcRes(c),function(){return pgcHTML(c);})+   /* 5 dic 2026 · las 4 pestañas de la app (PROGCLI) */
-  fPleg('f-ant','Antropometría',antRes(c),function(){return medidasHTML(c);})+
-  fPleg('f-die','Dieta',P?P+(P===1?' comida o indicación':' comidas o indicaciones'):'Sin plan de comidas',function(){return dietaHTML(c);})+
-  fPleg('f-dat','Datos y notas',nO+(nO===1?' nota':' notas')+(d.enfermedades?' · <span class="wa">'+esc(d.enfermedades)+'</span>':'')+(d.edad!=null?' · '+d.edad+' años':''),function(){return fichaDatosHTML(c);})+
-  fPleg('f-cob','Cobro',(pg?(pg.pago?'<span class="ok">Pagó</span>':'<span class="wa">Debe</span>')+' · '+mesT+(pg.cuota?' · '+usd(pg.cuota):''):gymC?'Lo cubre el sueldo del gimnasio':mesT+' · sin cuota en Mi negocio'),function(){return fichaCobroHTML(c,pg,gymC,mesT);})+
-  '</div>';
+ s+='<div class="card mpp-card fpl">'+(nO>1?fPleg('f-not','Notas anteriores',(nO-1)+(nO===2?' nota más':' notas más'),function(){return notasAntHTML(c);}):'')+
+  fPleg('f-dat','Datos personales',[d.enfermedades?'<span class="wa">'+esc(d.enfermedades)+'</span>':'',esc(dP),esc(d.horario||'')].filter(Boolean).join(' · ')||'Edad, objetivo, horario y salud',function(){return fichaDatosHTML(c);})+
+  fPleg('f-die','Dieta',P?P+(P===1?' comida o indicación':' comidas o indicaciones'):'Sin plan de comidas',function(){return dietaHTML(c);})+'</div></section>';
+ /* 5 · Cobro y, al final, «Dar de baja» */
+ s+=fSec('cobro','Cobro',mesT.toLowerCase(),'f-cob')+'<div class="card">'+fichaCobroHTML(c,pg,gymC,mesT)+'</div>'+bajaHTML(c)+'</section>';
  return s;};
+/* las notas anteriores (todas menos la última, que está a la vista) */
+function notasAntHTML(c){var O=(c.observaciones||[]).slice(0,-1).reverse().slice(0,20);return '<div class="card">'+(O.map(function(o){return '<div class="nota"><small>'+esc(fechaObs(c,o))+'</small>'+esc(o.texto)+'</div>';}).join('')||'<div class="vacio">Sin notas anteriores.</div>')+'</div>';}
+/* el índice: marca la sección que está debajo del encabezado (o la última, si se llegó al final desplazando a mano). 6 dic 2026 · si se
+   tocó un botón del índice (FIRK), ése queda marcado aunque la página no pueda subir esa sección hasta el encabezado (Datos con poco
+   debajo), hasta que se desplace a mano (rueda, dedo, teclado) o se cambie de pantalla */
+function fMarca(k){document.querySelectorAll('#v .fidx [data-fir]').forEach(function(b){var on=b.getAttribute('data-fir')===k;if(on!==(b.getAttribute('aria-current')==='true'))b.setAttribute('aria-current',String(on));});}
+function fEspia(){if(!document.querySelector('#v .fidx'))return;if(FIRK){if(FIRK.h===location.hash){fMarca(FIRK.k);return;}FIRK=null;}var hh=(document.querySelector('#v .hd')||{}).offsetHeight||0,cur=FSEC[0][0];
+ FSEC.forEach(function(x){var el=document.getElementById('fs-'+x[0]);if(el&&el.getBoundingClientRect().top<=hh+48)cur=x[0];});
+ if((window.scrollY||0)>2&&window.innerHeight+(window.scrollY||0)>=document.documentElement.scrollHeight-4)cur=FSEC[FSEC.length-1][0];fMarca(cur);}
+window.addEventListener('scroll',fEspia,{passive:true});
+['wheel','touchmove','keydown'].forEach(function(t){window.addEventListener(t,function(){FIRK=null;},{passive:true});});   /* desplazar a mano suelta el botón tocado */
+/* tocar el índice: salta a la sección (Semana, arriba de todo) sin tocar el hash; el tocado queda marcado (FIRK) mientras se desliza y después */
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-fir]');if(!b)return;var k=b.getAttribute('data-fir'),el=document.getElementById('fs-'+k);if(!el)return;
+ FIRK={k:k,h:location.hash};fMarca(k);var hh=(document.querySelector('#v .hd')||{}).offsetHeight||0,y=k===FSEC[0][0]?0:Math.max(0,Math.round(el.getBoundingClientRect().top+(window.scrollY||0)-hh-12));
+ var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(er){}window.scrollTo({top:y,behavior:rm?'auto':'smooth'});});
+/* la sesión del día elegido: «Ver» la abre y «Ocultar» la cierra sin redibujar; queda así (por cliente|día) aunque se repinte */
+/* 6 dic 2026 · y U.ultHTML queda igual a lo que render() generaría ahora (clase ab, aria-expanded, Ver/Ocultar): así la vuelta
+   siguiente sin datos nuevos no repinta (no se cierra una fila ISAK abierta ni se vuelven a animar los gráficos) */
+function fSesUlt(k,ab){var h=U.ultHTML;if(typeof h!=='string')return;var a0='data-ses="'+esc(k)+'" aria-expanded="'+!ab+'"',i=h.indexOf(a0);if(i<0||h.indexOf(a0,i+1)>=0)return;
+ var j=h.lastIndexOf('<div class="card fdp fdc',i),e0='<em>'+(ab?'Ver':'Ocultar')+'</em>',e=h.indexOf(e0,i);if(j<0||e<0)return;
+ U.ultHTML=h.slice(0,j)+h.slice(j,i).replace(/^<div class="card fdp fdc( ab)?/,'<div class="card fdp fdc'+(ab?' ab':''))+'data-ses="'+esc(k)+'" aria-expanded="'+ab+'"'+h.slice(i+a0.length,e)+'<em>'+(ab?'Ocultar':'Ver')+'</em>'+h.slice(e+e0.length);}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-ses]');if(!b)return;var k=b.getAttribute('data-ses'),w=b.parentNode,ab=!w.classList.contains('ab');
+ U.sesAb=U.sesAb||{};if(ab)U.sesAb[k]=1;else delete U.sesAb[k];w.classList.toggle('ab',ab);b.setAttribute('aria-expanded',String(ab));fSesUlt(k,ab);
+ var t=b.querySelector('.fver em');if(t)t.textContent=ab?'Ocultar':'Ver';var bd=w.querySelector('.fdb');if(bd){bd.classList.remove('fabre');if(ab){void bd.offsetWidth;bd.classList.add('fabre');}}});
 /* 30 nov 2026 · MOLESTIAS (fin de sesión, etapa 2): lo que el cliente anota en su app al terminar la sesión (c.molestias, del
    puente con lo que el Monitor todavía no aplicó encima). Las abiertas se ven en la ficha y las cerradas en un plegable; una de
    4 o 5 de 5 avisa en la cabecera de la ficha, en Avisos (Resumen) y con una etiqueta en Clientes. Sólo se miran: las cierra el
@@ -997,8 +1075,7 @@ function fichaDatosHTML(c){var d=c.datos||{},s='';
    '<span>Horario</span><b>'+esc(d.horario||'—')+'</b><span>Días</span><b>'+esc((d.diasPauta||[]).slice().sort(function(a,b){return ((iDia(a)+6)%7)-((iDia(b)+6)%7);}).map(function(x){return D3[iDia(x)]||x;}).join(' · ')||'—')+'</b>'+
    '<span>Lesiones o enfermedades</span><b class="'+(d.enfermedades?'wa':'')+'">'+esc(d.enfermedades||'Ninguna')+'</b><span>Alergias</span><b>'+esc(d.alergias||'Ninguna')+'</b>'+
    '<span>Medicación</span><b>'+(d.medicacion?'Sí (ver en el Monitor)':'No')+'</b><span>Empezó</span><b>'+(c.inicio?esc(c.inicio.split('-').reverse().join('/')):'—')+'</b></div></div>';
- s+='<div class="sh"><h2>Notas</h2>'+((c.observaciones||[]).length?'<span>'+(c.observaciones||[]).length+'</span>':'')+'</div><div class="card">'+((c.observaciones||[]).slice().reverse().slice(0,20).map(function(o){return '<div class="nota"><small>'+esc(fechaObs(c,o))+'</small>'+esc(o.texto)+'</div>';}).join('')||'<div class="vacio">Sin notas.</div>')+'</div>';
- s+=bajaHTML(c);return s;}
+ return s;}   /* 6 dic 2026 · boceto C: las notas van en Datos y notas (la última a la vista, las anteriores plegadas) y «Dar de baja» al final de Cobro */
 function fichaCobroHTML(c,pg,gymC,mesT){var p=pg&&pg.pago,s='<div class="row"><span class="tx"><b>'+mesT+(pg&&pg.cuota?' · cuota '+usd(pg.cuota):'')+'</b><small>'+(!pg?(gymC?'Del gimnasio: lo cubre tu sueldo':'No figura en Mi negocio'):!p?'Todavía no pagó':p.origen==='celular'?(p.pend?'Marcado en el celular · sin enviar':'Marcado desde el celular'):p.origen==='panel'||p.origen==='monitor'?'Marcado en el Monitor':'Pagó'+(p.fecha?' el '+esc(p.fecha.split('-').reverse().slice(0,2).join('/')):'')+(p.medio?' · '+esc(String(p.medio).toLowerCase()):''))+'</small></span>'+(pg?'<span class="chip '+(p?'ok':'wa')+'">'+(p?'Pagó':'Debe')+'</span>':'')+'</div>';
  return s+'<button type="button" class="sec" data-go="cobros" style="margin-top:6px">Ir a Cobros'+(pg&&!p?' para marcar el pago':'')+'</button>';}
 function antRes(c){var a=antDe(c),T=tomas(c),F=(c.medidas||{}).fechas||[],r=[];
@@ -1012,19 +1089,20 @@ function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U
   return {i:i,d:d,f:f,e:e,lo:lo,x:w.act?sm.filter(function(z){return z.i===i;})[0]:null};});
  var vj=function(x){return w.act&&ausente(c)&&!tiene(x.d)&&x.e!=='li'&&!cardioSolo(x.d)&&enPauta(c,x.i)&&(!vh||+x.f<=+vh);};
  /* el día elegido: el que tocaste en esta semana; si no, el que dejó «Armar rutina»; si no, hoy; si no, el primero con rutina */
- if(U.semAb&&U.semAb.indexOf('h|'+c.id+'|')===0){var isoA=U.semAb.split('|')[2];dias.forEach(function(x){if(ymd(x.f)===isoA)FD[c.id]={l:+w.lun,i:x.i};});U.semAb=null;}
+ if(U.semAb&&U.semAb.indexOf('h|'+c.id+'|')===0){var isoA=U.semAb.split('|')[2];dias.forEach(function(x){if(ymd(x.f)===isoA){FD[c.id]={l:+w.lun,i:x.i};(U.sesAb=U.sesAb||{})[c.id+'|'+isoA]=1;}});U.semAb=null;}   /* 6 dic 2026 · al volver de Armar rutina, ese día queda abierto */
  var sel=FD[c.id],ih=null;dias.forEach(function(x){if(+x.f===h0)ih=x.i;});
  var i0=sel&&sel.l===+w.lun?sel.i:ih!=null?ih:(dias.filter(function(x){return tiene(x.d);})[0]||dias[0]).i;
  s+='<div class="fsem" role="group" aria-label="Días de la semana">'+dias.map(function(x){var t=tiene(x.d),dot=(t&&w.act&&x.e!=='ok'&&x.e!=='fa'&&enViaje(c,x.f))?'vj':t?x.e:vj(x)?'vj':cardioSolo(x.d)?'sc':'';
   return '<button type="button" data-fdia="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'" aria-pressed="'+(x.i===i0)+'"'+(+x.f===h0?' class="hoyd"':'')+' aria-label="'+DS[x.i]+' '+x.f.getDate()+(+x.f===h0?' (hoy)':'')+' · '+(dot==='vj'?'de viaje':t?ESTX[x.e]:'sin rutina')+'">'+D3[x.i]+'<b class="num">'+x.f.getDate()+'</b>'+(dot?'<i class="'+dot+'">'+(dot==='vj'?'✈️':'')+'</i>':'<i></i>')+'</button>';}).join('')+'</div>';
- if(w.act)s+=armBoton(c);
+ var arm=w.act?armBoton(c):'';   /* 6 dic 2026 · boceto C: debajo de la sesión, el resumen y «Armar rutina» */
  var con=dias.filter(function(x){return tiene(x.d);}),hechos=con.filter(function(x){return x.e==='ok';}).length;
- s+='<p class="semres">'+(con.length?hechos+' de '+con.length+' días hechos'+(prev?' · comparado con la del '+prev.lun.getDate()+'/'+(prev.lun.getMonth()+1):''):(w.act?'Esta semana no tiene rutina cargada.':'Esa semana no tiene rutina guardada.'))+'</p>';
+ var res='<p class="semres">'+(con.length?hechos+' de '+con.length+' días hechos'+(prev?' · comparado con la del '+prev.lun.getDate()+'/'+(prev.lun.getMonth()+1):''):(w.act?'Esta semana no tiene rutina cargada.':'Esa semana no tiene rutina guardada.'))+'</p>';
  var x=dias.filter(function(z){return z.i===i0;})[0],an=U.fAnim?' fani':'';U.fAnim=false;
  if(!tiene(x.d)){var hx0=x.x,tx=!w.act?'Sin rutina ese día':x.e==='li'?'Libre':cardioSolo(x.d)?'Cardio por su cuenta':vj(x)?(c.estado.e==='viaje'?'De viaje':'En pausa'):'Descanso';
-  return s+'<div class="card fdp'+an+'"><div class="fdv"><b>'+DS[x.i]+' '+x.f.getDate()+' · '+tx+'</b>'+(vj(x)?'<small>No cuenta como falta.</small>':cardioSolo(x.d)?'<small>'+esc(x.d.cardio.filter(function(z){return z&&z.tipo;}).map(cardioTx).join(' · '))+'</small>':'<small>'+(w.act?'Sin rutina este día.':'')+'</small>')+'</div></div></section>';}
+  return s+'<div class="card fdp'+an+'"><div class="fdv"><b>'+DS[x.i]+' '+x.f.getDate()+' · '+tx+'</b>'+(vj(x)?'<small>No cuenta como falta.</small>':cardioSolo(x.d)?'<small>'+esc(x.d.cardio.filter(function(z){return z&&z.tipo;}).map(cardioTx).join(' · '))+'</small>':'<small>'+(w.act?'Sin rutina este día.':'')+'</small>')+'</div></div>'+res+arm+'</section>';}
  var E=(x.d.ejercicios||[]).filter(function(e){return e&&e.nombre;}),Z=(x.d.cardio||[]).filter(function(z){return z&&z.tipo;}),iso=ymd(x.f),hr=w.act?horaDe(c,x.i):'';
- s+='<div class="card fdp'+an+'"><div class="fdh"><span class="tx"><b>'+DS[x.i]+' '+x.f.getDate()+' · '+esc(gTxt(x.d.grupo))+'</b><small>'+(hr?hr+' h · ':'')+E.length+' ejercicios'+(x.d.esfuerzo?' · esfuerzo '+esc(x.d.esfuerzo):'')+(porTxtMP(x,+w.lun)?' · '+porTxtMP(x,+w.lun):'')+(x.lo&&x.lo.pend?' · cambio sin mandar':'')+(w.act&&rsPend(c.id,x.i)?' · rutina nueva sin mandar':'')+'</small></span><span class="chip '+ESCH[x.e]+'">'+ESTX[x.e]+'</span></div>';
+ var kS=c.id+'|'+iso,abS=!!(U.sesAb&&U.sesAb[kS]);   /* 6 dic 2026 · boceto C: la sesión cerrada en una línea; «Ver» la abre */
+ s+='<div class="card fdp fdc'+(abS?' ab':'')+an+'"><button type="button" class="fdh fdt" data-ses="'+esc(kS)+'" aria-expanded="'+abS+'" aria-controls="fdb"><span class="tx"><b>'+DS[x.i]+' '+x.f.getDate()+' · '+esc(gTxt(x.d.grupo))+'</b><small>'+(hr?hr+' h · ':'')+E.length+' ejercicios'+(x.d.esfuerzo?' · esfuerzo '+esc(x.d.esfuerzo):'')+(porTxtMP(x,+w.lun)?' · '+porTxtMP(x,+w.lun):'')+(x.lo&&x.lo.pend?' · cambio sin mandar':'')+(w.act&&rsPend(c.id,x.i)?' · rutina nueva sin mandar':'')+'</small></span><span class="chip '+ESCH[x.e]+'">'+ESTX[x.e]+'</span><span class="fver"><em>'+(abS?'Ocultar':'Ver')+'</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button><div class="fdb" id="fdb">';
  var hx=!semVieja()&&w.act&&+x.f===h0?x.x:null;
  if(hx&&tiene(hx.d))s+='<div class="hoyc"><div class="seg3">'+[['verde','Hecho','ok'],['rojo','Faltó','fa'],['libre','No viene','li']].map(function(o){return '<button type="button" data-est="'+esc(c.id)+'|'+hx.i+'|'+o[0]+'" aria-pressed="'+(hx.e===o[2])+'" class="'+o[2]+'">'+(hx.e===o[2]?'✓ ':'')+o[1]+'</button>';}).join('')+'</div>'+
   (!c.regionesEj?'':'<button type="button" class="scb'+(hx.local&&hx.local.sc||hx.d.soloCardio?' on':'')+'" data-sc="'+esc(c.id)+'|'+hx.i+'">'+(hx.local&&hx.local.sc||hx.d.soloCardio?'✓ ':'')+'🏃 Hizo solo cardio</button>')+
@@ -1033,8 +1111,8 @@ function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U
  /* 2 dic 2026 · Ricky: «quiero poder agregar series o ejercicios desde mi app de entrenador el día anterior». En un día que ya
     pasó de la semana en curso (y en hoy): + / − serie en cada ejercicio y «+ Agregar ejercicio». En una semana que ya cerró, no. */
  var ed=puedeAgregar(w,x)&&!cardioSolo(x.d);
- s+=hejHTML(c,w,prev,x,E,iso,ed)+(ed?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.i+'">+ Agregar ejercicio</button>':'')+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+'</div>';
- return s+(E.length?'<p class="fhint">Tocá una serie para corregir peso, reps o RIR. Llega al Monitor y a la app del cliente.</p>':'')+'</section>';}
+ s+=hejHTML(c,w,prev,x,E,iso,ed)+(ed?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.i+'">+ Agregar ejercicio</button>':'')+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+(E.length?'<p class="fhint">Tocá una serie para corregir peso, reps o RIR. Llega al Monitor y a la app del cliente.</p>':'')+'</div></div>';
+ return s+res+arm+'</section>';}
 /* 12 nov 2026 · altas y bajas desde el celular: van al Monitor (y de ahí a Mi negocio y a la app) al tocar Actualizar */
 function altasPend(){return COLA.concat(ENVI).filter(function(x){return x.d&&x.d.tipo==='altaCliente'&&!porId(x.cid);});}
 function altasPendHTML(){var A=altasPend();if(!A.length)return '';
@@ -1065,7 +1143,10 @@ function pgcFijarAlto(){var pb=document.querySelector('.pgc .pgb');if(!pb){U.pgM
 window.addEventListener('hashchange',function(){U.pgMin=null;if(U.pgRec&&location.hash.split('/').indexOf(U.pgRec)<0)U.pgRec=null;});   /* el alto guardado vale sólo mientras no se sale de la ficha */
 function pgTab(){var t=null;try{t=localStorage.getItem('mp-progtab');}catch(e){}return PGT.some(function(x){return x[0]===t;})?t:'cst';}
 function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,lun:l,lunCal:l,hoy:hoy0(),reglaHecho:rhMP(),PROGRESO:typeof PROGRESO!=='undefined'?PROGRESO:null});}
-function pgcDatos(c){var cx=cxPG(c),S=PROGCLI.semanas(cx);return {cx:cx,S:S,RS:PROGCLI.resumen(S),lab:S.map(function(w){return w.hoy?'Esta':w.lab;})};}
+/* 6 dic 2026 · una vez por render (el resumen del título y el cuerpo usan lo mismo): PGCM se borra al empezar render() */
+var PGCM=null;
+function pgcDatos(c){var k=c.id+'|'+rhMP()+'|'+(+hoy0());if(PGCM&&PGCM.k===k&&PGCM.c===c)return PGCM.v;
+ var cx=cxPG(c),S=PROGCLI.semanas(cx),v={cx:cx,S:S,RS:PROGCLI.resumen(S),lab:S.map(function(w){return w.hoy?'Esta':w.lab;})};PGCM={k:k,c:c,v:v};return v;}
 /* el resumen del plegable: el mismo encabezado que Progreso en la app, en tercera persona */
 /* un dato roto en el historial no puede tirar la ficha entera: Progreso queda «Sin registros» */
 function pgcRes(c){try{return pgcRes0(c);}catch(e){return 'Sin registros';}}
@@ -3295,7 +3376,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
 
 /* ================= navegación ================= */
 function ruta(){var h=location.hash.replace(/^#\/?/,'');if(/^k=/.test(h))return {v:'conectar',a:[]};var p=h.split('/');return {v:p[0]||'',a:p.slice(1).map(decodeURIComponent)};}
-function render(){render0();animarLineas();hdMedir();}
+function render(){PGCM=null;render0();animarLineas();hdMedir();fEspia();}
 /* 5 dic 2026 · alto del encabezado fijo (--hdh): la tira .gente se pega debajo y los saltos a un plegable no quedan tapados.
    html.desp = hay contenido debajo del encabezado (se vuelve opaco con su línea). */
 function hdMedir(){var h=document.querySelector('#v .hd');document.documentElement.style.setProperty('--hdh',(h?h.offsetHeight:0)+'px');}
@@ -3305,10 +3386,10 @@ function render0(){var r=ruta(),v=$('#v');
  if(!CONF||!D||r.v==='conectar'){v.innerHTML=V.conectar();$('#nb').hidden=true;$('#hoja').innerHTML='';U.ultHTML=null;return;}
  /* 18 nov 2026 · fluidez: si la pantalla que está a la vista queda igual (la vuelta del minuto sin cambios, un toque que no cambia nada),
     no se reemplaza: no se frena el desplazamiento, no se cierran los días abiertos ni se vuelven a animar los gráficos */
- var f=V[r.v]||V[''],hoja=hojaHTML(),y=scrollY,mismo=U.ultV===location.hash;GRAF={};GRAFn=0;var html=f.apply(null,r.a),igual=mismo&&html===U.ultHTML&&!!v.firstChild;
+ var f=V[r.v]||V[''],hoja=hojaHTML(),y=scrollY,mismo=U.ultV===location.hash;if(!mismo)FIRK=null;GRAF={};GRAFn=0;var html=f.apply(null,r.a),igual=mismo&&html===U.ultHTML&&!!v.firstChild;
  /* 2 dic 2026 · la lista de hoy del Inicio: si se repinta la misma pantalla queda donde la dejaste; si se entra, arranca en el que sigue */
  var hl0=mismo&&!igual?v.querySelector('.hoyl'):null,hlT=hl0?hl0.scrollTop:null;
- if(!igual)v.innerHTML=html;U.ultHTML=html;
+ if(!igual)v.innerHTML=html;U.ultHTML=html.replace(/ fani"/g,'"');   /* 6 dic 2026 · la animación del día recién elegido no cuenta como cambio en la vuelta siguiente */
  var hl=igual?null:v.querySelector('.hoyl');if(hl){if(hlT!=null)hl.scrollTop=hlT;else{var hs0=hl.querySelector('.sig');hl.scrollTop=hs0&&hs0.previousElementSibling?Math.max(0,hs0.offsetTop-14):0;}hoyFade(hl);}$('#nb').hidden=false;U.ultV=location.hash;
  var tp=igual?null:v.querySelector('.tabs [aria-pressed="true"]'),tb=tp&&tp.parentNode;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=Math.max(0,tp.getBoundingClientRect().left-tb.getBoundingClientRect().left+tb.scrollLeft-(tb.clientWidth-tp.offsetWidth)/2);
  var hj=$('#hoja'),habia=!!hj.innerHTML;if(hoja&&!habia){var tt=$('#toast');if(tt&&tt.classList.contains('conb')){tt.classList.remove('on','conb');U.deshacer=null;}}var shA=habia&&hj._h===U.hoja&&hj.querySelector('.sheet'),stA=shA?shA.scrollTop:0;hj.innerHTML=hoja;hj._h=U.hoja;if(shA){var shN=hj.querySelector('.sheet');if(shN)shN.scrollTop=stA;}hj.classList.toggle('nueva',!!hoja&&!habia);   /* 12 nov 2026 · la ventana no vuelve arriba al tocar algo adentro (el 2.º toque de «Quitar ejercicio» caía en otro lado) */document.body.style.overflow=hoja?'hidden':'';
@@ -3322,7 +3403,7 @@ var FPILA=[location.hash];   /* 29 nov 2026 · para saber si se volvió atrás (
 window.addEventListener('hashchange',function(){var h=location.hash;window.__novAb=false;   /* 2 dic 2026 · Novedades: al cambiar de pantalla vuelven plegadas */
  U.fAtras=FPILA.length>1&&FPILA[FPILA.length-2]===h;if(U.fAtras)FPILA.pop();else{FPILA.push(h);if(FPILA.length>60)FPILA.shift();}if(!/^#\/c\//.test(h))U.fAbre=null;render();window.scrollTo(0,0);fichaIr();});
 /* la ficha al llegar: atrás → donde estaba; link de una pestaña → su plegable a la vista */
-function fichaIr(){var r=ruta(),h=location.hash;if(r.v!=='c')return;if(U.fAtras&&FY[h]!=null){window.scrollTo(0,FY[h]);return;}var k=FTAB[r.a[1]],e=k&&document.querySelector('[data-pk="'+k+'"]');if(e){var hh=document.querySelector('#v .hd');window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-(hh?hh.offsetHeight:60)-10));}}
+function fichaIr(){var r=ruta(),h=location.hash;if(r.v!=='c')return;if(U.fAtras&&FY[h]!=null){window.scrollTo(0,FY[h]);return;}var k=FTAB[r.a[1]],e=r.a[1]==='notas'?document.getElementById('fs-datos'):k&&document.querySelector('[data-pk="'+k+'"]');if(e){var hh=document.querySelector('#v .hd');window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-(hh?hh.offsetHeight:60)-10));}}
 var toastT;function toast(t,uids,ms){var e=$('#toast');U.deshacer=uids&&uids.length?uids:null;e.textContent=t;if(U.deshacer){var b=document.createElement('button');b.type='button';b.dataset.act='deshacer';b.textContent='Deshacer';e.appendChild(b);}
  e.classList.toggle('conb',!!U.deshacer);e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){e.classList.remove('on','conb');U.deshacer=null;},U.deshacer?5000:(ms||2600));}
 
