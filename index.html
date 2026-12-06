@@ -432,9 +432,10 @@ table.t tr[data-go] td:first-child::after{content:'\203A';margin-left:6px;color:
 .spk{flex:none;display:block}.spk.vac{width:84px;text-align:center;color:var(--tx4)}
 /* 5 dic 2026 · ficha → Progreso (Constancia · Fuerza · Músculos · Cardio): el estilo de la app del cliente, encerrado en .pgc */
 .pgc{padding:2px 0 4px}
-.pgc .pgt{display:flex;gap:6px;margin:2px 0 10px;padding:2px 0 4px;overflow-x:auto}
-.pgc .pgt button{flex:1 1 auto;font-size:12.5px;padding:8px 9px}
-@media (max-width:374px){.pgc .pgt{gap:4px}.pgc .pgt button{font-size:11.5px;padding:8px 4px}}
+.pgc .pgt{display:flex;gap:4px;margin:2px 0 14px;padding:4px;overflow:visible;border-radius:14px;background:var(--surf);border:1px solid var(--line)}
+.pgc .pgt button{flex:1 1 0;min-width:0;min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:13.5px;color:var(--tx3);padding:0 6px}
+.pgc .pgt button[aria-pressed="true"]{background:rgba(var(--a1rgb),.15);color:var(--tx);border-color:transparent}
+@media (max-width:374px){.pgc .pgt button{font-size:12px;padding:0 2px}}
 .pgc .card{padding:14px 12px}
 .pgc .card+.card{margin-top:10px}
 .pgc .card h3,.pgc .pgh{margin:0;font:700 16px/1.25 var(--d);letter-spacing:-.2px}
@@ -511,6 +512,9 @@ html.claro .pgc .hqn{color:var(--tx3)}
 .pgc .ppx .s{display:block;font-size:12.5px;color:var(--tx3);margin-top:1px}
 .pgc .ppx .spk{width:64px;height:24px}
 .pgc .ppx .spk.vac{width:64px;height:auto}
+/* 6 dic 2026 · la fila de Fuerza de la app (.ppf): dos columnas, el chip al lado del último peso */
+.pgc .ppx.ppf{grid-template-columns:minmax(0,1fr) 64px;min-height:44px}.pgc .ppx.ppf b{overflow-wrap:anywhere}
+.pgc .ppx.ppf .s{display:inline}.pgc .ppx.ppf .s+.chip{margin-left:6px;vertical-align:1px}
 /* Músculos y tipos de cardio (barras) */
 .pgc .gbar{display:flex;flex-direction:column;gap:9px;margin-top:10px}
 .pgc .gb{display:grid;grid-template-columns:88px minmax(0,1fr) 38px;gap:10px;align-items:center;font-size:13.5px}
@@ -1042,7 +1046,9 @@ document.addEventListener('toggle',function(e){var t=e.target;if(!t||!t.classLis
 var PGT=[['cst','Constancia'],['fza','Fuerza'],['mus','Músculos'],['car','Cardio']];
 /* al cambiar de pestaña la caja conserva el alto de la anterior (U.pgMin): si la nueva es más corta (Cardio vacío), la página no se
    achica debajo del dedo y las pestañas no saltan. Vale mientras se esté en la ficha de ese cliente. */
-function pgcFijarAlto(){var pb=document.querySelector('.pgc .pgb');if(pb)pb.style.minHeight='';U.pgMin=pb?{id:pb.parentNode.getAttribute('data-pgc'),h:pb.offsetHeight}:null;}
+/* 6 dic 2026 · sin acumular: el alto mínimo es sólo lo justo para que la página no se achique por debajo de lo que se ve ahora
+   (alto de la página sin el panel + lo desplazado + la pantalla); con una pestaña nueva más alta no queda espacio vacío */
+function pgcFijarAlto(){var pb=document.querySelector('.pgc .pgb');if(!pb){U.pgMin=null;return;}var resto=document.documentElement.scrollHeight-pb.offsetHeight,req=Math.ceil((window.scrollY||0)+window.innerHeight-resto);U.pgMin={id:pb.parentNode.getAttribute('data-pgc'),h:Math.max(0,req)};}
 window.addEventListener('hashchange',function(){U.pgMin=null;});   /* el alto guardado vale sólo mientras no se sale de la ficha */
 function pgTab(){var t=null;try{t=localStorage.getItem('mp-progtab');}catch(e){}return PGT.some(function(x){return x[0]===t;})?t:'cst';}
 function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,lun:l,lunCal:l,hoy:hoy0(),reglaHecho:rhMP(),PROGRESO:typeof PROGRESO!=='undefined'?PROGRESO:null});}
@@ -1052,7 +1058,7 @@ function pgcDatos(c){var cx=cxPG(c),S=PROGCLI.semanas(cx);return {cx:cx,S:S,RS:P
 function pgcRes(c){try{return pgcRes0(c);}catch(e){return 'Sin registros';}}
 function pgcHTML(c){try{return pgcHTML0(c);}catch(e){return '<p class="sub">Sin registros.</p>';}}
 function pgcRes0(c){var P=pgcDatos(c),RS=P.RS,cer=RS.cer;
- if(cer.length)return RS.he+' de '+RS.pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?'':'s')+(RS.sm?' · '+RS.sm+' sin anotar en la app':'');
+ if(cer.length)return RS.he+' de '+RS.pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' completa':'s completas')+(RS.sm?' · '+RS.sm+' sin anotar en la app':'');
  var w=P.S.filter(function(x){return x.hoy;})[0];return w&&w.he?'Esta semana lleva '+w.he+' entrenamiento'+(w.he===1?'':'s')+' hecho'+(w.he===1?'':'s'):'Sin registros';}
 function pgcHTML0(c){var P=pgcDatos(c),t=pgTab(),s='<div class="pgc" data-pgc="'+esc(c.id)+'"><div class="tabs pgt" role="tablist" aria-label="Progreso">'+
   PGT.map(function(x){return '<button type="button" role="tab" data-ptab="'+x[0]+'" aria-pressed="'+(t===x[0])+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="pgb" role="tabpanel" data-pgv="'+t+'"'+(U.pgMin&&U.pgMin.id===c.id?' style="min-height:'+U.pgMin.h+'px"':'')+'>';
@@ -1064,13 +1070,17 @@ function pgcCst(P){var Y0=P.cx.hoy.getFullYear(),Y=U.pgY===Y0-1?Y0-1:Y0;
   .replace('Tocá un día para ver qué hiciste.','Tocá un día para ver qué hizo.')
   .replace('en las que hiciste todos los entrenamientos que te tocaban (o 3, si tenías más)','en las que hizo todos los entrenamientos que le tocaban (o 3, si tenía más)')
   .replace('marca tu mejor racha del año','marca su mejor racha del año');}
-/* Fuerza: la lista de la app (PROGCLI.fuerzaLista: último peso × reps, chip y gráfico chico) */
+/* Fuerza: la lista de la app (PROGCLI.fuerzaLista: último peso × reps, chip y gráfico chico), con la fila de la app (6 dic 2026):
+   el chip debajo del nombre, al lado del último peso; «pl» se muestra «placa(s)». OJO: esa conversión vive sólo en
+   app-cliente/progreso_real.js (unV y placasP de la lista de Fuerza), no en PROGCLI; acá va copiada igual (duplicado a unificar). */
+function pgcPlacas(t){return String(t).replace(/^([+\u2212-]?)(\d+(?:,\d+)?) pl$/,function(m,sg,n){return sg+n+(n==='1'?' placa':' placas');});}
 function pgcFza(c,P){var L=PROGCLI.fuerzaLista(P.cx,P.S),co=PROGCLI.co,n=P.RS.conDatos,s='';
  if(n<3)s+='<div class="card pgav"><b>Su evolución se ve a partir de 3 semanas</b><small>Lleva '+n+' semana'+(n===1?'':'s')+' con entrenamientos anotados. Con unas semanas más, acá vas a ver cómo sube de peso y de repeticiones.</small></div>';
  if(!L.length)return s+'<div class="card"><div class="vacio">Todavía no anotó ejercicios.</div></div>';
  return s+'<div class="card lista pgf">'+L.map(function(x){var B=x.B,w=x.w,k=x.k;
-   return '<button type="button" class="ppx" data-go="ej/'+esc(c.id)+'/'+encodeURIComponent(x.n)+'"><span><b>'+esc(PROGCLI.nombreEj(x.n))+'</b><span class="s">'+(x.g?esc(PROGCLI.canonG(x.g))+' · ':'')+(w.length?esc(co(w[w.length-1])+x.un+' × '+B[B.length-1].r):'sin peso')+'</span></span>'+
-    (k?'<span class="chip'+(k.c>0?' ok':'')+'">'+esc(k.t)+'</span>'+spark(w,'var(--a1)'):'<span></span><span></span>')+'</button>';}).join('')+'</div>';}
+   var unV=x.u==='pl'?(w.length&&w[w.length-1]===1?' placa':' placas'):x.un;
+   return '<button type="button" class="ppx ppf" data-go="ej/'+esc(c.id)+'/'+encodeURIComponent(x.n)+'"><span><b>'+esc(PROGCLI.nombreEj(x.n))+'</b><span class="s">'+(x.g?esc(PROGCLI.canonG(x.g))+' · ':'')+(w.length?esc(co(w[w.length-1])+unV+' × '+B[B.length-1].r):'sin peso')+'</span>'+
+    (k?'<span class="chip'+(k.c>0?' ok':'')+'">'+esc(pgcPlacas(k.t))+'</span>':'')+'</span>'+(k?spark(w,'var(--a1)'):'<span></span>')+'</button>';}).join('')+'</div>';}
 /* Cardio, chico: los indicadores de la app (PROGCLI.cardio) y los minutos por tipo. Sin el aviso de medicación (no llega acá). */
 function pgcCar(c,P){var K=PROGCLI.cardio(c,P.S,P.lab),cap=PROGCLI.cap1;
  if(!K.all.length)return '<div class="card"><h3 class="pgh">Cardio</h3><p class="sub">Todavía no anotó cardio. Cuando le cargues cardio y lo termine, va a anotar los minutos y la FC promedio: acá vas a ver cuánto hizo por semana y en qué zona trabajó.</p></div>';
@@ -2257,9 +2267,12 @@ function fuerzaEj(S,nom){ var u='kg',W=[],R=[],det=[]; S.forEach(function(w){ va
 function musculos(S){ var cer=S.filter(function(w){ return !w.hoy; }),cerr=cer.slice(-4),G={}; cerr.forEach(function(w){ Object.keys(w.grp).forEach(function(g){ G[g]=(G[g]||0)+w.grp[g]; }); });
   var ult=cer[cer.length-1],keys=Object.keys(G).sort(function(a,b){ return G[b]-G[a]; });
   return {cerr:cerr,ult:ult,G:G,filas:keys.map(function(g){ return {g:g,v:Math.round(G[g]/cerr.length*10)/10,u:ult&&ult.grp[g]||0}; })}; }
-function musculosHTML(S){ var M=musculos(S),cerr=M.cerr;
-  return '<section class="card"><div class="ct"><h3>Series por músculo</h3></div><p class="sub">Promedio por semana'+(cerr.length?' de las últimas '+cerr.length:'')+'. Entre 10 y 20 es donde progresa la mayoría.</p>'+
-   (M.filas.length?'<div class="gbar">'+M.filas.map(function(f){ var g=f.g,v=f.v; return '<div class="gb"><span>'+g+'</span><div class="gt"><i style="width:'+Math.min(100,v/20*100)+'%;background:'+(v<10?'var(--yel)':v>20?'var(--red)':'var(--grn)')+'"></i><b style="left:50%"></b></div><em>'+co(v)+'</em></div>'; }).join('')+'</div><p class="mu" style="font-size:12px;margin:8px 0 0">La rayita marca 10 series.</p>':'<p class="sub">Todavía no hay semanas cerradas.</p>')+'</section>'; }
+/* 5 dic 2026 (vista): por debajo de 10 la barra va en el azul de acento (no es una alarma); la franja verde marca de 10 a 20
+   (la pista llega a 20) y va debajo de la barra; cada fila se lee entera con aria-label. Texto neutro: Mi panel lo muestra igual. */
+function musculosHTML(S){ var M=musculos(S),n=M.cerr.length,FRANJA_MUS='left:50%;right:0;width:auto;top:0;bottom:0;border-radius:0 6px 6px 0;background:rgba(var(--grnrgb,92,201,140),.2);box-shadow:inset 2px 0 0 var(--grn);opacity:1';
+  return '<section class="card"><div class="ct"><h3>Series por músculo</h3></div><p class="sub">'+(n===1?'Promedio de la última semana':'Promedio por semana'+(n?' de las últimas '+n+' semanas':''))+'. Entre 10 y 20 es donde progresa la mayoría.</p>'+
+   (M.filas.length?'<div class="gbar">'+M.filas.map(function(f){ var g=f.g,v=f.v,zona=v<10?'por debajo de 10':v>20?'por encima de 20':'dentro de 10 a 20';
+     return '<div class="gb" role="img" aria-label="'+g+': '+co(v)+' series por semana, '+zona+'"><span>'+g+'</span><div class="gt"><b style="'+FRANJA_MUS+'"></b><i style="width:'+Math.min(100,v/20*100)+'%;background:'+(v<10?'var(--a1)':v>20?'var(--red)':'var(--grn)')+'"></i></div><em>'+co(v)+'</em></div>'; }).join('')+'</div><p class="mu" style="font-size:12px;margin:8px 0 0">La franja marca entre 10 y 20 series por semana.</p>':'<p class="sub">Todavía no hay semanas cerradas.</p>')+'</section>'; }
 
 /* ---------- Constancia: qué pasó cada día y las semanas del año ---------- */
 function tieneDia(d){ return !!d&&((d.ejercicios||[]).some(function(e){ return e&&e.nombre; })||(d.cardio||[]).some(function(z){ return z&&z.tipo; })); }
@@ -2312,8 +2325,13 @@ function constancia(cx,Y,K){ K=K||{}; var D=K.D||diasAnio(cx,Y),R=K.R||rachasAni
   return {Y:Y,D:D,R:R,A:A,B:B,S:S,i0:i0,cerr:cerr,prom:prom,ptos:Math.round((A.p-B.p)*100),racha:R.actual?R.actual.b-R.actual.a+1:0,mejor:R.best?R.best.b-R.best.a+1:0}; }
 function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K),D=Q.D,R=Q.R,A=Q.A,B=Q.B,S=Q.S,prom=Q.prom,ptos=Q.ptos,r1C=function(v){ return Math.round(v*10)/10; };
   var s='<section class="card hm"><div class="ct"><h3>Constancia</h3><div class="hmy">'+[Y0,Y0-1].map(function(y){ return '<button type="button" data-a="cstY" data-v="'+y+'" aria-pressed="'+(y===Y)+'">'+y+'</button>'; }).join('')+'</div></div>';
-  s+='<div class="hmt arr"><span class="lbl">Días entrenados</span><div class="hmn"><b data-cu="'+A.he+'">'+A.he+'</b><span>de '+A.pl+'<small>planificados</small></span><em>'+Math.round(A.p*100)+' %<small>'+(B.pl?(ptos>=0?'+':'')+ptos+' vs '+(Y-1):'')+'</small></em></div></div>';
-  [[0,5],[6,11]].forEach(function(r){ var ini=new Date(Y,r[0],1),fin=new Date(Y,r[1]+1,0),m0=lunes(ini),cols=[]; for(var m=new Date(m0);+m<=+fin;m.setDate(m.getDate()+7)) cols.push(new Date(m));
+  s+='<div class="hmt arr"><span class="lbl">Días entrenados en '+Y+'</span><div class="hmn"><b data-cu="'+A.he+'">'+A.he+'</b><span>de '+A.pl+'<small>planificados</small></span><em>'+Math.round(A.p*100)+' %<small>'+(B.pl?(ptos>=0?'+':'')+ptos+' vs '+(Y-1):'')+'</small></em></div></div>';
+  /* 5 dic 2026 (vista): sólo los semestres con algún día anotado o planificado (no descanso); en el año de hoy, el semestre de hoy siempre */
+  var ALGO={ok:1,fa:1,au:1,pl:1,sm:1,hoy:1},SEMS=[[0,5],[6,11]].filter(function(r){ var fin=new Date(Y,r[1]+1,0);
+   if(Y===Y0&&cx.hoy.getMonth()>=r[0]&&cx.hoy.getMonth()<=r[1]) return true;
+   for(var d=new Date(Y,r[0],1);+d<=+fin;d.setDate(d.getDate()+1)){ var o=D[kd(d)]; if(o&&ALGO[o.e]) return true; } return false; });
+  if(!SEMS.length){ s+='<p class="sub">No hay entrenamientos anotados en '+Y+'.</p></section>'; return s; }
+  SEMS.forEach(function(r){ var ini=new Date(Y,r[0],1),fin=new Date(Y,r[1]+1,0),m0=lunes(ini),cols=[]; for(var m=new Date(m0);+m<=+fin;m.setDate(m.getDate()+7)) cols.push(new Date(m));
    var N=cols.length,meses='',celdas='',barras='';
    for(var mm=r[0];mm<=r[1];mm++){ var f1=new Date(Y,mm,1),c=Math.floor((+lunes(f1)-+m0)/(7*864e5)); if(mm!==r[0]&&[0,5,6].indexOf(f1.getDay())>=0) c++; meses+='<span style="grid-column:'+(c+1)+' / span 4">'+MESES_L[mm].slice(0,3)+'</span>'; }
    for(var fila=0;fila<7;fila++) cols.forEach(function(cm,ci){ var d=new Date(cm); d.setDate(cm.getDate()+fila); var dentro=+d>=+ini&&+d<=+fin,o=D[kd(d)];
