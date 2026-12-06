@@ -535,6 +535,19 @@ html.claro .pgc .czk small{color:var(--tx3)}
 .pgc .czk span{display:block;font-size:11.5px;color:var(--tx3);line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
 @media (max-width:374px){.pgc .czk{gap:6px}.pgc .czk>div{padding:9px 8px}.pgc .czk b{font-size:19px}.pgc .czk small{font-size:9.5px;letter-spacing:.2px}}
 @media (prefers-reduced-motion:reduce){.pgc .hq{animation:none}}
+/* 6 dic 2026 · paso B · Fuerza › «Sus récords» y Constancia › «Kilos por semana»: el CSS de la app (gen_panel.py), encerrado en .pgc */
+.pgc .prec .ct{align-items:flex-start;gap:10px}.pgc .prec .ct .sub{margin:2px 0 0}
+.pgc .tdtro.prtro{position:static;flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(232,194,90,.14);color:#e8c25a;display:flex;align-items:center;justify-content:center}
+.pgc .tdtro svg{width:18px;height:18px}html.claro .pgc .tdtro{color:#a37a12}
+.pgc .prl{margin-top:10px}
+.pgc .prr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}.pgc .prr:first-child{border-top:0}
+.pgc .prn b{display:block;font-size:14.5px;font-weight:600;line-height:1.3;overflow-wrap:anywhere}.pgc .prn .s{display:block;font-size:13px;color:var(--tx3);margin-top:1px}
+.pgc .prr.prnv .prn .s{color:#e8c25a;font-weight:700}html.claro .pgc .prr.prnv .prn .s{color:#8a6510}
+.pgc .prf{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.pgc .prf small{font-size:12px;color:var(--tx3);font-weight:600;white-space:nowrap}
+.pgc .chip.prnuevo{background:rgba(232,194,90,.16);color:#e8c25a}html.claro .pgc .chip.prnuevo{background:rgba(163,122,18,.13);color:#7a590c}
+.pgc .prvt{margin-top:8px;min-height:44px;width:100%}
+.pgc .prec+.sh{margin-top:18px}
+.pgc .kgsem .ct{gap:8px;flex-wrap:wrap}.pgc .kgsem .ct .chip{flex:none}
 /* 11 nov 2026 · gráficos con efecto y datos al tocar */
 .gw{position:relative;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
 .gw .glin{}
@@ -1049,7 +1062,7 @@ var PGT=[['cst','Constancia'],['fza','Fuerza'],['mus','Músculos'],['car','Cardi
 /* 6 dic 2026 · sin acumular: el alto mínimo es sólo lo justo para que la página no se achique por debajo de lo que se ve ahora
    (alto de la página sin el panel + lo desplazado + la pantalla); con una pestaña nueva más alta no queda espacio vacío */
 function pgcFijarAlto(){var pb=document.querySelector('.pgc .pgb');if(!pb){U.pgMin=null;return;}var resto=document.documentElement.scrollHeight-pb.offsetHeight,req=Math.ceil((window.scrollY||0)+window.innerHeight-resto);U.pgMin={id:pb.parentNode.getAttribute('data-pgc'),h:Math.max(0,req)};}
-window.addEventListener('hashchange',function(){U.pgMin=null;});   /* el alto guardado vale sólo mientras no se sale de la ficha */
+window.addEventListener('hashchange',function(){U.pgMin=null;if(U.pgRec&&location.hash.split('/').indexOf(U.pgRec)<0)U.pgRec=null;});   /* el alto guardado vale sólo mientras no se sale de la ficha */
 function pgTab(){var t=null;try{t=localStorage.getItem('mp-progtab');}catch(e){}return PGT.some(function(x){return x[0]===t;})?t:'cst';}
 function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,lun:l,lunCal:l,hoy:hoy0(),reglaHecho:rhMP(),PROGRESO:typeof PROGRESO!=='undefined'?PROGRESO:null});}
 function pgcDatos(c){var cx=cxPG(c),S=PROGCLI.semanas(cx);return {cx:cx,S:S,RS:PROGCLI.resumen(S),lab:S.map(function(w){return w.hoy?'Esta':w.lab;})};}
@@ -1069,18 +1082,26 @@ function pgcCst(P){var Y0=P.cx.hoy.getFullYear(),Y=U.pgY===Y0-1?Y0-1:Y0;
  return PROGCLI.constanciaHTML(P.cx,Y).replace(/ data-a="cstY"/g,' data-pgy="1"')
   .replace('Tocá un día para ver qué hiciste.','Tocá un día para ver qué hizo.')
   .replace('en las que hiciste todos los entrenamientos que te tocaban (o 3, si tenías más)','en las que hizo todos los entrenamientos que le tocaban (o 3, si tenía más)')
-  .replace('marca tu mejor racha del año','marca su mejor racha del año');}
+  .replace('marca tu mejor racha del año','marca su mejor racha del año')+pgcKg(P);}
+/* 6 dic 2026 · paso B · «Kilos por semana» debajo de la Constancia, como en la app (PROGCLI.kilosHTML: la cuenta de «Volumen de hoy»;
+   las placas pasan a kg con PESOS, que Mi panel tiene cargado igual que la app). Textos en tercera persona. */
+function pgcKg(P){return PROGCLI.kilosHTML(P.cx,P.S,P.lab)
+  .replace('Todo lo que levantaste cada semana','Todo lo que levantó cada semana')
+  .replace('la primera semana, tu mejor semana y la de ahora.','la primera semana, su mejor semana y la de ahora.');}
 /* Fuerza: la lista de la app (PROGCLI.fuerzaLista: último peso × reps, chip y gráfico chico), con la fila de la app (6 dic 2026):
-   el chip debajo del nombre, al lado del último peso; «pl» se muestra «placa(s)». OJO: esa conversión vive sólo en
-   app-cliente/progreso_real.js (unV y placasP de la lista de Fuerza), no en PROGCLI; acá va copiada igual (duplicado a unificar). */
-function pgcPlacas(t){return String(t).replace(/^([+\u2212-]?)(\d+(?:,\d+)?) pl$/,function(m,sg,n){return sg+n+(n==='1'?' placa':' placas');});}
+   el chip debajo del nombre, al lado del último peso; «pl» se muestra «placa(s)» con PROGCLI.unidadV / PROGCLI.placasT (lo mismo que la app).
+   6 dic 2026 · paso B: arriba de la lista, «Sus récords» (PROGCLI.recordsHTML, como la app) con «Todos sus ejercicios» de título;
+   el botón data-rec abre y cierra (U.pgRec = id del cliente con la lista abierta; al pasar a otro cliente queda cerrada). */
+function pgcRec(c,P){var r=PROGCLI.recordsHTML(P.cx,P.S,{todos:U.pgRec===c.id});if(!r)return '';
+ return r.replace('<h3>Tus récords</h3>','<h3>Sus récords</h3>').replace('Tu mejor marca en cada ejercicio.','Su mejor marca en cada ejercicio.')
+  .replace(' Esta semana hiciste ',' Esta semana hizo ')+'<div class="sh"><h2>Todos sus ejercicios</h2></div>';}
 function pgcFza(c,P){var L=PROGCLI.fuerzaLista(P.cx,P.S),co=PROGCLI.co,n=P.RS.conDatos,s='';
  if(n<3)s+='<div class="card pgav"><b>Su evolución se ve a partir de 3 semanas</b><small>Lleva '+n+' semana'+(n===1?'':'s')+' con entrenamientos anotados. Con unas semanas más, acá vas a ver cómo sube de peso y de repeticiones.</small></div>';
  if(!L.length)return s+'<div class="card"><div class="vacio">Todavía no anotó ejercicios.</div></div>';
- return s+'<div class="card lista pgf">'+L.map(function(x){var B=x.B,w=x.w,k=x.k;
-   var unV=x.u==='pl'?(w.length&&w[w.length-1]===1?' placa':' placas'):x.un;
+ return s+pgcRec(c,P)+'<div class="card lista pgf">'+L.map(function(x){var B=x.B,w=x.w,k=x.k;
+   var unV=PROGCLI.unidadV(x);
    return '<button type="button" class="ppx ppf" data-go="ej/'+esc(c.id)+'/'+encodeURIComponent(x.n)+'"><span><b>'+esc(PROGCLI.nombreEj(x.n))+'</b><span class="s">'+(x.g?esc(PROGCLI.canonG(x.g))+' · ':'')+(w.length?esc(co(w[w.length-1])+unV+' × '+B[B.length-1].r):'sin peso')+'</span>'+
-    (k?'<span class="chip'+(k.c>0?' ok':'')+'">'+esc(pgcPlacas(k.t))+'</span>':'')+'</span>'+(k?spark(w,'var(--a1)'):'<span></span>')+'</button>';}).join('')+'</div>';}
+    (k?'<span class="chip'+(k.c>0?' ok':'')+'">'+esc(PROGCLI.placasT(k.t))+'</span>':'')+'</span>'+(k?spark(w,'var(--a1)'):'<span></span>')+'</button>';}).join('')+'</div>';}
 /* Cardio, chico: los indicadores de la app (PROGCLI.cardio) y los minutos por tipo. Sin el aviso de medicación (no llega acá). */
 function pgcCar(c,P){var K=PROGCLI.cardio(c,P.S,P.lab),cap=PROGCLI.cap1;
  if(!K.all.length)return '<div class="card"><h3 class="pgh">Cardio</h3><p class="sub">Todavía no anotó cardio. Cuando le cargues cardio y lo termine, va a anotar los minutos y la FC promedio: acá vas a ver cuánto hizo por semana y en qué zona trabajó.</p></div>';
@@ -2142,7 +2163,25 @@ if(typeof module!=='undefined')module.exports=PROGRESO;
                 · fuerzaEj(S, nombre) {u, W, R, det:[{lab, t, p, r, m}]}
    · Cardio:    ZCAR · COL_PICO · edad(c) · beta(c) · zonas(c) · zonaFC(Z, fc) · zIdx(zona) · cardio(c, S, lab) (indicadores)
                 · cardioHTML(c, S, lab)
-   · fechas:    kd(d) · lunes(d) · lun0(d) · semDias(lunes) · lunFoto(cx, fecha) · movsDe(cx) */
+   · fechas:    kd(d) · lunes(d) · lun0(d) · semDias(lunes) · lunFoto(cx, fecha) · movsDe(cx)
+   · placas:    unidadV(x) (la unidad del último peso de una fila de fuerzaLista: ' placa', ' placas', ' kg', ' lb')
+                · placasT(t) ('+1 pl' → '+1 placa', '3 pl' → '3 placas'; lo demás igual) · miles(n) ('12.450')
+
+   6 dic 2026 · paso B: KILOS LEVANTADOS y RÉCORDS (los usan la app y Mi panel).
+   · cx.PESOS   el motor comun/pesos.js (por omisión el PESOS global; la app y Mi panel lo tienen cargado). Pasa las placas a kg con
+                las tablas del gimnasio. Sin PESOS sólo suman los pesos escritos en kg (las placas y las libras quedan fuera).
+   · Kilos:     kgSerie(s, e, P) {kg, r} o null si la serie no cuenta (aproximación o sin reps); kg = null: placas sin tabla
+                · kgFilas(s, e, P) [{kg, r, t}] (la serie + pausas del rest-pause + drops, como las filas de la sesión)
+                · kgDia(dia, P) {kg, ser, sin:[{n, ser}]} · kilosSemanas(cx, S?) [{m, lab, hoy, kg, dias:[7], otros, sin}]
+                · kilosAltura(cx, S?, K?) {esta, pasada, dif, hasta, sin} · kilosHTML(cx, S, lab, K?)
+                Regla de cuenta (Ricky, 6 dic): lo anotado tal cual (20 kg con mancuernas = 20 por repetición), placas con tabla
+                pasadas a kg, placas sin tabla fuera (se listan), calentamiento fuera, sin peso = 0. ES la misma cuenta que «Volumen
+                de hoy» (fin_sesion.js metricas() y compartir.js CMP_DATOS): PESOS.aKg(peso, nombre, grupoEj(e)) × reps.
+   · Récords:   records(cx, S?) {ev:[{n, v, r, u, f}], mejor:[{n, v, r, u, f, rec, nuevo}], nuevos, ult} · ultimoRecord(cx, S?)
+                · recordsHTML(cx, S, o?) (o.todos: la lista entera). El criterio es el de «Último récord» de «Tu día»: por
+                ejercicio y por día hecho, la serie más pesada (con el mismo peso, la de más reps); récord = más peso que la mejor
+                marca anterior en la misma unidad (cambiar de unidad empieza de nuevo).
+   Con la regla «hecho» las dos cosas salen de semanas(cx), que ya deja sólo lo que contó. */
 var PROGCLI=(function(){
 var MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 var MESES_L=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
@@ -2174,6 +2213,7 @@ function ctx(o){ o=o||{}; var t=new Date(), c=esObj(o.c)?o.c:null, x={};
   x.lunCal=o.lunCal?new Date(o.lunCal):x.lun;
   x.reglaHecho=bandera(o.reglaHecho!==undefined?o.reglaHecho:(c?c.reglaHecho:''));
   x.PROGRESO=o.PROGRESO||(typeof PROGRESO!=='undefined'?PROGRESO:null);
+  x.PESOS=o.PESOS||(typeof PESOS!=='undefined'?PESOS:null);
   x.ses=o.ses||{}; x.esf=o.esf; x.diaInfo=typeof o.diaInfo==='function'?o.diaInfo:null;
   x.movs=o.movs||movsDe(x);
   return x; }
@@ -2382,10 +2422,10 @@ function cardioHTML(c,S,lab){ var K=cardio(c,S,lab),all=K.all,tipos=K.tipos;
  S.forEach(function(w,i){ var x=L+i*dx+dx/2,y0=H-B; tipos.forEach(function(t,ti){ var m=w.car.filter(function(z){ return z.t===t; }).reduce(function(a,z){ return a+(z.min||0); },0); if(!m) return; var h=(H-T-B)*m/mx; g+='<rect class="czbar" style="animation-delay:'+(i*40)+'ms" x="'+(x-bw/2).toFixed(1)+'" y="'+(y0-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="'+colT(t,ti)+'"/>'; y0-=h; });
   if(tot[i]) g+='<text x="'+x.toFixed(1)+'" y="'+(y0-5).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tx2)">'+tot[i]+'</text>';
   if(n<=8||i%Math.ceil(n/8)===0||i===n-1) g+='<text x="'+x.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="'+(w.hoy?'var(--cya)':'var(--tx4)')+'">'+lab[i]+'</text>'; });
- s+='<section class="card" style="margin-top:12px"><div class="ct"><h3>Minutos por semana</h3></div><p class="sub">Cuánto cardio hiciste cada semana, por tipo.</p><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Minutos de cardio por semana">'+g+'</svg><div class="czleg">'+tipos.map(function(t,ti){ return '<span><i style="background:'+colT(t,ti)+'"></i>'+cap1(t)+'</span>'; }).join('')+'</div></section>';
+ s+='<section class="card" style="margin-top:12px"><div class="ct"><h3>Minutos por semana</h3></div><p class="sub">Cuánto cardio hiciste cada semana, por tipo.</p><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Minutos de cardio por semana">'+g+'</svg><div class="czleg">'+tipos.map(function(t,ti){ return '<span><i style="background:'+colT(t,ti)+'"></i>'+esc(cap1(t))+'</span>'; }).join('')+'</div></section>';
  /* tipos de cardio */
  var porT=K.porT,mt=Math.max.apply(null,porT.map(function(x){ return x.m; }).concat([1]));
- s+='<section class="card" style="margin-top:12px"><div class="ct"><h3>Tipo de cardio</h3></div><p class="sub">Minutos totales de cada uno.</p><div class="gbar">'+porT.map(function(x){ return '<div class="gb czgb"><span>'+cap1(x.t)+'</span><div class="gt"><i style="width:'+Math.max(4,x.m/mt*100)+'%;background:'+x.c+'"></i></div><em>'+x.m+' min</em></div>'; }).join('')+'</div><p class="mu" style="font-size:12px;margin:8px 0 0">'+porT.map(function(x){ return cap1(x.t)+': '+x.k+' sesi'+(x.k===1?'ón':'ones'); }).join(' · ')+'</p></section>';
+ s+='<section class="card" style="margin-top:12px"><div class="ct"><h3>Tipo de cardio</h3></div><p class="sub">Minutos totales de cada uno.</p><div class="gbar">'+porT.map(function(x){ return '<div class="gb czgb"><span>'+esc(cap1(x.t))+'</span><div class="gt"><i style="width:'+Math.max(4,x.m/mt*100)+'%;background:'+x.c+'"></i></div><em>'+x.m+' min</em></div>'; }).join('')+'</div><p class="mu" style="font-size:12px;margin:8px 0 0">'+porT.map(function(x){ return esc(cap1(x.t))+': '+x.k+' sesi'+(x.k===1?'ón':'ones'); }).join(' · ')+'</p></section>';
  /* zonas */
  s+='<section class="card" style="margin-top:12px"><div class="ct"><h3>Zonas de frecuencia cardíaca</h3></div>';
  if(!conFC.length) s+='<p class="sub">Para ver tus zonas, anotá la FC promedio (lpm) al terminar el cardio: la ves en el reloj o en la máquina.</p>';
@@ -2403,7 +2443,7 @@ function cardioHTML(c,S,lab){ var K=cardio(c,S,lab),all=K.all,tipos=K.tipos;
    if(last) q+='<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="'+col+'" opacity=".22"/>';
    q+='<circle cx="'+cx+'" cy="'+cy+'" r="'+(last?5.5:4)+'" fill="'+(last?'#e8eef7':col)+'" stroke="'+(last?col:'var(--bg)')+'" stroke-width="'+(last?3:1.5)+'"/>';
    if(last||P.length<=6) q+='<text x="'+cx+'" y="'+(Y(x.z.fc)-11).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--tx)">'+x.z.fc+'</text>';
-   if(P.length<=7||i%2===0||last) q+='<text x="'+cx+'" y="'+(H2-14)+'" text-anchor="middle" font-size="9.5" fill="var(--tx4)">'+x.lab+'</text><text x="'+cx+'" y="'+(H2-3)+'" text-anchor="middle" font-size="9" fill="var(--tx4)">'+cap1(x.z.t).slice(0,6)+'</text>'; });
+   if(P.length<=7||i%2===0||last) q+='<text x="'+cx+'" y="'+(H2-14)+'" text-anchor="middle" font-size="9.5" fill="var(--tx4)">'+x.lab+'</text><text x="'+cx+'" y="'+(H2-3)+'" text-anchor="middle" font-size="9" fill="var(--tx4)">'+esc(cap1(x.z.t).slice(0,6))+'</text>'; });
   q+='<text x="'+(L2-5)+'" y="'+(T2+4)+'" text-anchor="end" font-size="9" fill="var(--tx4)">lpm</text>';
   var u=P[P.length-1],uz=Z?zonaFC(Z,u.z.fc):null,oz=zIdx(u.z.zona);
   s+='<p class="sub">'+(Z?'Tu FC máx estimada es '+Z.mx+' lpm (a los '+Z.edad+' años). La franja más marcada es la zona que te pidió tu entrenador.':'Falta tu edad en la ficha para calcular tus zonas: pedísela a tu entrenador.')+'</p>';
@@ -2413,8 +2453,109 @@ function cardioHTML(c,S,lab){ var K=cardio(c,S,lab),all=K.all,tipos=K.tipos;
   else if(Z&&uz!=null){ var r=Z.z[oz]; s+='<p class="czn" style="border-color:'+Z.z[uz].c+'">Última sesión: <b>'+u.z.fc+' lpm</b>, '+Z.z[uz].k+' · '+Z.z[uz].t.toLowerCase()+'. '+(uz===oz?'Justo en la zona que te pidió tu entrenador.':(uz<oz?'Quedaste por debajo: para entrar en '+r.k+' tenés que llegar a '+r.lo+' lpm ('+ZCAR[oz].f+').':'Quedaste por encima: bajá un poco el ritmo, en '+r.k+' es hasta '+r.hi+' lpm.'))+'</p>'; } }
  s+='</section>';
  /* cada sesión */
- s+='<section class="card" style="margin-top:12px"><h3>Cada sesión</h3><div class="lista">'+all.slice(-10).reverse().map(function(x){ var zi=Z&&x.z.fc?zonaFC(Z,x.z.fc):null; return '<div class="fila" style="padding:8px 0"><span class="ico" style="color:'+(zi!=null?Z.z[zi].c:'var(--cya)')+'">♥</span><span><b>'+cap1(x.z.t)+' · '+(x.z.min!=null?x.z.min+' min':'—')+'</b><span class="s">'+(x.lab==='Esta'?'Esta semana':'Semana del '+x.lab)+' · '+String(x.z.dia||'').toLowerCase().replace(/^sabado$/,'sábado').replace(/^miercoles$/,'miércoles')+(x.z.fc?' · '+x.z.fc+' lpm':'')+'</span></span>'+(zi!=null?'<span class="chip" style="color:'+Z.z[zi].c+';border-color:'+Z.z[zi].c+'55">'+Z.z[zi].k+'</span>':'<span></span>')+'</div>'; }).join('')+'</div></section>';
+ s+='<section class="card" style="margin-top:12px"><h3>Cada sesión</h3><div class="lista">'+all.slice(-10).reverse().map(function(x){ var zi=Z&&x.z.fc?zonaFC(Z,x.z.fc):null; return '<div class="fila" style="padding:8px 0"><span class="ico" style="color:'+(zi!=null?Z.z[zi].c:'var(--cya)')+'">♥</span><span><b>'+esc(cap1(x.z.t))+' · '+(x.z.min!=null?x.z.min+' min':'—')+'</b><span class="s">'+(x.lab==='Esta'?'Esta semana':'Semana del '+x.lab)+' · '+String(x.z.dia||'').toLowerCase().replace(/^sabado$/,'sábado').replace(/^miercoles$/,'miércoles')+(x.z.fc?' · '+x.z.fc+' lpm':'')+'</span></span>'+(zi!=null?'<span class="chip" style="color:'+Z.z[zi].c+';border-color:'+Z.z[zi].c+'55">'+Z.z[zi].k+'</span>':'<span></span>')+'</div>'; }).join('')+'</div></section>';
  return s; }
+
+/* ---------- placas: cómo se muestra la unidad en la lista de Fuerza (antes repetido en la app, Mi panel y la prueba) ---------- */
+function unidadV(x){ var w=x.w||[]; return x.u==='pl'?(w.length&&w[w.length-1]===1?' placa':' placas'):x.un; }
+function placasT(t){ return String(t).replace(/^([+−-]?)(\d+(?:,\d+)?) pl$/,function(m,sg,n){ return sg+n+(n==='1'?' placa':' placas'); }); }
+function miles(n){ var v=Math.round(n),s=String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'); return (v<0?'−':'')+s; }
+function r1(v){ return Math.round(v*10)/10; }
+function esc(t){ return String(t==null?'':t).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function fechaCorta(cx,f){ return f.getDate()+' '+MESC[f.getMonth()]+(f.getFullYear()!==cx.hoy.getFullYear()?' '+f.getFullYear():''); }
+/* el día de una semana base en el calendario (null si el día no tiene nombre válido) */
+function fechaEnSem(w,d){ var i=iDia(d.dia); if(i==null||i<0) return null; var f=new Date(w.m); f.setDate(f.getDate()+(i+6)%7); return f; }
+
+/* ---------- Kilos levantados: la cuenta de «Volumen de hoy», día por día y semana por semana ---------- */
+function pesosDe(cx){ return (cx&&cx.PESOS)||(typeof PESOS!=='undefined'?PESOS:null); }
+/* un peso escrito → kg: 0 sin peso; null si no se puede pasar (placas de una máquina sin tabla). Sin PESOS: kg tal cual, libras
+   pasadas a kg, placas null */
+function kgPeso(t,e,P){ t=String(t==null?'':t).trim(); if(!t||!/\d/.test(t)) return 0;
+  if(P){ try{ return P.aKg(t,e.nombre,grupoEj(e)); }catch(er){ return null; } }
+  var u=uni(t),v=num(t); return u==='kg'?v:u==='lb'&&v!=null?r1(v*0.45359237):null; }
+/* una serie guardada: null si no cuenta (aproximación, sin reps); {kg, r}: kg = 0 sin peso, null si no se puede pasar a kg */
+function kgSerie(s,e,P){ if(!s||s.tipo==='aprox') return null; var r=parseInt(s.reps,10); if(!(r>0)) return null;
+  return {kg:kgPeso(s.peso,e,P),r:r}; }
+/* 6 dic 2026 · las FILAS de una serie como las anota la sesión (filasP de panel.js, las suma CMP_DATOS): la serie, y después las pausas
+   del rest-pause (s.rp[j]: {reps, pausa, rir}, con el peso de la serie) o, si no es rest-pause, los drops (s.drops[j]: {peso, reps, rir},
+   cada uno con su peso; sin peso anotado = 0). Sólo las filas con reps > 0. [{kg, r, t:'s'|'p'|'d'}] */
+function kgFilas(s,e,P){ var o=[]; if(!s||s.tipo==='aprox') return o; var x=kgSerie(s,e,P); if(x) o.push({kg:x.kg,r:x.r,t:'s'});
+  var esRp=s.tipo==='rp'||(s.rp&&s.rp.length), kgS=null, okS=false;
+  if(esRp) (s.rp||[]).forEach(function(q){ if(!q) return; var r=parseInt(q.reps,10); if(!(r>0)) return; if(!okS){ kgS=kgPeso(s.peso,e,P); okS=true; } o.push({kg:kgS,r:r,t:'p'}); });
+  else (s.drops||[]).forEach(function(q){ if(!q) return; var r=parseInt(q.reps,10); if(!(r>0)) return; o.push({kg:kgPeso(q.peso,e,P),r:r,t:'d'}); });
+  return o; }
+/* un día: kg (redondeado a un decimal, como CMP_DATOS), series que cuentan (sin contar drops ni pausas) y los ejercicios con filas que
+   no se pudieron pasar a kg (sin.ser cuenta filas, como sinKg de CMP_DATOS) */
+function kgDia(d,P){ var tot=0,ser=0,sin=[],ix={}; if(!d) return {kg:0,ser:0,sin:sin};
+  (d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre) return; var ns=0;
+    (e.series||[]).forEach(function(s){ if(kgSerie(s,e,P)) ser++; kgFilas(s,e,P).forEach(function(x){ if(x.kg==null) ns++; else tot+=x.kg*x.r; }); });
+    if(ns){ var k=nrm(e.nombre); if(ix[k]==null){ ix[k]=sin.length; sin.push({n:e.nombre,ser:0}); } sin[ix[k]].ser+=ns; } });
+  return {kg:r1(tot),ser:ser,sin:sin}; }
+function juntarSin(A,B){ B.forEach(function(x){ var k=nrm(x.n),y=null; A.forEach(function(z){ if(nrm(z.n)===k) y=z; }); if(y) y.ser+=x.ser; else A.push({n:x.n,ser:x.ser}); }); return A; }
+/* por semana (las de semanas(cx), que ya respetan la regla «hecho»): sólo los días hechos; dias[0..6] = lunes a domingo */
+function kilosSemanas(cx,S){ S=S||semanas(cx); var P=pesosDe(cx);
+  return S.map(function(w){ var dias=[0,0,0,0,0,0,0],hd=[false,false,false,false,false,false,false],otros=0,sin=[],tot=0;
+   (w.r||[]).forEach(function(d){ if(!d||d.libre||d.estado==='rojo'||!hecho(d,w)) return; var x=kgDia(d,P),i=iDia(d.dia);
+     if(i>=0){ dias[(i+6)%7]=r1(dias[(i+6)%7]+x.kg); hd[(i+6)%7]=true; } else otros=r1(otros+x.kg); tot+=x.kg; juntarSin(sin,x.sin); });
+   return {m:w.m,lab:w.lab,hoy:!!w.hoy,kg:r1(tot),dias:dias,hd:hd,otros:otros,sin:sin}; }); }
+/* la semana en curso contra la pasada «a esta altura»: de esta, lo ya hecho; de la pasada, de lunes a AYER (el mismo día de la semana),
+   y el día de hoy sólo si el de esta semana ya está hecho (un lunes a la mañana no compara contra el lunes pasado entero).
+   pasada = null si la semana pasada no está en el historial */
+function kilosAltura(cx,S,K){ K=K||kilosSemanas(cx,S); var cur=null,prev=null,lp=new Date(cx.lun); lp.setDate(lp.getDate()-7);
+  K.forEach(function(k){ if(k.hoy) cur=k; else if(+lun0(k.m)===+lun0(lp)) prev=k; });
+  var hasta=Math.min(6,Math.round((+cx.hoy-+cx.lun)/864e5)),esta=cur?cur.kg:0,pasada=null;
+  if(prev){ pasada=0; var hoyHecho=!!(cur&&hasta>=0&&cur.hd&&cur.hd[hasta]); for(var i=0;i<hasta||(i===hasta&&hoyHecho);i++) pasada+=prev.dias[i]; pasada=r1(pasada); }
+  return {esta:esta,pasada:pasada,dif:pasada==null?null:r1(esta-pasada),hasta:hasta,sin:cur?cur.sin:[]}; }
+/* «Kilos por semana» (Constancia): barras como «Series que contaron». Arriba de las barras (la primera semana con kilos, la mejor y la
+   de ahora) en miles de kilos con un decimal si alguna semana pasa de 1.000; si alguna de esas quedara en «0» (menos de 50 kg), todas
+   en kilos enteros. Chip «+N % desde mes»: promedio de las últimas 4 semanas cerradas con kilos contra las primeras 4, sólo con 8 o más
+   y si sube. */
+function kilosHTML(cx,S,lab,K){ K=K||kilosSemanas(cx,S); lab=lab||K.map(function(k){ return k.hoy?'Esta':k.lab; });
+  var vals=K.map(function(k){ return k.kg; }),mx=Math.max.apply(null,vals.concat([0])),sin=[];
+  K.forEach(function(k){ juntarSin(sin,k.sin); });
+  if(!(mx>0)&&!sin.length) return '';
+  var notaSin=sin.length?'<p class="mu kgsin" style="font-size:12px;margin:6px 0 0">No suman, porque son placas de una máquina sin tabla: '+sin.map(function(x){ return esc(nombreEj(x.n)); }).join(', ')+'.</p>':'';
+  var tit='<div class="ct"><h3>Kilos por semana</h3>';
+  if(!(mx>0)) return '<section class="card kgsem" style="margin-top:12px">'+tit+'</div><p class="sub">Todavía no hay series con peso que se puedan sumar.</p>'+notaSin+'</section>';
+  var i0=-1,iM=0; vals.forEach(function(v,i){ if(i0<0&&v>0) i0=i; if(v>vals[iM]) iM=i; });
+  var n=vals.length,mil=mx>=1000&&[i0,iM,n-1].every(function(i){ return !(vals[i]>0)||r1(vals[i]/1000)>0; }),fv=function(v){ return mil?co(r1(v/1000)):miles(v); };
+  var cer=K.filter(function(k){ return !k.hoy&&k.kg>0; }),chip='',prom=function(L){ return L.reduce(function(t,k){ return t+k.kg; },0)/L.length; };
+  if(cer.length>=8){ var a=cer[0],pa=prom(cer.slice(0,4)),pct=Math.round((prom(cer.slice(-4))-pa)/pa*100);
+    if(pct>=1) chip='<span class="chip ok">+'+pct+' % desde '+MESES_L[a.m.getMonth()]+(a.m.getFullYear()!==cx.hoy.getFullYear()?' de '+a.m.getFullYear():'')+'</span>'; }
+  var W=330,H=150,L=8,R=8,T=18,B=24,dx=(W-L-R)/Math.max(1,n),bw=Math.min(26,dx*.62),g='';
+  vals.forEach(function(v,i){ var x=L+i*dx+dx/2,h=v?(H-T-B)*v/mx:0,y=H-B-h,ult=i===n-1;
+    g+='<rect x="'+(x-bw/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+Math.max(h,v?2:0).toFixed(1)+'" rx="5" fill="'+(ult?'var(--a2)':'var(--a1)')+'"/>';
+    if(v>0&&(i===i0||i===iM||i===n-1)) g+='<text x="'+x.toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tx2)">'+fv(v)+'</text>';
+    if(lab[i]&&(n<=8||i%Math.ceil(n/8)===0||i===n-1)) g+='<text x="'+x.toFixed(1)+'" y="'+(H-7)+'" text-anchor="middle" font-size="10" fill="var(--tx4)">'+lab[i]+'</text>'; });
+  var dS=function(k){ return k.hoy?'esta semana':'la semana del '+k.m.getDate()+' de '+MESES_L[k.m.getMonth()]; };
+  var aria='Kilos levantados por semana. Primera semana con kilos, '+dS(K[i0])+': '+miles(vals[i0])+' kg. Mejor semana, '+dS(K[iM])+': '+miles(vals[iM])+' kg.'+(K[n-1].hoy&&iM!==n-1?' Esta semana: '+miles(vals[n-1])+' kg.':'');
+  var ej=r1(mx/1000);
+  return '<section class="card kgsem" style="margin-top:12px">'+tit+chip+'</div><p class="sub">Todo lo que levantaste cada semana'+(mil?', en miles de kilos ('+co(ej)+' = '+miles(ej*1000)+' kg)':', en kilos')+'. Las placas se pasan a kilos con la tabla del gimnasio; el calentamiento y el peso del cuerpo no suman.</p>'+
+   '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+aria+'">'+g+'</svg>'+
+   '<p class="mu" style="font-size:12px;margin:4px 0 0">Arriba de las barras: la primera semana, tu mejor semana y la de ahora.</p>'+notaSin+'</section>'; }
+
+/* ---------- Récords: el criterio de «Último récord» (Tu día), para todos los ejercicios ---------- */
+function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],hoy=+cx.hoy,lun=+cx.lun,ord=0;
+  S.forEach(function(w){ var ds=(w.r||[]).filter(function(d){ return hecho(d,w); }).map(function(d){ return {d:d,f:fechaEnSem(w,d)}; }).filter(function(x){ return x.f&&+x.f<=hoy; }).sort(function(a,b){ return +a.f-+b.f; });
+   ds.forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre) return; var k=nrm(e.nombre),v=null,r=null,u='kg';
+     series(e).forEach(function(q){ var p=num(q.peso),rp=num(q.reps); if(p==null||!(p>0)) return; if(v==null||p>v||(p===v&&rp>r)){ v=p; r=rp; u=uni(q.peso); } });
+     if(v==null) return; var b=best[k],esRec=!!(b&&b.u===u&&v>b.v);
+     if(esRec) ev.push({n:e.nombre,v:v,r:r,u:u,f:x.f});
+     if(!b||b.u!==u||v>b.v) best[k]={n:e.nombre,v:v,r:r,u:u,f:x.f,rec:esRec,i:ord++}; }); }); });
+  var mejor=Object.keys(best).map(function(k){ var b=best[k]; return {n:b.n,v:b.v,r:b.r,u:b.u,f:b.f,rec:b.rec,nuevo:b.rec&&+b.f>=lun,i:b.i}; })
+   .sort(function(a,b){ return (+b.f-+a.f)||(a.i-b.i); }).map(function(b){ delete b.i; return b; });
+  var nv={}; ev.forEach(function(x){ if(+x.f>=lun) nv[nrm(x.n)]=1; });
+  return {ev:ev,mejor:mejor,nuevos:Object.keys(nv).length,ult:ev.length?ev[ev.length-1]:null}; }
+function ultimoRecord(cx,S){ return records(cx,S).ult; }
+function marcaTxt(b){ return co(b.v)+' '+(b.u==='pl'?(b.v===1?'placa':'placas'):b.u)+(b.r?' × '+b.r:''); }
+var TROFEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
+/* «Tus récords» (arriba de la lista de Fuerza): los 4 más recientes, «Nuevo» los de esta semana, el botón abre el resto.
+   Sin marcas, nada. o.n: cuántos se ven cerrados (4). El botón lleva data-rec="1" (abrir) o "0" (cerrar). */
+function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; if(!M.length) return '';
+  var L=o.todos?M:M.slice(0,n);
+  var filas=L.map(function(b){ return '<div class="prr'+(b.nuevo?' prnv':'')+'"><span class="prn"><b>'+esc(nombreEj(b.n))+'</b><span class="s">'+marcaTxt(b)+'</span></span><span class="prf">'+(b.nuevo?'<span class="chip prnuevo">Nuevo</span>':'')+'<small>'+fechaCorta(cx,b.f)+'</small></span></div>'; }).join('');
+  var pie=M.length>n?'<button type="button" class="sec full prvt" data-rec="'+(o.todos?'0':'1')+'" aria-expanded="'+(o.todos?'true':'false')+'">'+(o.todos?'Ver menos':'Ver los '+M.length+' récords')+'</button>':'';
+  return '<section class="card prec"><div class="ct"><div><h3>Tus récords</h3><p class="sub">Tu mejor marca en cada ejercicio.'+(K.nuevos?' Esta semana hiciste '+K.nuevos+'.':'')+'</p></div><span class="tdtro prtro" aria-hidden="true">'+TROFEO+'</span></div><div class="prl">'+filas+'</div>'+pie+'</section>'; }
 
 return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
   nombreEj:nombreEj, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
@@ -2424,7 +2565,10 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasBa
   LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, rachasAnio:rachasAnio, resumenAnio:resumenAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML,
-  kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso};
+  kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso,
+  unidadV:unidadV, placasT:placasT, miles:miles,
+  kgSerie:kgSerie, kgFilas:kgFilas, kgDia:kgDia, kilosSemanas:kilosSemanas, kilosAltura:kilosAltura, kilosHTML:kilosHTML,
+  records:records, ultimoRecord:ultimoRecord, recordsHTML:recordsHTML};
 })();
 if(typeof module!=='undefined')module.exports=PROGCLI;
 /* </PROGRESO_CLI> */
@@ -3241,6 +3385,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
  if(d.filtro){U.filtro=d.filtro;render();return;}
  if(d.ptab){try{localStorage.setItem('mp-progtab',d.ptab);}catch(er){}pgcFijarAlto();render();return;}   /* 5 dic 2026 · ficha → Progreso: la pestaña se recuerda */
  if(d.pgy){U.pgY=+d.v;render();return;}   /* Constancia: año actual o anterior */
+ if(d.rec!=null&&t.closest('.pgc')){var pr=t.closest('.pgc');U.pgRec=d.rec==='1'?pr.getAttribute('data-pgc'):null;render();   /* Fuerza › récords: abrir / cerrar */
+  if(!U.pgRec){var pe=$('.pgc .prec');if(pe&&pe.getBoundingClientRect().top<0)window.scrollTo(0,pe.getBoundingClientRect().top+scrollY-((($('#v .hd')||{}).offsetHeight)||0)-8);}return;}
  if(d.hora!=null){U.hora=d.hora;render();return;}
  if(d.tper){U.tper=d.tper;U.hoja=null;render();var g=$('.gente [aria-pressed="true"]');if(g&&g.scrollIntoView)try{g.scrollIntoView({block:'nearest',inline:'center'});}catch(er){}var tc=$('.tc');if(tc&&tc.getBoundingClientRect().top<0)window.scrollTo(0,0);return;}
  if(d.aj){var pj=d.aj.split('|');abrirAj(pj[0],pj[1],pj[2]);return;}
