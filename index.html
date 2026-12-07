@@ -733,6 +733,32 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .ini1:has(.novw.ab){height:auto}
 .ini1:has(.novw.ab) .hoyl{max-height:282px}
 @media (max-height:560px){.ini1{height:auto}.ini1 .hoyl{max-height:282px}}
+/* 7 dic 2026 · Inicio: «Más» siempre abajo y «Para atender» en el medio (Ricky: «esos 6 items deben ir siempre abajo y no dejar
+   espacios vacios»). «Más» queda a 10 px de la barra (antes 18): el Inicio gana 8 px y los devuelve con margen negativo, así la
+   página no crece. El bloque del medio (.llw) se queda con el alto que sobra (flex 1 1 0) y muestra sólo renglones enteros (llAj);
+   si no entra ni uno, no aparece (ni se enfoca ni se lee). Con Novedades abiertas o la pantalla muy baja, hasta 4 renglones. */
+.ini1{height:calc(100vh - var(--st) - 8px - var(--navh) - var(--sb) - 10px);height:calc(100dvh - var(--st) - 8px - var(--navh) - var(--sb) - 10px);margin-bottom:-8px}
+@media (max-height:560px){.ini1{height:auto}}
+.ini1 .llw{flex:1 1 0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.ini1 .llw>.sh{flex:none}
+.ini1 .llw>.card{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:2px 14px;overflow:hidden}
+.lll{flex:none;min-height:0;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;scrollbar-width:none}
+.lll::-webkit-scrollbar{display:none}
+.lll>*{scroll-snap-align:start}
+.lll.fa-b{-webkit-mask-image:linear-gradient(#000 calc(100% - 10px),transparent);mask-image:linear-gradient(#000 calc(100% - 10px),transparent)}
+.lll.fa-t{-webkit-mask-image:linear-gradient(transparent,#000 8px);mask-image:linear-gradient(transparent,#000 8px)}
+.lll.fa-t.fa-b{-webkit-mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent);mask-image:linear-gradient(transparent,#000 8px,#000 calc(100% - 10px),transparent)}
+.lll .row{min-height:calc(46px + var(--rx,0px));padding:5px 0;gap:10px}
+.lll .row .ini{width:30px;height:30px;font-size:11.5px}
+.lll .row .tx b{font-size:14.5px;line-height:1.25}
+.lll .row .tx small{font-size:11.5px;line-height:1.25}
+.lll .row .chip,.lll .row .dots{flex:none}
+.lll .vacio{padding:13px 6px;font-size:13.5px}
+/* oculto al instante; al volver a entrar (p. ej. al plegar Novedades) aparece con un fundido, no de golpe */
+.llw.nada>*{visibility:hidden;opacity:0}
+.llw:not(.nada)>*{transition:opacity .25s}
+.ini1:has(.novw.ab) .llw,.ini1:has(.novw.ab) .llw>.card{flex:none}
+@media (max-height:560px){.ini1 .llw,.ini1 .llw>.card{flex:none}}
 /* 2 dic 2026 · agregar series o ejercicios a un día que ya pasó (o a hoy) desde la ficha */
 .hej .s{align-items:center}
 .hej .s .hsx{display:inline-flex;gap:5px;margin-left:auto;flex:none;background:none;border:0;padding:0;border-radius:0}.hsb{flex:none;width:44px;height:44px;border-radius:12px;border:1.5px dashed var(--line2);background:transparent;color:var(--tx2);font:700 20px/1 var(--d);display:inline-flex;align-items:center;justify-content:center}
@@ -945,6 +971,15 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
  s+='<div class="k2i"><button type="button" class="card" data-go="resumen"><span>Esta semana</span><b class="num">'+(K.pc!=null?K.pc+' %':'—')+'</b><small>'+K.ok+' de '+K.plan+' sesiones</small></button>'+
   '<button type="button" class="card" data-go="cobros"><span>Por cobrar</span><b class="num '+(pend.length?'wa':'ok')+'">'+(cb.sin?'—':pend.length?usd(pend.reduce(function(a,x){return a+x.cuota;},0)):'Al día')+'</b><small>'+(cb.sin?'sin datos de Mi negocio':pend.length?esc(pend.map(function(x){return nom1(x.nombre);}).join(', ')):'todos pagaron')+'</small></button></div>';
  /* 3 · el resto, en botones chicos (Clientes, Turno, Resumen y Cobros están en la barra) */
+  /* 7 dic 2026 · Inicio: «Para atender», entre las cifras y «Más» (Ricky: «esos 6 items deben ir siempre abajo y no dejar espacios
+    vacios»). Lo pendiente, por importancia: sin rutina → cobros → sesiones sin marcar → para medir; cada renglón lleva a su lugar.
+    A los de viaje o en pausa no se les pide rutina ni medidas, y no se reclaman los días que caen dentro del viaje. */
+ var AT=[];
+ if(!semVieja())L.forEach(function(c){if(!ausente(c)&&!rutinaLocal(c).some(tiene))AT.push(filaL(c,'armar/'+c.id,'no tiene rutina esta semana','<span class="chip no">Armar</span>'));});
+ pend.forEach(function(x){AT.push(filaL(x.c||{id:'',nombre:x.nombre},'cobros','debe '+MES[new Date().getMonth()]+' · '+usd(x.cuota),'<span class="chip wa">Cobrar</span>'));});
+ if(!semVieja())L.forEach(function(c){var sm=semana(c).filter(function(x){return x.e==='sm'&&!enViaje(c,x.f);});if(sm.length)AT.push(filaL(c,'c/'+c.id,'sin marcar: '+sm.map(function(x){return D3[x.i].toLowerCase();}).join(', '),'<span class="chip">Marcar</span>'));});
+ L.forEach(function(c){if(ausente(c))return;var T=tomas(c);if(!T.length)return;var sw=Math.floor((Date.now()-new Date(c.medidas.fechas[T[T.length-1]]))/(7*864e5));if(sw>=8)AT.push(filaL(c,'c/'+c.id+'/medidas','última medida hace '+sw+' semanas','<span class="chip bl">Medir</span>'));});
+ s+='<div class="llw"><div class="sh"><h2>Para atender'+(AT.length?' · '+AT.length:'')+'</h2></div><div class="card"><div class="lll">'+(AT.length?AT.join(''):'<div class="vacio">Todo al día: no hay nada para atender.</div>')+'</div></div></div>';
  s+='<div class="sh"><h2>Más</h2></div><div class="mas">'+
   tile('agenda','age','Agenda',hoyS.length?hoyS.length+' hoy':'hoy nadie')+
   tile('rutinas','rut','Rutinas',sesSem+' en la semana')+
@@ -957,6 +992,27 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
 function hoyFade(t){if(!t)return;var m=t.scrollHeight-t.clientHeight;t.classList.toggle('fa-t',m>1&&t.scrollTop>2);t.classList.toggle('fa-b',m>1&&m-t.scrollTop>2);}
 document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('hoyl'))hoyFade(t);},true);
 window.addEventListener('resize',function(){hoyFade($('.hoyl'));});
+/* 7 dic 2026 · Inicio: «Más» siempre abajo y «Para atender» en el medio (Ricky: «esos 6 items deben ir siempre abajo y no dejar
+   espacios vacios»). llAj: renglones enteros en el alto que sobra (los que no entran, deslizando por dentro); si no entra ninguno,
+   el bloque no aparece. Se mide al pintar, al cambiar el tamaño, al abrir o plegar Novedades y cuando terminan de cargar las fuentes. */
+function llFade(t){if(!t)return;var m=t.scrollHeight-t.clientHeight;t.classList.toggle('fa-t',m>1&&t.scrollTop>2);t.classList.toggle('fa-b',m>1&&m-t.scrollTop>2);}
+function llAj(){var w=$('.llw'),l=w&&w.querySelector('.lll');if(!l)return;var R=[].slice.call(l.children),n=R.length;
+ l.style.height='';l.style.removeProperty('--rx');w.classList.remove('nada');if(!n)return;
+ var bot=function(i){return R[i].offsetTop+R[i].offsetHeight;},alto=!!document.querySelector('.ini1 .novw.ab')||innerHeight<=560;
+ if(alto){l.style.height=bot(Math.min(n,4)-1)+'px';llFade(l);return;}
+ var c=l.parentNode,cs=getComputedStyle(c),av=c.getBoundingClientRect().bottom-parseFloat(cs.paddingBottom)-parseFloat(cs.borderBottomWidth)-l.getBoundingClientRect().top,k=0;
+ while(k<n&&bot(k)<=av+.5)k++;
+ if(!k){w.classList.add('nada');l.style.height='0px';return;}
+ if(k<n){var rx=Math.min(8,Math.floor((av-bot(k-1))/k));if(rx>0)l.style.setProperty('--rx',rx+'px');l.style.height=bot(k-1)+'px';}
+ llFade(l);}
+document.addEventListener('scroll',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('lll'))llFade(t);},true);
+window.addEventListener('resize',function(){llAj();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(llAj);
+/* al abrir o plegar Novedades (no repinta): otra vez, y de nuevo al terminar la transición */
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-novt]')){setTimeout(llAj,0);setTimeout(llAj,450);}});
+document.addEventListener('transitionend',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('novc'))llAj();},true);
+/* una fila de cliente que lleva a otro lugar (función de reemplazo: un $ en el id no se interpreta) */
+function filaL(c,go,sub,der){return filaCli(c,sub,der).replace(/data-go="[^"]*"/,function(){return 'data-go="'+esc(go)+'"';});}
 function tile(go,ic,t,sub,num,cls){return '<button type="button" class="tile '+(cls||'')+'" data-go="'+go+'">'+I[ic]+(num!=null?'<em class="num">'+num+'</em>':'')+'<b>'+t+'</b><span>'+sub+'</span></button>';}
 
 V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);},aus:ausente,todos:function(){return true;}};
@@ -3388,9 +3444,9 @@ function render0(){var r=ruta(),v=$('#v');
     no se reemplaza: no se frena el desplazamiento, no se cierran los días abiertos ni se vuelven a animar los gráficos */
  var f=V[r.v]||V[''],hoja=hojaHTML(),y=scrollY,mismo=U.ultV===location.hash;if(!mismo)FIRK=null;GRAF={};GRAFn=0;var html=f.apply(null,r.a),igual=mismo&&html===U.ultHTML&&!!v.firstChild;
  /* 2 dic 2026 · la lista de hoy del Inicio: si se repinta la misma pantalla queda donde la dejaste; si se entra, arranca en el que sigue */
- var hl0=mismo&&!igual?v.querySelector('.hoyl'):null,hlT=hl0?hl0.scrollTop:null;
+ var hl0=mismo&&!igual?v.querySelector('.hoyl'):null,hlT=hl0?hl0.scrollTop:null,ll0=mismo&&!igual?v.querySelector('.lll'):null,llT=ll0?ll0.scrollTop:null;
  if(!igual)v.innerHTML=html;U.ultHTML=html.replace(/ fani"/g,'"');   /* 6 dic 2026 · la animación del día recién elegido no cuenta como cambio en la vuelta siguiente */
- var hl=igual?null:v.querySelector('.hoyl');if(hl){if(hlT!=null)hl.scrollTop=hlT;else{var hs0=hl.querySelector('.sig');hl.scrollTop=hs0&&hs0.previousElementSibling?Math.max(0,hs0.offsetTop-14):0;}hoyFade(hl);}$('#nb').hidden=false;U.ultV=location.hash;
+ var hl=igual?null:v.querySelector('.hoyl');if(hl){if(hlT!=null)hl.scrollTop=hlT;else{var hs0=hl.querySelector('.sig');hl.scrollTop=hs0&&hs0.previousElementSibling?Math.max(0,hs0.offsetTop-14):0;}hoyFade(hl);}$('#nb').hidden=false;U.ultV=location.hash;if(!igual){llAj();var l2=llT?v.querySelector('.lll'):null;if(l2){l2.scrollTop=llT;llFade(l2);}}   /* 7 dic 2026 · «Para atender»: renglones enteros y, si se repinta la misma pantalla, queda donde lo dejaste */
  var tp=igual?null:v.querySelector('.tabs [aria-pressed="true"]'),tb=tp&&tp.parentNode;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=Math.max(0,tp.getBoundingClientRect().left-tb.getBoundingClientRect().left+tb.scrollLeft-(tb.clientWidth-tp.offsetWidth)/2);
  var hj=$('#hoja'),habia=!!hj.innerHTML;if(hoja&&!habia){var tt=$('#toast');if(tt&&tt.classList.contains('conb')){tt.classList.remove('on','conb');U.deshacer=null;}}var shA=habia&&hj._h===U.hoja&&hj.querySelector('.sheet'),stA=shA?shA.scrollTop:0;hj.innerHTML=hoja;hj._h=U.hoja;if(shA){var shN=hj.querySelector('.sheet');if(shN)shN.scrollTop=stA;}hj.classList.toggle('nueva',!!hoja&&!habia);   /* 12 nov 2026 · la ventana no vuelve arriba al tocar algo adentro (el 2.º toque de «Quitar ejercicio» caía en otro lado) */document.body.style.overflow=hoja?'hidden':'';
  if(igual)return;
