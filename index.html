@@ -765,6 +765,33 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .hsb.mas1{color:var(--a1);border-color:rgba(var(--a1rgb),.55)}
 .fdp .agej{width:100%;margin:10px 0 2px;min-height:44px}
 .agrir{margin-top:2px}
+
+/* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): el subtítulo del encabezado en UN renglón.
+   El objetivo se achica primero (con «…»; entero en su title y en Datos); si estado + chip no entran ni así (320 px, «De viaje
+   hasta el …» y «debe el mes»), el chip baja a un segundo renglón en vez de quedar fuera de la pantalla. */
+.hdf .hdr>div{flex:1}
+.hdf .hdr p{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;white-space:nowrap;min-width:0}
+.hdf .hdr p>*{flex:none}
+.hdf .hdr p i{font-style:normal}
+.hdf .hdr p .fob{flex:1 1 0;min-width:2em;max-width:max-content;overflow:hidden;text-overflow:ellipsis}
+.hdf .fmes .wa,.hdf .fmes .ok{display:inline-block;font-size:11.5px;font-weight:600;line-height:19px;border-radius:99px;padding:0 8px;background:rgba(var(--yelrgb),.15)}
+.hdf .fmes .ok{background:rgba(var(--grnrgb),.15)}
+/* la navegación de semana sin cajas; debajo del título, la fecha y lo hecho de esa semana */
+.semnav{gap:4px;margin:0 0 6px}
+.semnav button{border:0;background:none;color:var(--a1)}
+.semnav button:disabled{opacity:.3;color:var(--tx3)}
+.semnav b{font:800 15px/1.2 var(--d)}
+.semnav small{display:block;font-size:12.5px}
+/* «¿Cómo retoma?» como aviso de un renglón, con dos botones de texto */
+.vuel{grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:0;padding:0 2px 0 14px;border-radius:16px;background:rgba(var(--a1rgb),.1);border:1px solid rgba(var(--a1rgb),.3)}
+.vuel span{color:var(--tx);font-size:13.5px}
+.vuel .sec{min-height:44px;background:none;border:0;border-radius:12px;color:var(--a1);font-size:13.5px;padding:0 6px;line-height:1.15}
+/* título «Semana» con «Armar rutina» chico a la derecha y una línea con fase y esfuerzo */
+.fsh:has(.armm){align-items:center}
+.fsh span:has(.armm){margin:-6px 0 -6px auto}
+.armm{width:auto;min-height:44px;padding:0 12px;font-size:13.5px;gap:6px;border-radius:13px;color:var(--a1)}
+.armm svg{width:16px;height:16px}
+.fmeta{margin:-4px 2px 12px;font-size:13px;color:var(--tx3)}
 </style>
 </head>
 <body>
@@ -1079,23 +1106,22 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  var vh=ausente(c)?viajeHasta(c):null,gymC=cb.gym&&cb.gym.some(function(g){return panelDe(g)===c;});
  /* el dato del mes, en el subtítulo: pagó / debe / lo cubre el gimnasio (el detalle, en Cobro) */
  var mesD=pg?(pg.pago?'<span class="ok">pagó el mes</span>':'<span class="wa">debe el mes</span>'):gymC?'lo cubre el gimnasio':'';
- var s=cabF(c,(e?'<span class="'+e[1]+'">'+e[0]+(vh?' hasta el '+dm(vh):'')+'</span> · ':'')+esc(txtObj(d.objetivos)||'Sin objetivo')+(mesD?' · '+mesD:''));
+ var oT=esc(txtObj(d.objetivos)||'Sin objetivo');   /* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): el subtítulo en un renglón; el objetivo entero en su title y en Datos */
+ var s=cabF(c,(e?'<span class="'+e[1]+'">'+e[0]+(vh?' hasta el '+dm(vh):'')+'</span><i aria-hidden="true">·</i>':'')+'<span class="fob" title="'+oT+'">'+oT+'</span>'+(mesD?(pg?'':'<i aria-hidden="true">·</i>')+'<span class="fmes">'+mesD+'</span>':''));
  var mfz=molFuertes(c);if(mfz.length)s+='<div class="aviso molav" role="note"><span><b>Molestia fuerte</b> · '+mfz.map(function(m){return esc(molNom(m))+' '+(+m.nivel||0)+' de 5 (desde el '+molF(m.fecha)+')';}).join(' · ')+'</span></div>';   /* 30 nov 2026 · molestias */
  /* 14 nov 2026 · el texto del estado sólo mientras está de viaje o en pausa (no el «Retoma…» una vez decidido) */
  if(c.estado&&c.estado.txt&&/^(viaje|pausa|ausente)$/.test(c.estado.e)&&!vh)s+='<div class="aviso az">'+esc(c.estado.txt)+'</div>';
  /* 14 nov 2026 · volvió de un viaje o una pausa: con reentrada (bloque nuevo desde esta semana) o donde quedó. Lo aplica el Monitor. */
  var vu=buscaK('vuelta|'+c.id);
  var decidido=vu||(c.estado&&c.estado.e==='retoma'&&/^\s*retoma:\s*(con reentrada|donde qued)/i.test(String(c.estado.txt||'')));
- if(!decidido&&c.estado&&/^(viaje|pausa|ausente|retoma)$/.test(c.estado.e))s+='<div class="vuel"><span>'+(c.estado.e==='retoma'?'¿Cómo retoma?':'¿Ya volvió?')+'</span><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|reentrada">↩ Con reentrada</button><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|retoma">↩ Donde quedó</button></div>';
+ if(!decidido&&c.estado&&/^(viaje|pausa|ausente|retoma)$/.test(c.estado.e))s+='<div class="vuel"><span>'+(c.estado.e==='retoma'?'¿Cómo retoma?':'¿Ya volvió?')+'</span><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|reentrada">Con reentrada</button><button type="button" class="sec" data-act="vuelta" data-v="'+esc(c.id)+'|retoma">Donde quedó</button></div>';
  /* el link de una pestaña vieja (desde Medidas, Dietas, el buscador…) abre su plegable (si es uno), una vez por visita */
  var kT=FTAB[tab];if(kT&&U.fAbre!==location.hash){U.fAbre=location.hash;if(FPLK.test(kT)&&!PLEG[kT]&&(kT!=='f-not'||(c.observaciones||[]).length>1)){PLEG[kT]=1;try{localStorage.setItem('mp-pleg',JSON.stringify(PLEG));}catch(er){}}}
  var pc=tp?Math.round(to/tp*100):null,P=(c.plan||[]).filter(function(x){return String(x||'').trim();}).length,O=c.observaciones||[],nO=O.length,mesT=cap1(MES[new Date().getMonth()]);
  var fz=c.fase||null,fN=fz&&fz.f?String(fz.f).replace(/^ventana de /i,'').replace(/^./,function(x){return x.toUpperCase();}):'';
  /* 1 · Semana y rutina */
- s+=fSec('semana','Semana y rutina',fN?esc(fN)+(fz.sem?' · sem. '+esc(fz.sem):''):'');
- s+='<div class="strip s3"><div><span>Semana</span><b class="num">'+(pl.length?hechas+'/'+pl.length:'—')+'</b></div>'+
-  '<div><span>Cumplimiento</span><b class="num">'+(tp?Math.round(to/tp*100)+' %':'—')+'</b></div>'+
-  '<div title="'+esc(fz?(fz.f||'')+(fz.sem?' · semana '+fz.sem:'')+(fz.rir?' · '+fz.rir:''):'')+'"><span>'+(fz&&fz.rir?'Esfuerzo':'Fase')+'</span><b>'+esc(fz&&fz.rir?fz.rir:fN||'—')+'</b></div></div>';
+ s+=fSec('semana','Semana',armMini(c));   /* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): «Armar rutina» chico junto al título */
+ s+=(fN||fz&&fz.rir?'<p class="fmeta">'+[fN?esc(fN)+(fz.sem?' · sem. '+esc(fz.sem):''):'',fz&&fz.rir?esc(fz.rir):''].filter(String).join(' · ')+'</p>':'');   /* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): las 3 cajas → una línea (el conteo va en el renglón de la semana; el cumplimiento, en «Últimas semanas») */
  var SW=semanasCli(c);s+=fichaSemHTML(c,sm,SW,vh);
  s+='<div class="card mpp-card fpl">'+fPleg('f-sem','Últimas semanas',(pc!=null?'cumplimiento '+pc+' % · ':'')+'hechas / planificadas',function(){return barrasSem(W);})+'</div></section>';
  /* 2 · Progreso: las 4 pestañas de la app (PROGCLI), abiertas (5 dic 2026) */
@@ -1171,7 +1197,7 @@ function antRes(c){var a=antDe(c),T=tomas(c),F=(c.medidas||{}).fechas||[],r=[];
 /* la semana como eje: ‹ semana ›, los 7 días y el día elegido */
 function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U.semH)wi=k;});var w=W[wi],prev=W[wi+1],h0=+hoy0();
  var fin=new Date(+w.lun+6*864e5),rg=w.lun.getDate()+'/'+(w.lun.getMonth()+1)+' al '+fin.getDate()+'/'+(fin.getMonth()+1);
- var s='<section class="fsw" aria-label="Rutina semanal"><div class="semnav"><button type="button" data-act="hsem" data-v="'+(W[wi+1]?+W[wi+1].lun:'')+'"'+(W[wi+1]?'':' disabled')+' aria-label="Semana anterior">‹</button><span><b>'+(w.act?'Esta semana':'Semana del '+w.lun.getDate()+'/'+(w.lun.getMonth()+1))+'</b><small>'+rg+'</small></span><button type="button" data-act="hsem" data-v="'+(wi>0?+W[wi-1].lun:'')+'"'+(wi>0?'':' disabled')+' aria-label="Semana siguiente">›</button></div>';
+ var s='<section class="fsw" aria-label="Rutina semanal"><div class="semnav"><button type="button" data-act="hsem" data-v="'+(W[wi+1]?+W[wi+1].lun:'')+'"'+(W[wi+1]?'':' disabled')+' aria-label="Semana anterior">‹</button><span><b>'+(w.act?'Esta semana':'Semana del '+w.lun.getDate()+'/'+(w.lun.getMonth()+1))+'</b><small>'+rg+'@@RES@@</small></span><button type="button" data-act="hsem" data-v="'+(wi>0?+W[wi-1].lun:'')+'"'+(wi>0?'':' disabled')+' aria-label="Semana siguiente">›</button></div>';
  var dias=[1,2,3,4,5,6,0].map(function(i){var d=w.R.filter(function(x){return iDia(x.dia)===i;})[0],f=fechaDe(w.lun,DS[i]),e=est(d,f),lo=tiene(d)?estLocal(c.id,ymd(f)):null;if(lo){e=eLo(lo,d,f);lo=loVe(lo,d,f);}
   return {i:i,d:d,f:f,e:e,lo:lo,x:w.act?sm.filter(function(z){return z.i===i;})[0]:null};});
  var vj=function(x){return w.act&&ausente(c)&&!tiene(x.d)&&x.e!=='li'&&!cardioSolo(x.d)&&enPauta(c,x.i)&&(!vh||+x.f<=+vh);};
@@ -1181,9 +1207,11 @@ function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U
  var i0=sel&&sel.l===+w.lun?sel.i:ih!=null?ih:(dias.filter(function(x){return tiene(x.d);})[0]||dias[0]).i;
  s+='<div class="fsem" role="group" aria-label="Días de la semana">'+dias.map(function(x){var t=tiene(x.d),dot=(t&&w.act&&x.e!=='ok'&&x.e!=='fa'&&enViaje(c,x.f))?'vj':t?x.e:vj(x)?'vj':cardioSolo(x.d)?'sc':'';
   return '<button type="button" data-fdia="'+esc(c.id)+'|'+(+w.lun)+'|'+x.i+'" aria-pressed="'+(x.i===i0)+'"'+(+x.f===h0?' class="hoyd"':'')+' aria-label="'+DS[x.i]+' '+x.f.getDate()+(+x.f===h0?' (hoy)':'')+' · '+(dot==='vj'?'de viaje':t?estTx(x):'sin rutina')+'">'+D3[x.i]+'<b class="num">'+x.f.getDate()+'</b>'+(dot?'<i class="'+dot+'">'+(dot==='vj'?'✈️':'')+'</i>':'<i></i>')+'</button>';}).join('')+'</div>';
- var arm=w.act?armBoton(c):'';   /* 6 dic 2026 · boceto C: debajo de la sesión, el resumen y «Armar rutina» */
+ var arm='';   /* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): «Armar rutina» va chico junto al título de la sección */   /* 6 dic 2026 · boceto C: debajo de la sesión, el resumen y «Armar rutina» */
  var con=dias.filter(function(x){return tiene(x.d);}),hechos=con.filter(function(x){return x.e==='ok';}).length;
- var res='<p class="semres">'+(con.length?hechos+' de '+con.length+' días hechos'+(prev?' · comparado con la del '+prev.lun.getDate()+'/'+(prev.lun.getMonth()+1):''):(w.act?'Esta semana no tiene rutina cargada.':'Esa semana no tiene rutina guardada.'))+'</p>';
+ var res=con.length?'':'<p class="semres">'+(w.act?'Esta semana no tiene rutina cargada.':'Esa semana no tiene rutina guardada.')+'</p>';
+ /* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): el conteo, en el renglón de la semana; sin los días «No viene» (como la caja «Semana» de antes y el cumplimiento) */
+ var nPl=con.filter(function(x){return x.e!=='li';}).length;s=s.replace('@@RES@@',nPl?' · '+hechos+' de '+nPl+' hechos':'');
  var x=dias.filter(function(z){return z.i===i0;})[0],an=U.fAnim?' fani':'';U.fAnim=false;
  if(!tiene(x.d)){var hx0=x.x,tx=!w.act?'Sin rutina ese día':x.e==='li'?'Libre':cardioSolo(x.d)?'Cardio por su cuenta':vj(x)?(c.estado.e==='viaje'?'De viaje':'En pausa'):'Descanso';
   return s+'<div class="card fdp'+an+'"><div class="fdv"><b>'+DS[x.i]+' '+x.f.getDate()+' · '+tx+'</b>'+(vj(x)?'<small>No cuenta como falta.</small>':cardioSolo(x.d)?'<small>'+esc(x.d.cardio.filter(function(z){return z&&z.tipo;}).map(cardioTx).join(' · '))+'</small>':'<small>'+(w.act?'Sin rutina este día.':'')+'</small>')+'</div></div>'+res+arm+'</section>';}
@@ -1198,7 +1226,7 @@ function fichaSemHTML(c,sm,W,vh){var wi=0;W.forEach(function(w,k){if(+w.lun===+U
  /* 2 dic 2026 · Ricky: «quiero poder agregar series o ejercicios desde mi app de entrenador el día anterior». En un día que ya
     pasó de la semana en curso (y en hoy): + / − serie en cada ejercicio y «+ Agregar ejercicio». En una semana que ya cerró, no. */
  var ed=puedeAgregar(w,x)&&!cardioSolo(x.d);
- s+=hejHTML(c,w,prev,x,E,iso,ed)+(ed?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.i+'">+ Agregar ejercicio</button>':'')+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+(E.length?'<p class="fhint">Tocá una serie para corregir peso, reps o RIR. Llega al Monitor y a la app del cliente.</p>':'')+'</div></div>';
+ s+=hejHTML(c,w,prev,x,E,iso,ed)+(ed?'<button type="button" class="agej" data-agr="'+esc(c.id)+'|'+x.i+'">+ Agregar ejercicio</button>':'')+Z.map(function(z){return '<div class="fcdo"><b>Cardio</b> · '+esc(cardioTx(z))+(z.estado==='hecho'?' <span class="chip ok">hecho</span>':'')+'</div>';}).join('')+(E.length||Z.length?'':'<div class="vacio">Sin ejercicios cargados.</div>')+(E.length?'<p class="fhint">'+(prev?'Las flechas comparan con la semana del '+prev.lun.getDate()+'/'+(prev.lun.getMonth()+1)+'. ':'')+'Tocá una serie para corregir peso, reps o RIR. Llega al Monitor y a la app del cliente.</p>':'')+'</div></div>';
  return s+res+arm+'</section>';}
 /* 12 nov 2026 · altas y bajas desde el celular: van al Monitor (y de ahí a Mi negocio y a la app) al tocar Actualizar */
 function altasPend(){return COLA.concat(ENVI).filter(function(x){return x.d&&x.d.tipo==='altaCliente'&&!porId(x.cid);});}
@@ -3303,6 +3331,8 @@ function armVista(a,c){var SM=armSem(c),dias=a.dias.slice().sort(function(x,y){r
    a.E.map(function(e,j){var ss=e.ss||(j>0&&a.E[j-1].ss);return '<div class="ar-pe"><b>'+(j+1)+'. '+esc(acentos(e.n))+'</b>'+(ss?' <span class="chip bl">superserie</span>':'')+
     (armIgual(e)?'<p>'+e.S.length+(e.S.length===1?' serie':' series')+' · '+armLinea(e.S[0]).replace(/<br>/,' ')+'</p>':e.S.map(function(s,q){return '<p><i>S'+(q+1)+'</i> '+armLinea(s)+'</p>';}).join(''))+'</div>';}).join('')+
    a.C.map(function(z){return '<div class="ar-pe ar-pc"><b>Cardio</b><p>'+esc(armCarTx(z))+'</p></div>';}).join('')+'</div>';}).join('');}
+/* 7 dic 2026 · ficha: parte Semana más limpia (Ricky: «hay mucha cosa…»): «Armar rutina» chico, al lado del título de la sección Semana */
+function armMini(c){if(armTraba())return '';return '<button type="button" class="sec armm" data-go="armar/'+esc(c.id)+'">'+I.edit+(armHay(c.id)?'Seguir armando':'Armar rutina')+'</button>';}
 function armBoton(c){if(armTraba())return '';return '<button type="button" class="sec armb" data-go="armar/'+esc(c.id)+'">'+I.edit+(armHay(c.id)?'Seguir armando la rutina':'Armar rutina')+'</button>';}
 /* ---------- la pantalla ---------- */
 V.armar=function(id){var c=porId(id);if(!c)return cab('No encontrado')+'<div class="vacio">Ese cliente ya no está en los datos guardados.</div>';
