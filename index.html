@@ -2091,7 +2091,9 @@ function nums(t){var s=String(t==null?'':t),out=[],re=/\d+(?:[.,]\d+)?/g,m;while
 function num(t){var n=nums(t);return n.length?n[0].v:null;}
 function unidad(t){var n=nrm(t);if(/plac|palc|plca|plaa/.test(n))return 'placas';if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n))return 'lb';if(/kg|kilo/.test(n))return 'kg';return '';}
 /* de qué stack es el ejercicio (null = no es de stack o no se sabe). grupo: el grupo muscular si la app lo sabe */
-function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';
+/* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
+var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
+function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';
  if(/polea|cable/.test(n)){var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
 function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;return r1((S.base+S.paso*(p-1))*LB);}
 function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
@@ -2194,11 +2196,14 @@ function esConBarra(nombre){var n=nrm(nombre);return /\bbarra\b/.test(n)&&!/pole
    «barra» en el nombre, en 20). Sin el ejercicio en placas: eso lo mira quien llama. Misma regla que puedeLlevarBarra del Monitor. */
 var RE_NO_BARRA=/mancuern|polea|cable|jalon|maquina|smith|kettle|goblet|pesa rusa|corporal|prensa|extensora|camilla|curl femoral|leg extension|extensi(?:on|ones)(?: de)? (?:rodilla|cuadricep|pierna)|dominada|fondos|paralela|flexiones|plancha|colgad|landmine|barra fija/;
 function puedeBarra(nombre){var n=nrm(nombre).trim();return !!n&&!RE_NO_BARRA.test(n);}
+/* 14 dic 2026 · la barra con la que arranca un ejercicio por su nombre (cuando el cliente nunca eligió una): 20 si dice «barra»;
+   15 en el hip thrust, aunque diga «barra» (Ricky: «el hip thrust siempre lo hago con barra de 15kg»); si no, «Sin barra» (0). Misma regla que barraDeNombre del Monitor. */
+function barraNombre(nombre){if(puedeBarra(nombre)&&/\bhip thrust\b/.test(nrm(nombre)))return 15;return esConBarra(nombre)?20:0;}
 /* la indicación sin la frase de la barra («Descanso 3 min. Los kilos incluyen la barra (20 kg).» → «Descanso 3 min.») */
 function sinFraseBarra(t){return String(t==null?'':t).replace(RE_B_FRASE,' ').replace(/\s+([.,;])/g,'$1').replace(/\s{2,}/g,' ').trim();}
 return {LB:LB,nums:nums,num:num,unidad:unidad,familia:familia,kgDePlacas:kgDePlacas,placasDeKg:placasDeKg,leer:leer,aKg:aKg,texto:texto,fmt:fmt,
  convertir:convertir,equiv:equiv,deLibras:deLibras,uniDe:uniDe,pasoUno:pasoUno,paso:paso,prolijo:prolijo,repsRota:repsRota,pasoReps:pasoReps,stacks:stacks,
- BARRAS:BARRAS,barraCampo:barraCampo,barra:barra,barraEn:barraEn,conBarra:conBarra,aKgTotal:aKgTotal,textoBarra:textoBarra,esConBarra:esConBarra,puedeBarra:puedeBarra,sinFraseBarra:sinFraseBarra};
+ BARRAS:BARRAS,barraCampo:barraCampo,barra:barra,barraEn:barraEn,conBarra:conBarra,aKgTotal:aKgTotal,textoBarra:textoBarra,esConBarra:esConBarra,puedeBarra:puedeBarra,barraNombre:barraNombre,sinFraseBarra:sinFraseBarra};
 })();
 if(typeof module!=='undefined')module.exports=PESOS;
 
@@ -2468,7 +2473,9 @@ function nums(t){ var s=String(t==null?'':t), out=[], re=/\d+(?:[.,]\d+)?/g, m;
 
 /* ---------------------------------------------------------------- pesos (como programar.py) */
 function unidad(t){ var n=nrm(t); if(/plac|palc|plca|plaa/.test(n)) return 'placas'; if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n)) return 'lb'; if(/kg|kilo/.test(n)) return 'kg'; return ''; }
-function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna';
+/* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
+var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
+function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea';
   if(/polea|cable/.test(n)){ var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
   return null; }
 function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; return r1((S.base+S.paso*(p-1))*LB); }
@@ -3473,8 +3480,8 @@ function barraUlt(c,nombre){if(!c)return 0;var k=N(nombre),R=[rutinaLocal(c)].co
  for(var i=0;i<R.length;i++)for(var j=0;j<R[i].length;j++){var L=(R[i][j]&&R[i][j].ejercicios)||[];for(var q=0;q<L.length;q++){var x=L[q];if(x&&x.nombre&&N(x.nombre)===k&&x.barra!=null&&x.barra!==''){var b=rsBarra(x.barra);if(b||+x.barra===0)return b;}}}
  return null;}
 /* la barra con la que arranca un ejercicio nuevo: PRIMERO la última que eligió para ese cliente en ese ejercicio (también «sin barra», 0),
-   después el nombre: 20 si dice «barra» (PESOS.esConBarra), si no «Sin barra» (0). 2.ª revisión: antes miraba primero el nombre */
-function barraDef(c,nombre){var u=barraUlt(c,nombre);if(u!=null)return u;return PESOS.esConBarra(nombre)?20:0;}
+   después el nombre: 20 si dice «barra» (PESOS.esConBarra), 15 en el hip thrust (14 dic 2026), si no «Sin barra» (0) = PESOS.barraNombre. 2.ª revisión: antes miraba primero el nombre */
+function barraDef(c,nombre){var u=barraUlt(c,nombre);if(u!=null)return u;return PESOS.barraNombre(nombre);}
 /* un peso de otra semana / otro ejercicio (t = topSerie o ultimoDe) llevado a la barra b sin que cambie el total: los discos (total − b) */
 function pesoConBarra(t,b){if(!t||!t.peso)return '';if(t.v==null||t.u==='placas'||(!(b>0)&&!(t.bs>0)))return t.peso;
  var x=t.u==='lb'?t.v-(b>0?b/PESOS.LB:0):t.v-(b>0?b:0);x=Math.max(0,t.u==='lb'?Math.round(x):Math.round(x*10)/10);return PESOS.texto(x,t.u);}
