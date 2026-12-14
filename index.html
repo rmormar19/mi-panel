@@ -2811,7 +2811,9 @@ if(typeof module!=='undefined')module.exports=PROGRESO;
    · Constancia: diaDeFecha(cx, d) · diaInfo(cx, d) · lvRir(r) · lvDia(dia) · diasAnio(cx, Y) · semanasAnio(cx, Y, D?)
                 · rachasAnio(cx, Y, S?) · resumenAnio(cx, Y, D?) · constancia(cx, Y, K?) · constanciaHTML(cx, Y, K?)
                 (K = {D, R, A, B} ya calculados: días del año, rachas, resumen del año y del anterior)
-   · Músculos:  musculos(S) {cerr, ult, G, filas:[{g, v, u}]} · musculosHTML(S)
+   · Músculos:  musculos(S) {cerr, ult, G, filas:[{g, v, u}]} · musculosHTML(S, cx?, o?)
+                · 13 dic 2026: musculoEj(S, g) {ej:[{n, s}], tot, n, prom} · musculoEjHTML(S, g) · musculoEjSem(w, g)
+                  (o.info: cada fila se toca y despliega sus ejercicios con las series; sólo la app lo pide, Mi panel queda igual)
    · Fuerza:    mejorSem(w, nombre) · cmp(a, b, un) · histFuerza(cx) · chip(cx, nombre, h?) · fuerzaLista(cx, S, h?)
                 · hechosEj(cx, S) (7 dic 2026: sólo los ejercicios hechos entran en la lista y en los récords; PROGRESO.hechos)
                 · fuerzaEj(S, nombre) {u, W, R, det:[{lab, t, p, r, m}]}
@@ -2897,7 +2899,7 @@ function semana(cx,r,lun){ if(!Array.isArray(r)||!rige(cx,lun)) return r; return
 function nombreEj(n){ return n; }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
-function musculo(n){ n=nrm(n); var R=[[/aductor/,'Aductor'],[/abductor/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
+function musculo(n){ n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
   for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; return 'Otros'; }
 function grupoEj(e){ e=esObj(e)?e:{}; return canonG(e.grupo||musculo(e.nombre)); }
 /* las series que cuentan para el progreso: sin las de aproximación. 8 dic 2026 · un ejercicio null (o sin lista de series) da [] en
@@ -2985,11 +2987,38 @@ function musculos(S){ var cer=S.filter(function(w){ return !w.hoy; }),cerr=cer.s
   return {cerr:cerr,ult:ult,G:G,filas:keys.map(function(g){ return {g:g,v:Math.round(G[g]/cerr.length*10)/10,u:ult&&ult.grp[g]||0}; })}; }
 /* 5 dic 2026 (vista): por debajo de 10 la barra va en el azul de acento (no es una alarma); la franja verde marca de 10 a 20
    (la pista llega a 20) y va debajo de la barra; cada fila se lee entera con aria-label. Texto neutro: Mi panel lo muestra igual. */
-function musculosHTML(S,cx){ var M=musculos(S),n=M.cerr.length,FRANJA_MUS='left:50%;right:0;width:auto;top:0;bottom:0;border-radius:0 6px 6px 0;background:rgba(var(--grnrgb,92,201,140),.2);box-shadow:inset 2px 0 0 var(--grn);opacity:1';
-  var xp=xpOn()&&M.filas.length>0,km=xpK('mus',cx),exp=(n===1?'Promedio de la última semana':'Promedio por semana'+(n?' de las últimas '+n+' semanas':''))+'. Entre 10 y 20 es donde progresa la mayoría.';
-  return '<section class="card"><div class="ct">'+(xp?xpTit('<h3>Series por músculo</h3>',km,'Series por músculo')+'</div>'+infoTxt(km,'<p class="sub">'+exp+' La franja marca entre 10 y 20 series por semana.</p>'):'<h3>Series por músculo</h3></div><p class="sub">'+exp+'</p>')+
-   (M.filas.length?'<div class="gbar">'+M.filas.map(function(f){ var g=f.g,v=f.v,zona=v<10?'por debajo de 10':v>20?'por encima de 20':'dentro de 10 a 20';
-     return '<div class="gb" role="img" aria-label="'+g+': '+co(v)+' series por semana, '+zona+'"><span>'+g+'</span><div class="gt"><b style="'+FRANJA_MUS+'"></b><i style="width:'+Math.min(100,v/20*100)+'%;background:'+(v<10?'var(--a1)':v>20?'var(--red)':'var(--grn)')+'"></i></div><em>'+co(v)+'</em></div>'; }).join('')+'</div>'+(xp?'':'<p class="mu" style="font-size:12px;margin:8px 0 0">La franja marca entre 10 y 20 series por semana.</p>'):'<p class="sub">Todavía no hay semanas cerradas.</p>')+'</section>'; }
+/* 13 dic 2026 · Ricky, sobre «Series por músculo»: «quiero que sea otra informacion, sin dibujos, que me diga que ejercicios hice y
+   cuantas series de cada uno». Con o.info (la app lo pasa; Mi panel no: ahí la tarjeta queda igual que antes) cada fila es un botón con
+   aria-expanded que despliega debajo, con el plegado de la app (infoTxt; el manejador delegado de panel.js abre y cierra sin redibujar),
+   la lista de ejercicios de ESE músculo en las mismas semanas que la fila, con sus series. Sin dibujos. o.chev: la flechita (I.abajo). */
+/* lo que un músculo hizo en una semana de S, ejercicio por ejercicio: el MISMO recorrido con que semanas() suma w.grp (días hechos,
+   series que cuentan con peso o reps, músculo = grupoEj) → la suma da w.grp[g]. Cada ejercicio cuenta entero para su músculo; los de
+   una superserie (ss) son ejercicios aparte y cada uno va a su músculo. */
+function musculoEjSem(w,g){ var o={}; (w.r||[]).forEach(function(d){ if(!esObj(d)||d.libre) return; if(!(d.ejercicios||[]).some(function(e){ return e&&e.nombre; })) return;
+   if(d.estado==='rojo') return; var hecho=d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado')); if(!hecho) return;
+   (d.ejercicios||[]).forEach(function(e){ if(!esObj(e)||grupoEj(e)!==g) return; var ss=series(e).filter(function(s){ return s.reps||s.peso; }); if(!ss.length) return;
+    var k=nrm(e.nombre)||'?'; if(!o[k]) o[k]={n:nombreEj(e.nombre)||'Ejercicio',s:0}; o[k].s+=ss.length; }); });
+  return o; }
+/* los ejercicios de un músculo en las semanas de la fila (musculos(S).cerr): {g, ej:[{n, s}] de más a menos series, tot (= M.G[g]),
+   n semanas, prom (= la cifra de la fila)} */
+function musculoEj(S,g){ var M=musculos(S),E={},tot=0;
+  M.cerr.forEach(function(w){ var o=musculoEjSem(w,g); Object.keys(o).forEach(function(k){ if(!E[k]) E[k]={n:o[k].n,s:0}; E[k].s+=o[k].s; tot+=o[k].s; }); });
+  var ej=Object.keys(E).map(function(k){ return E[k]; }).sort(function(a,b){ return b.s-a.s||String(a.n).localeCompare(String(b.n)); }),fila=M.filas.filter(function(f){ return f.g===g; })[0];
+  return {g:g,ej:ej,tot:tot,n:M.cerr.length,prom:fila?fila.v:(M.cerr.length?Math.round(tot/M.cerr.length*10)/10:0)}; }
+/* el HTML que se despliega: un rótulo que une la lista (totales) con la fila (promedio por semana) y la lista; nombres enteros */
+function musculoEjHTML(S,g){ var I=musculoEj(S,g),n=I.n,ser=function(v){ return v+(v===1?' serie':' series'); },per=n===1?'la última semana':'estas '+n+' semanas';
+  if(!I.ej.length) return '<div class="gbd"><p class="gbv">Sin ejercicios en '+per+'</p></div>';
+  return '<div class="gbd"><p class="gbdh">'+(n===1?'En la última semana: '+ser(I.tot):'En '+per+': '+ser(I.tot)+' <span>· '+co(I.prom)+' por semana</span>')+'</p>'+
+   '<ul class="gbej">'+I.ej.map(function(x){ return '<li><span>'+esc(x.n)+'</span><b>'+ser(x.s)+'</b></li>'; }).join('')+'</ul></div>'; }
+function musculosHTML(S,cx,o){ var M=musculos(S),n=M.cerr.length,FRANJA_MUS='left:50%;right:0;width:auto;top:0;bottom:0;border-radius:0 6px 6px 0;background:rgba(var(--grnrgb,92,201,140),.2);box-shadow:inset 2px 0 0 var(--grn);opacity:1';
+  var xp=xpOn()&&M.filas.length>0,inf=xp&&!!(o&&o.info),km=xpK('mus',cx),exp=(n===1?'Promedio de la última semana':'Promedio por semana'+(n?' de las últimas '+n+' semanas':''))+'. Entre 10 y 20 es donde progresa la mayoría.';
+  return '<section class="card"><div class="ct">'+(xp?xpTit('<h3>Series por músculo</h3>',km,'Series por músculo')+'</div>'+infoTxt(km,'<p class="sub">'+exp+' La franja marca entre 10 y 20 series por semana.'+(inf?' Tocá un músculo para ver qué ejercicios hiciste y cuántas series de cada uno.':'')+'</p>'):'<h3>Series por músculo</h3></div><p class="sub">'+exp+'</p>')+
+   (M.filas.length?'<div class="gbar">'+M.filas.map(function(f,i){ var g=f.g,v=f.v,zona=v<10?'por debajo de 10':v>20?'por encima de 20':'dentro de 10 a 20';
+     var pista='<span>'+esc(g)+'</span><div class="gt"><b style="'+FRANJA_MUS+'"></b><i style="width:'+Math.min(100,v/20*100)+'%;background:'+(v<10?'var(--a1)':v>20?'var(--red)':'var(--grn)')+'"></i></div><em>'+co(v)+'</em>';
+     if(!inf) return '<div class="gb" role="img" aria-label="'+g+': '+co(v)+' series por semana, '+zona+'">'+pista+'</div>';
+     /* 13 dic 2026 · la fila es el botón del plegado (data-ix + aria-controls: lo abre infoToggle) y la lista va justo debajo */
+     var k=xpK('musg'+i+'-'+(nrm(g).replace(/ /g,'_')||'g'),cx),ab=typeof ixAb==='function'&&ixAb(k);
+     return '<button type="button" class="gb gbx" data-ix="'+esc(k)+'" aria-expanded="'+(ab?'true':'false')+'" aria-controls="ix-'+esc(k)+'" aria-label="'+esc(g)+': '+co(v)+' series por semana, '+zona+'. Ejercicios">'+pista+(o.chev||'')+'</button>'+infoTxt(k,musculoEjHTML(S,g)); }).join('')+'</div>'+(xp?'':'<p class="mu" style="font-size:12px;margin:8px 0 0">La franja marca entre 10 y 20 series por semana.</p>'):'<p class="sub">Todavía no hay semanas cerradas.</p>')+'</section>'; }
 
 /* ---------- Constancia: qué pasó cada día y las semanas del año ---------- */
 function tieneDia(d){ return !!d&&((d.ejercicios||[]).some(function(e){ return e&&e.nombre; })||(d.cardio||[]).some(function(z){ return z&&z.tipo; })); }
@@ -3290,7 +3319,7 @@ function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; i
 return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCrudas:semanasCrudas, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
   nombreEj:nombreEj, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj,
-  musculos:musculos, musculosHTML:musculosHTML,
+  musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, gKey:gKey,
   LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, rachasAnio:rachasAnio, resumenAnio:resumenAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
