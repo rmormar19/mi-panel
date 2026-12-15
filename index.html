@@ -2282,7 +2282,9 @@ function unidad(t){var n=nrm(t);if(/plac|palc|plca|plaa/.test(n))return 'placas'
 /* de qué stack es el ejercicio (null = no es de stack o no se sabe). grupo: el grupo muscular si la app lo sabe */
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
 var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
-function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';
+/* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
+var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
+function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n))return 'polea';
  if(/polea|cable/.test(n)){var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
 function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;return r1((S.base+S.paso*(p-1))*LB);}
 function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
@@ -2664,7 +2666,9 @@ function nums(t){ var s=String(t==null?'':t), out=[], re=/\d+(?:[.,]\d+)?/g, m;
 function unidad(t){ var n=nrm(t); if(/plac|palc|plca|plaa/.test(n)) return 'placas'; if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n)) return 'lb'; if(/kg|kilo/.test(n)) return 'kg'; return ''; }
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
 var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
-function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea';
+/* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
+var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
+function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea'; if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n)) return 'polea';
   if(/polea|cable/.test(n)){ var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
   return null; }
 function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; return r1((S.base+S.paso*(p-1))*LB); }
