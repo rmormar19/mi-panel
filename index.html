@@ -693,6 +693,9 @@ html.claro .pgc .czk small{color:var(--tx3)}
 .mpa-sr small{display:block;font-size:12px;color:var(--tx3);line-height:1.3}.mpa-sr>b{text-align:right;font-size:16px}.mpa-sr>b small{display:block;font-size:11px;font-weight:500}
 .mpa-ch{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}.mpa-ch .chip{font-size:12.5px;padding:6px 11px}
 .mpa-t td.no{color:var(--red);font-weight:700}
+.mpa-c2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 8px}.mpa-c2>div>span:first-child{display:block;font-size:12px;color:var(--tx3)}.mpa-c2 b{display:block;font:800 22px/1.15 var(--d);margin:2px 0 4px}.mpa-c2 small{font-size:12px;color:var(--tx3)}.mpa-cv{font-size:13px;line-height:1.45;margin:8px 0 0;color:var(--tx2)}   /* 14 dic 2026 · control de pliegues */
+/* 14 dic 2026 · Progreso desde las tomas del Seguimiento */
+.mpa-ptit{font:700 16px/1.35 var(--d);margin:2px 0 10px}.mpa-ptit b{color:var(--grn)}.mpa-pgs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mpa-pg1{border:1px solid var(--line);border-radius:12px;padding:9px 10px;min-width:0}.mpa-pg1>span{display:block;font-size:12px;color:var(--tx3)}.mpa-pg1 b{display:block;font:800 20px/1.15 var(--d);margin:2px 0 3px}.mpa-pg1 b small{font-size:12px;color:var(--tx3);font-weight:600}.mpa-pg1>small{display:block;font-size:11.5px;line-height:1.35;color:var(--tx3)}.mpa-pg1 em{font-style:normal;font-weight:700}.mpa-pg1 em.ok{color:var(--grn)}.mpa-pg1.ok{border-color:rgba(var(--grnrgb),.45)}.mpa-pg1.ok b{color:var(--grn)}.mpa-pg1.wa b{color:var(--yel)}.mpa-pg1.nada{border-style:dashed}.mpa-pg1.nada b{color:var(--tx3)}.mpa-pn{font-size:12px;line-height:1.4;margin:8px 0 0}
 .molmp{padding:2px 16px}.molmp .molr{align-items:flex-start}.molmp .molr:last-child{border-bottom:0}.molmp .molr .chip{flex:none;margin-top:2px}.molmp .moln{display:block;font-size:13px;color:var(--tx2);margin-top:3px;overflow-wrap:anywhere}.molmp .mpp{border-top:1px solid var(--line)}
 .mpp-card{padding:2px 16px}.mpp{border-top:1px solid var(--line)}.mpp:first-child{border-top:0}
 .mpp-h{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:10px 0;text-align:left}
@@ -1356,7 +1359,7 @@ function fichaDatosHTML(c){var d=c.datos||{},s='';
 function fichaCobroHTML(c,pg,gymC,mesT){var p=pg&&pg.pago,s='<div class="row"><span class="tx"><b>'+mesT+(pg&&pg.cuota?' · cuota '+usd(pg.cuota):'')+'</b><small>'+(!pg?(gymC?'Del gimnasio: lo cubre tu sueldo':'No figura en Mi negocio'):!p?'Todavía no pagó':p.origen==='celular'?(p.pend?'Marcado en el celular · sin enviar':'Marcado desde el celular'):p.origen==='panel'||p.origen==='monitor'?'Marcado en el Monitor':'Pagó'+(p.fecha?' el '+esc(p.fecha.split('-').reverse().slice(0,2).join('/')):'')+(p.medio?' · '+esc(String(p.medio).toLowerCase()):''))+'</small></span>'+(pg?'<span class="chip '+(p?'ok':'wa')+'">'+(p?'Pagó':'Debe')+'</span>':'')+'</div>';
  return s+'<button type="button" class="sec" data-go="cobros" style="margin-top:6px">Ir a Cobros'+(pg&&!p?' para marcar el pago':'')+'</button>';}
 function antRes(c){var a=antDe(c),T=tomas(c),F=(c.medidas||{}).fechas||[],r=[];
- if(a){var ae=a.evs[a.evs.length-1],g=antVal(ae.d,'pmg');r.push('ISAK '+antFe(ae.fecha,{day:'numeric',month:'short'})+(antNum(g)?' · grasa '+antF(g,1)+' %':''));}
+ if(a){var ae=a.evs[a.evs.length-1],g=antVal(ae.d,'pmg'),ct=antCtl(a,c);r.push('ISAK '+antFe(ae.fecha,{day:'numeric',month:'short'})+(antNum(g)?' · grasa '+antF(g,1)+' %':'')+(ct?'<br>'+antCtlRes(ct,ae):''));}   /* 14 dic 2026 · + el control de pliegues más nuevo que la ISAK */
  /* 7 dic 2026 · con ISAK, la fecha de la última toma de la planilla va en su propio renglón y dice si es más nueva o más vieja que la ISAK */
  if(T.length&&a){var ft=fechaL(F[T[T.length-1]]),fi=new Date(String(ae.fecha).slice(0,10)+'T12:00:00'),dt=ft.toDateString()===fi.toDateString()?0:ft>fi?1:-1;
   /* 8 dic 2026 · última toma en un renglón: la comparación va pegada a su punto y no se parte (antes, a 393 px, quedaban 3 líneas) */
@@ -1715,6 +1718,156 @@ function medidasHTML0(c){var M=c.medidas||{},F=M.fechas||[],T=tomas(c);if(!T.len
 /* 22 nov 2026 · grupo de cada medida (8 nov: perímetro sólo si el nombre lo es; lo demás de tu protocolo son pliegues en mm) */
 function medGrupo(f){var u=f.unidad||'',nn=N(f.nombre);if(/masa corporal|peso|talla|envergadura/.test(nn))return 'Básicas';if(/humero|biestiloideo|femur|biepicond|bicondil|diametro/.test(nn))return 'Diámetros (cm)';
  if(u==='mm')return 'Pliegues (mm)';if(/perim|cintura|cadera|^pierna|brazo|muslo medio|pantorrilla$|cuello|torax|pecho|antebrazo|gemelo|muneca|tobillo/.test(nn))return 'Perímetros (cm)';return 'Pliegues (mm)';}
+/* <SEGISAK> (se rearma desde comun/seguimiento_isak.js con comun/inyectar.py) */
+/* ================= comun/seguimiento_isak.js · SEGISAK (14 dic 2026, decisión de Ricky: «Sí, usá Seguimiento») =================
+   Los controles entre una ficha ISAK y la siguiente (pliegues, peso y perímetros) se anotan como TOMAS del Seguimiento de siempre
+   (c.medidas = {fechas:[], filas:[{nombre, unidad?, valores:[]}]}), que ya viajan por la Base al Monitor, a Mi panel y a la app.
+   Este módulo es lo común a las tres: reconoce en esas tomas las medidas ISAK, arma la serie «fichas ISAK + tomas» y calcula
+   el Progreso igual que el panel local (antropometria/fuente/plantilla.html, bloqueProg y PROG).
+   · Nombres libres: la clave ISAK sale del nombre normalizado + la unidad (la de la fila si la trae; si no, la que deduce el
+     Monitor con las mismas reglas: UNIDAD_MM, UNIDAD_CM, RE_PLIEGUE, RE_PERIMETRO). Conservador: lo ambiguo no se reconoce
+     («Muslo» o «Pierna» sin unidad son perímetros; «Muslo» en cm no es el muslo medio; «Pierna» en cm tampoco es la pantorrilla:
+     en la Base hay «Pierna» de 64-68 cm, que es el muslo; «Glúteo», «Lumbar», «Abductor»… no son ISAK).
+   · Serie: las fichas ISAK y, desde la primera ficha, las tomas que son un CONTROL ISAK: con los 6 pliegues o con todo lo que pide
+     Lee (brazo, muslo y pantorrilla con sus pliegues). Una toma de rutina (sólo peso, cintura o un par de pliegues de campo) no
+     entra: si entrara, pasaría a ser «la última medición» y taparía la comparación de Σ6, grasa y músculo. Si una toma cae el mismo día que una ficha,
+     gana la ficha; un control viejo del JSON (origen 'manual', defensa) cede ante una toma del mismo día.
+   · Cálculos de las tomas: Σ6 (sólo con los 6 pliegues), tejido adiposo de Kerr (Σ6 y talla), tejido muscular de Lee (2000) e
+     índice cintura/talla. Talla: la de la toma si la trae; si no, la de la última ficha ISAK. Edad y sexo: de la última ficha.
+     Sin edad (la app no la recibe) Lee se calcula con la misma fórmula anclada al músculo de esa ficha (da lo mismo: el término
+     de edad y sexo es el de la ficha). Sin talla no hay Kerr ni Lee. El % de grasa sale sólo de las fichas ISAK.
+   · Lo usan: monitor/antropo/antropo.js (lo pone armar.py dentro del bloque an-js), Mi panel (comun/inyectar.py, entre
+     <SEGISAK> y </SEGISAK>) y la app del cliente (gen_panel.py, antes de antropo_app.js).
+   ES5, sin doble barra (Apps Script corta la línea). */
+var SEGISAK=(function(){
+ var SEIS=['triceps','subescapular','supraespinal','abdominal','muslo_pl','pierna_pl'];
+ var LEE=['brazo_rel','triceps','muslo_per','muslo_pl','pierna_per','pierna_pl'];
+ var ETM_PL=7.5;
+ var NOMBRE={triceps:'tríceps',subescapular:'subescapular',supraespinal:'supraespinal',abdominal:'abdominal',muslo_pl:'muslo (pliegue)',pierna_pl:'pantorrilla (pliegue)',
+  biceps:'bíceps',cresta:'cresta ilíaca',brazo_rel:'brazo relajado',brazo_flex:'brazo contraído',muslo_per:'muslo medio',pierna_per:'pantorrilla',cintura:'cintura',caderas:'cadera',masa:'peso',talla:'talla'};
+ /* clave, título, unidad, decimales, qué es bueno (−1 bajar · +1 subir · 0 neutro), error de medición en % (null = sin veredicto), qué es */
+ var PROG=[
+  ['adiposo','Grasa total','kg',1,-1,null,'tejido adiposo (Kerr): toda la grasa del cuerpo'],
+  ['s6','Grasa bajo la piel','mm',1,-1,ETM_PL,'suma de 6 pliegues'],
+  ['muscular','Músculo','kg',1,1,2,'tejido muscular (Lee): sale de los perímetros corregidos, con su error (~2 %)'],
+  ['masa','Peso','kg',1,0,null,'masa corporal'],
+  ['brazo_rel','Brazo','cm',1,0,1.5,'perímetro del brazo relajado'],
+  ['cintura','Cintura','cm',1,-1,1.5,'perímetro de cintura'],
+  ['pmg','% de grasa','%',1,-1,null,'masa grasa (Durnin-Womersley) sobre el peso']];
+ function num(v){return typeof v==='number'&&isFinite(v);}
+ function de(o,k){return Object.prototype.hasOwnProperty.call(o,k)?o[k]:null;}
+ function nrm(s){var t=String(s==null?'':s);try{t=t.normalize('NFD');}catch(e){}return t.replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/^ +| +$/g,'');}
+ function aNum(v){if(v==null||v==='')return null;if(typeof v==='number')return isFinite(v)?v:null;var n=parseFloat(String(v).replace(/^\s+|\s+$/g,'').replace(',','.').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null;}
+ /* ---------- unidad: la de la fila manda; si no, las reglas del Monitor (unidadInferida) ---------- */
+ var U_MM=['abdominal','abdomen','lumbar','pectoral','gluteo','abductor','aductor','triceps','dorsal','subescapular','suprailiaco'];
+ var U_CM=['cintura','cadera','pierna','brazo','pantorrilla','muslo'];
+ var RE_PL=/pliegue|abdom|lumbar|pectoral|glute|abductor|aductor|tricep|dorsal|subescap|suprail|supraespin|cresta/;
+ var RE_PE=/perimetro|circunf|contorno|cintura|cadera|pierna|brazo|pantorr|gemelo|muslo|cuello|torax|pecho|hombro/;
+ function unidadInf(nombre){var n=nrm(nombre);if(!n)return '';
+  if(U_MM.indexOf(n)!==-1)return 'mm';if(U_CM.indexOf(n)!==-1)return 'cm';
+  if(/pliegue/.test(n))return 'mm';if(/perimetro|circunf|contorno/.test(n))return 'cm';
+  if(RE_PL.test(n))return 'mm';if(RE_PE.test(n))return 'cm';if(/^peso\b/.test(n))return 'kg';return '';}
+ function unidadDe(f){return f&&typeof f.unidad==='string'&&f.unidad.replace(/\s/g,'')?nrm(f.unidad):unidadInf(f&&f.nombre);}
+ /* ---------- nombre + unidad → clave ISAK (o null) ---------- */
+ var PL={triceps:'triceps',subescapular:'subescapular',supraespinal:'supraespinal',abdominal:'abdominal',abdomen:'abdominal',
+  muslo:'muslo_pl','muslo frontal':'muslo_pl','muslo anterior':'muslo_pl',
+  pierna:'pierna_pl',pantorrilla:'pierna_pl','pantorrilla medial':'pierna_pl','pierna medial':'pierna_pl',gemelo:'pierna_pl',
+  biceps:'biceps',cresta:'cresta','cresta iliaca':'cresta',suprailiaco:'cresta','supra iliaco':'cresta',suprailiaca:'cresta'};
+ var PE={brazo:'brazo_rel','brazo relajado':'brazo_rel','brazo contraido':'brazo_flex','brazo flexionado':'brazo_flex','brazo flexionado y contraido':'brazo_flex','brazo flexionado contraido':'brazo_flex',
+  'muslo medio':'muslo_per',pantorrilla:'pierna_per','pantorrilla maxima':'pierna_per',gemelo:'pierna_per',
+  cintura:'cintura','cintura minima':'cintura',cadera:'caderas',caderas:'caderas'};
+ var KG={peso:'masa','peso corporal':'masa','masa corporal':'masa',masa:'masa'};
+ var TA={talla:'talla',estatura:'talla','talla de pie':'talla'};
+ function clave(nombre,unidad){var n=nrm(nombre),u=unidad==null?unidadInf(nombre):nrm(unidad);if(!n)return null;
+  if(u==='mm')return de(PL,n.replace(/^pliegues? (de |del )?/,''));
+  if(u==='cm'){n=n.replace(/^(perimetro|circunferencia|contorno) (de |del )?/,'');return de(TA,n)||de(PE,n);}
+  if(u==='kg')return de(KG,n);
+  if(u==='')return de(KG,n)||de(TA,n);
+  return null;}
+ /* ---------- la fecha de una toma, como día (las de la Base vienen «2026-10-31T15:00:00.000Z»: hora de Uruguay/Argentina) ---------- */
+ function dia(f){var s=String(f==null?'':f);if(/^\d{4}-\d\d-\d\d$/.test(s))return s;var t=Date.parse(s);
+  if(!isFinite(t))return /^\d{4}-\d\d-\d\d/.test(s)?s.slice(0,10):'';return new Date(t-3*3600000).toISOString().slice(0,10);}
+ /* ---------- las tomas del Seguimiento con las medidas ISAK que se reconocen: [{fecha, d, origen:'toma'}] ---------- */
+ function tomas(m){var F=(m&&m.fechas)||[],R=((m&&m.filas)||[]).filter(function(f){return f&&typeof f==='object';});
+  var ks=R.map(function(f){return clave(f.nombre,unidadDe(f));}),por={};
+  F.forEach(function(f,i){var fd=dia(f);if(!fd)return;var o=por[fd]||(por[fd]={fecha:fd,d:{},origen:'toma'});
+   R.forEach(function(r,j){var k=ks[j];if(!k||num(o.d[k]))return;var v=aNum((r.valores||[])[i]);if(v!=null&&v>0)o.d[k]=v;});});
+  return Object.keys(por).sort().map(function(k){return por[k];}).filter(function(o){return Object.keys(o.d).length>0;});}
+ function esControl(d){var t=function(k){return num(d[k]);};return SEIS.every(t)||LEE.every(t);}
+ /* ---------- fórmulas (verificadas contra las 22 fichas ISAK reales) ---------- */
+ function kerr(s6,talla){if(!num(s6)||!num(talla)||talla<=0)return null;var f=170.18/talla,z=(s6*f-116.41)/34.79;return (z*5.85+25.6)/Math.pow(f,3);}
+ function kerrPor5mm(talla){return num(talla)&&talla>0?5*5.85/34.79*Math.pow(talla/170.18,2):null;}
+ function leeG(d){if(!d||!LEE.every(function(k){return num(d[k]);}))return null;
+  var a=d.brazo_rel-Math.PI*d.triceps/10,b=d.muslo_per-Math.PI*d.muslo_pl/10,c=d.pierna_per-Math.PI*d.pierna_pl/10;return 0.00744*a*a+0.00088*b*b+0.00441*c*c;}
+ function lee(d,talla,ref){var g=leeG(d);if(g==null||!num(talla)||talla<=0)return null;var H=talla/100;ref=ref||{};
+  if(num(ref.edad)&&(ref.sexo==='M'||ref.sexo==='F'))return H*g+(ref.sexo==='M'?2.4:0)-0.048*ref.edad+7.8;
+  var b=ref.d,gb=b?leeG(b):null,tb=b&&num(b.talla)?b.talla:talla;
+  if(gb!=null&&num(b.muscular))return b.muscular+H*g-(tb/100)*gb;
+  return null;}
+ /* ref = {talla, edad, sexo, d} de la última ficha ISAK */
+ function refDe(ficha,sexo){if(!ficha)return {};var d=ficha.d||{};var ed=num(ficha.edad)?ficha.edad:(num(d.edad)?d.edad:null);
+  return {talla:num(d.talla)&&d.talla>0?d.talla:null,edad:ed,sexo:sexo||ficha.sexo||'',d:d};}
+ function completar(d0,ref){var d={},k;ref=ref||{};for(k in d0)if(Object.prototype.hasOwnProperty.call(d0,k))d[k]=d0[k];
+  var talla=num(d.talla)&&d.talla>0?d.talla:(num(ref.talla)?ref.talla:null);
+  if(SEIS.every(function(x){return num(d[x]);}))d.s6=Math.round(SEIS.reduce(function(s,x){return s+d[x];},0)*10)/10;
+  var a=num(d.s6)?kerr(d.s6,talla):null;if(num(a))d.adiposo=a;
+  var mu=lee(d,talla,ref);if(num(mu))d.muscular=mu;
+  if(num(d.cintura)&&num(talla))d.ict=d.cintura/talla;
+  return d;}
+ /* ---------- la serie: fichas ISAK + controles viejos del JSON (defensa) + tomas, ordenada por fecha ----------
+    fichas: [{fecha, d, edad?, sexo?}] (completas) · ctl: [{fecha, d}] · medidas: c.medidas del cliente · sexo: el de la persona */
+ function serie(fichas,ctl,medidas,sexo){
+  var E=(fichas||[]).filter(function(e){return e&&e.d&&/^\d{4}-\d\d-\d\d$/.test(String(e.fecha));}).slice().sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;});
+  if(!E.length)return [];
+  var f0=E[0].fecha,ref=refDe(E[E.length-1],sexo),dias={},out=[];
+  E.forEach(function(e){dias[e.fecha]=1;out.push({fecha:e.fecha,d:e.d,origen:'isak',ev:e});});
+  var T=tomas(medidas).filter(function(t){return t.fecha>=f0&&!dias[t.fecha]&&esControl(t.d);});
+  T.forEach(function(t){dias[t.fecha]=1;out.push({fecha:t.fecha,d:completar(t.d,ref),origen:'toma',crudo:t.d});});
+  (ctl||[]).forEach(function(c){if(c&&c.d&&c.fecha&&!dias[c.fecha]){dias[c.fecha]=1;out.push({fecha:c.fecha,d:c.d,origen:'manual',ctl:c});}});
+  return out.sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:0;});}
+ function pct(d,k){return num(d[k])&&num(d.masa)&&d.masa>0?d[k]/d.masa*100:null;}
+ function val(d,k){return k==='pmg'?pct(d,'mg'):d[k];}
+ function lista(L){return L.length>1?L.slice(0,-1).join(', ')+' y '+L[L.length-1]:L.join('');}
+ /* por qué falta una tarjeta (para la tarjeta punteada) */
+ function faltaTxt(k,u,ref){var d=u.d,tal=num(d.talla)||num(ref&&ref.talla);
+  if(k==='muscular'){var pe=['brazo_rel','muslo_per','pierna_per'].filter(function(x){return !num(d[x]);}),pl=['triceps','muslo_pl','pierna_pl'].filter(function(x){return !num(d[x]);});
+   if(pe.length)return 'se calcula midiendo '+lista(pe.map(function(x){return NOMBRE[x];}));
+   if(pl.length)return 'se calcula con el pliegue de '+lista(pl.map(function(x){return NOMBRE[x].replace(' (pliegue)','');}));
+   return tal?'sin dato en la última medición':'necesita la talla (de la ficha ISAK)';}
+  if(k==='adiposo'||k==='s6'){var f=SEIS.filter(function(x){return !num(d[x]);});
+   if(f.length&&f.length<6)return 'faltan '+lista(f.map(function(x){return NOMBRE[x];}))+' para la suma de 6';
+   if(f.length)return 'se calcula con los 6 pliegues ISAK';
+   return k==='adiposo'&&!tal?'necesita la talla (de la ficha ISAK)':'sin dato en la última medición';}
+  return 'sin dato en la última medición';}
+ /* ---------- el Progreso (= bloqueProg del panel local): de la primera medición a la última ----------
+    Sólo entra lo medido también en la última. El titular (grasa, mus) sólo dice lo que supera el error. Tejido adiposo y % de grasa
+    siguen el veredicto del Σ6. null si hay menos de 2 mediciones o nada para comparar. */
+ function progreso(S,ref){S=(S||[]).filter(function(e){return e&&e.d;});if(S.length<2)return null;
+  var f0=S[0].fecha,u=S[S.length-1],f1=u.fecha;
+  var filas=PROG.map(function(P){var k=P[0],t=P[1],un=P[2],dec=P[3],bueno=P[4],etm=P[5],que=P[6];
+   var pts=S.map(function(e){return {f:e.fecha,v:val(e.d,k),o:e.origen};}).filter(function(x){return num(x.v);});
+   if(pts.length<2||pts[pts.length-1].f!==f1)return {k:k,t:t,u:un,falta:true,por:faltaTxt(k,u,ref)};
+   var a=pts[0],z=pts[pts.length-1],df=z.v-a.v,p=Math.pow(10,dec),r=Math.round(df*p)/p;
+   var real=etm==null?null:Math.abs(df)>Math.abs(a.v)*etm/100;
+   var tono=!r||!bueno||real===false?'neutro':(r*bueno>0?'bien':'mal');
+   var verbo=!r?'Sin cambios':bueno===-1?(r<0?'Bajó':'Subió'):bueno===1?(r>0?'Subió':'Bajó'):(r<0?'Bajó':'Subió');
+   return {k:k,t:t,u:un,dec:dec,a:a,z:z,df:df,r:r,real:real,tono:tono,verbo:verbo,que:que,bueno:bueno};});
+  var s6f=filas.filter(function(x){return x.k==='s6'&&!x.falta;})[0];
+  if(s6f&&s6f.real!=null)filas.forEach(function(x){if(!x.falta&&(x.k==='adiposo'||x.k==='pmg')){x.real=s6f.real;if(s6f.real===false)x.tono='neutro';}});
+  var ok=filas.filter(function(x){return !x.falta;}),faltan=filas.filter(function(x){return x.falta&&['muscular','adiposo','s6'].indexOf(x.k)>=0;});
+  if(!ok.length)return null;
+  var s6=ok.filter(function(x){return x.k==='s6';})[0],g0=ok.filter(function(x){return x.k==='adiposo';})[0]||s6,m0=ok.filter(function(x){return x.k==='muscular';})[0];
+  var grasa=g0&&g0.r&&!(s6&&s6.real===false)?g0:null,mus=m0&&m0.r&&m0.real!==false?m0:null;
+  var tom=S.filter(function(e){return e.origen!=='isak';});
+  return {serie:S,f0:f0,f1:f1,filas:filas,ok:ok,faltan:faltan,grasa:grasa,mus:mus,
+   isak:ok.some(function(x){return x.k==='s6'||x.k==='adiposo'||x.k==='muscular';}),
+   tomas:S.filter(function(e){return e.origen==='toma';}).length,extras:tom.length,ultima:u,kerrPor5mm:kerrPor5mm(ref&&ref.talla)};}
+ /* la última toma (o control) con pliegues, para la tabla de los 6 pliegues frente a la ficha */
+ function ultConPliegues(S,desde){var L=(S||[]).filter(function(e){return e.origen!=='isak'&&e.fecha>desde&&SEIS.some(function(k){return num(e.d[k]);});});return L.length?L[L.length-1]:null;}
+ return {SEIS:SEIS,ETM_PL:ETM_PL,PROG:PROG,NOMBRE:NOMBRE,nrm:nrm,num:num,unidadInf:unidadInf,unidadDe:unidadDe,clave:clave,dia:dia,tomas:tomas,
+  kerr:kerr,kerrPor5mm:kerrPor5mm,lee:lee,refDe:refDe,completar:completar,serie:serie,progreso:progreso,ultConPliegues:ultConPliegues,esControl:esControl,val:val,faltaTxt:faltaTxt};
+})();
+/* </SEGISAK> */
 /* ================= 29 nov 2026 · ANTROPOMETRÍA (evaluación ISAK) en la ficha del cliente =================
    Pedido de Ricky: «en las apps del cliente y en mi panel debe estar las antropometrías de cada cliente, optimizadas para el
    celular». Las fichas llegan del puente (accion=antropoProfe, con tu clave) sólo cuando cambian: profe trae antV (huella) y,
@@ -1739,6 +1892,40 @@ var antVal=function(d,k){return k==='pmg'?antPct(d,'mg'):k==='pmu'?antPct(d,'mus
 var antZ=function(z){return antNum(z)?(z>0?'+':z<0?'−':'')+antF(Math.abs(z),2):'—';};
 function antDif(a,b,dec,baja,sube){if(!antNum(a)||!antNum(b))return '';var p=Math.pow(10,dec==null?1:dec),df=Math.round((a-b)*p)/p,cl=!df?'':baja?(df<0?'ok':'wa'):sube?(df>0?'ok':'wa'):'';
  return '<span class="chip '+cl+'">'+(df?(df>0?'+':'−')+antF(Math.abs(df),dec==null?null:dec):'igual')+'</span>';}
+/* 14 dic 2026 · CONTROLES DE PLIEGUES (origen 'manual' en el panel local: sólo los 6 pliegues, Σ6 y tejido adiposo).
+   El puente los manda aparte (p.ctl), nunca en p.evs: la ficha principal («ISAK <fecha>») sigue siendo la última completa.
+   Se muestra el control más nuevo que esa ficha, comparado con ella; el cambio de Σ6 es real si supera el error técnico
+   de los pliegues (ANT_ETM, 7,5 % del Σ6 de la ficha). Σ6 y los pliegues suman el punto del control en sus gráficos. */
+var ANT_ETM=7.5,ANT_SEIS=[['triceps','Tríceps'],['subescapular','Subescapular'],['supraespinal','Supraespinal'],['abdominal','Abdominal'],['muslo_pl','Muslo'],['pierna_pl','Pierna']];
+function antCtl(p,c){var E=p.evs,ul=E[E.length-1],C=(p.ctl||[]).filter(function(x){return x&&x.d&&x.fecha>ul.fecha;}),u=C.length?C[C.length-1]:null;
+ /* 14 dic 2026 · Seguimiento: la última TOMA con pliegues después de la ISAK (SEGISAK) cuenta igual que un control; si caen el mismo día, la toma */
+ if(c&&typeof SEGISAK!=='undefined'){try{var t=SEGISAK.ultConPliegues(SEGISAK.serie(E,p.ctl,c.medidas,p.sexo),ul.fecha);if(t&&(!u||t.fecha>=u.fecha))u=t.origen==='toma'?{fecha:t.fecha,d:t.d,toma:1}:t.ctl;}catch(e){}}
+ return u;}
+/* 14 dic 2026 · PROGRESO (= el del Monitor y el del panel local) desde las fichas ISAK + las tomas del Seguimiento (comun/seguimiento_isak.js) */
+function antProg(c,p){if(typeof SEGISAK==='undefined')return null;try{return SEGISAK.progreso(SEGISAK.serie(p.evs,p.ctl,c&&c.medidas,p.sexo),SEGISAK.refDe(p.evs[p.evs.length-1],p.sexo));}catch(e){return null;}}
+function antProgHTML(c,p){var P=antProg(c,p);if(!P)return '';var nm=esc(nom1(c.nombre)),g=P.grasa,m=P.mus,fd=function(f){return antFe(f,{day:'numeric',month:'short'});};
+ var fr=[g?(g.r<0?'bajó':'subió')+' <b>'+antF(Math.abs(g.r),1)+' '+g.u+'</b> de '+(g.k==='s6'?'grasa bajo la piel':'grasa'):'',m?(m.r>0?'ganó':'perdió')+' <b>'+antF(Math.abs(m.r),1)+' kg</b> de músculo':''].filter(Boolean);
+ var card=function(x){var cl=x.tono==='bien'?' ok':x.tono==='mal'?' wa':'';return '<div class="mpa-pg1'+cl+'"><span>'+esc(x.t)+'</span><b class="num">'+(x.r>0?'+':x.r<0?'−':'')+antF(Math.abs(x.r),x.dec)+' <small>'+x.u+'</small></b><small>'+antF(x.a.v,x.dec)+' → '+antF(x.z.v,x.dec)+' '+x.u+(x.real===true?' · <em class="ok">cambio real</em>':x.real===false?' · dentro del error':'')+'</small></div>';};
+ var nota=P.tomas&&P.ok.some(function(x){return x.k==='adiposo';})&&antNum(P.kerrPor5mm)?'<p class="muted mpa-pn">Grasa total: Kerr con la talla de '+nm+' ('+antF(P.kerrPor5mm,2)+' kg cada 5 mm de Σ6). La estimación rápida de las medidas cuenta ~1 kg cada 5 mm.</p>':'';
+ return '<div class="card mpa-c mpa-prog"><div class="ch"><b>Progreso · '+fd(P.f0)+' → '+fd(P.f1)+'</b><span>'+P.serie.length+' mediciones'+(P.tomas?' · '+P.tomas+' toma'+(P.tomas>1?'s':'')+' de Seguimiento':'')+'</span></div>'+
+  '<p class="mpa-ptit">'+(fr.length?nm+' '+fr.join(' y '):'Qué cambió')+'</p><div class="mpa-pgs">'+P.ok.map(card).join('')+P.faltan.map(function(x){return '<div class="mpa-pg1 nada"><span>'+esc(x.t)+'</span><b class="num">—</b><small>'+esc(x.por)+'</small></div>';}).join('')+'</div>'+
+  (fr.length?'':'<p class="mpa-cv">Los cambios todavía están dentro del error de medición: hay que esperar al próximo control para sacar conclusiones.</p>')+nota+'</div>';}
+function antSerie(p,k,c){var L=null;   /* 15 dic 2026 · con el cliente, también las tomas de Seguimiento que son un control ISAK (SEGISAK.serie, igual que la Evolución del Monitor) */
+ if(c&&typeof SEGISAK!=='undefined'){try{L=SEGISAK.serie(p.evs,p.ctl,c.medidas,p.sexo).map(function(e){return {fecha:e.fecha,d:e.d,ctl:e.origen==='isak'?0:1,toma:e.origen==='toma'?1:0};});}catch(er){L=null;}}
+ return (L||(p.evs||[]).map(function(e){return {fecha:e.fecha,d:e.d,ctl:0};}).concat((p.ctl||[]).filter(function(x){return x&&x.d;}).map(function(e){return {fecha:e.fecha,d:e.d,ctl:1};})))
+ .filter(function(e){return antNum(antVal(e.d,k));}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.ctl-b.ctl;});}
+function antDt(a,b){var df=Math.round((a-b)*10)/10;return df?(df>0?'+':'−')+antF(Math.abs(df)):'igual';}
+function antCtlRes(ct,ae){var d=ct.d,b=ae.d;return (ct.toma?'Toma de Seguimiento ':'Control de pliegues ')+antFe(ct.fecha,{day:'numeric',month:'short'})+(antNum(d.s6)?' · Σ6 '+antF(d.s6)+' mm'+(antNum(b.s6)?' ('+antDt(d.s6,b.s6)+')':''):'');}
+function antCtlHTML(ct,ul){var d=ct.d,b=ul.d,fC=antFe(ct.fecha,{day:'numeric',month:'short'}),fI=antFe(ul.fecha,{day:'numeric',month:'short'}),v='';
+ if(antNum(d.s6)&&antNum(b.s6)){var df=d.s6-b.s6,um=b.s6*ANT_ETM/100;v=Math.abs(df)>um?'<b>'+(df<0?'Bajó':'Subió')+' '+antF(Math.abs(df),1)+' mm: es un cambio real</b>, más grande que el error de medición ('+antF(ANT_ETM,1)+' % ≈ '+antF(um,1)+' mm).':
+  'Cambió '+antF(Math.abs(df),1)+' mm: <b>todavía dentro del error de medición</b> ('+antF(ANT_ETM,1)+' % ≈ '+antF(um,1)+' mm). Esperá al próximo control para sacar conclusiones.';}
+ var K=[['s6','Σ6 pliegues','mm'],['adiposo','Tejido adiposo (Kerr)','kg']].filter(function(x){return antNum(d[x[0]]);});
+ var R=ANT_SEIS.filter(function(x){return antNum(d[x[0]])||antNum(b[x[0]]);});
+ return '<div class="card mpa-c mpa-ctl"><div class="ch"><b>'+(ct.toma?'Toma de Seguimiento':'Control de pliegues')+' · '+antFe(ct.fecha)+'</b><span>'+(ct.toma?'pliegues':'sólo pliegues')+' · frente a la ISAK del '+fI+'</span></div>'+
+  (K.length?'<div class="mpa-c2">'+K.map(function(x){return '<div><span>'+x[1]+'</span><b class="num">'+antF(d[x[0]],1)+' <small>'+x[2]+'</small></b>'+antDif(d[x[0]],b[x[0]],1,1,0)+' <small>antes '+antF(b[x[0]],1)+'</small></div>';}).join('')+'</div>':'')+
+  (R.length?'<table class="t mpa-t"><thead><tr><th>Pliegue</th><th>'+fI+'</th><th>'+fC+'</th><th>Cambio</th></tr></thead><tbody>'+R.map(function(x){return '<tr><td>'+x[1]+'</td><td>'+antF(b[x[0]],1)+'</td><td><b class="num">'+antF(d[x[0]],1)+'</b></td><td>'+antDif(d[x[0]],b[x[0]],1,1,0)+'</td></tr>';}).join('')+'</tbody></table>':'')+
+  (v?'<p class="mpa-cv">'+v+' Cada pliegue suelto tiene más error que la suma: mirá el total.</p>':'')+
+  (ct.nota?'<p class="muted" style="font-size:12.5px;margin:6px 0 0">'+esc(ct.nota)+'</p>':'')+((ct.avisos||[]).length?'<p class="muted" style="font-size:12px;margin:4px 0 0">'+ct.avisos.map(esc).join(' · ')+'</p>':'')+'</div>';}
 var ANT_G={basicas:['Básicas','basica',[['masa','Masa corporal','kg'],['talla','Talla','cm'],['talla_sent','Talla sentado','cm'],['envergadura','Envergadura','cm']]],
  pliegues:['Pliegues (mm)','pliegue',[['triceps','Tríceps','mm'],['subescapular','Subescapular','mm'],['biceps','Bíceps','mm'],['cresta','Cresta ilíaca','mm'],['supraespinal','Supraespinal','mm'],['abdominal','Abdominal','mm'],['muslo_pl','Muslo','mm'],['pierna_pl','Pierna','mm']]],
  perimetros:['Perímetros (cm)','perimetro',[['brazo_rel','Brazo relajado','cm'],['brazo_flex','Brazo flexionado y contraído','cm'],['cintura','Cintura','cm'],['caderas','Caderas','cm'],['muslo_per','Muslo medio','cm'],['pierna_per','Pierna','cm']]],
@@ -1792,6 +1979,8 @@ function antHTML(c){var p=antDe(c);if(!p)return '';var E=p.evs,n=E.length,ul=E[n
   'Ficha ligada por un nombre parecido («'+esc(p.nombre)+'»). '+nm+' no la ve en su app hasta que el nombre sea igual o pongas su id en marcas.json.')+'</div>';
  var t=[['pmg','Grasa corporal','%',antNum(d.mg)?antF(d.mg,1)+' kg (Durnin-Womersley)':'',1,0],['muscular','Tejido muscular','kg',antNum(antPct(d,'muscular'))?antF(antPct(d,'muscular'),1)+' % del peso (Lee)':'',0,1],['s6','Σ6 pliegues','mm',antNum(d.s8)?'Σ8 '+antF(d.s8,1)+' mm':'',1,0],['masa','Peso','kg',(antNum(d.talla)?'talla '+antF(d.talla,1)+' cm':'')+(antNum(d.imc)?' · IMC '+antF(d.imc,1):''),0,0]];
  s+='<div class="kp">'+t.map(function(x){var v=antVal(d,x[0]);return '<div class="card"><span>'+x[1]+'</span><b class="num">'+antF(v,1)+' <small>'+x[2]+'</small></b><small>'+x[3]+'</small>'+(pd?'<div style="margin-top:6px">'+antDif(v,antVal(pd,x[0]),1,x[4],x[5])+' <small>vs. '+antFe(pr.fecha,{day:'numeric',month:'short'})+'</small></div>':'')+'</div>';}).join('')+'</div>';
+ s+=antProgHTML(c,p);   /* 14 dic 2026 · Progreso: fichas ISAK + tomas del Seguimiento */
+ var ct=antCtl(p,c);if(ct)s+=antCtlHTML(ct,ul);   /* 14 dic 2026 · el control de pliegues (o la toma con pliegues) más nuevo que la ISAK, frente a ella */
  /* para revisar y para decirle (sólo acá: nunca van a la app del cliente) */
  var q=antRevisar(ul);
  s+='<div class="card mpa-c mpa-rev'+(q.length?' hay':'')+'"><div class="ch"><b>Para revisar en la próxima medición</b><span>'+(q.length?q.length+(q.length>1?' puntos':' punto'):'nada')+'</span></div>'+(q.length?'<ul>'+q.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0;font-size:13px">Sin controles internos ni valores extremos.</p>')+'</div>';
@@ -1804,10 +1993,10 @@ function antHTML(c){var p=antDe(c);if(!p)return '';var E=p.evs,n=E.length,ul=E[n
  var SAL=[['ict','Índice cintura/talla',2],['icc','Índice cintura/cadera',2],['conicidad','Índice de conicidad',2],['imc','IMC',1]].filter(function(x){return antNum(d[x[0]]);});
  if(SAL.length)s+='<div class="card mpa-c"><div class="ch"><b>Salud · semáforo de la ficha</b><span>'+SAL.filter(function(x){return antEst(d[x[0]],d[x[0]+'_r'],d[x[0]+'_i'])==='ok';}).length+' de '+SAL.length+' en verde</span></div>'+SAL.map(function(x){var st=antEst(d[x[0]],d[x[0]+'_r'],d[x[0]+'_i']);
    return '<div class="mpa-sr"><i class="'+st+'"></i><span><b>'+x[1]+'</b><small>'+esc(d[x[0]+'_i']||'')+(d[x[0]+'_r']?' · rango '+esc(d[x[0]+'_r']):'')+'</small></span><b class="num">'+antF(d[x[0]],x[2])+(pd&&antNum(pd[x[0]])?'<small class="muted">antes '+antF(pd[x[0]],x[2])+'</small>':'')+'</b></div>';}).join('')+'</div>';
- if(pr){var met=ANT_MET.filter(function(m){return E.filter(function(e){return antNum(antVal(e.d,m[0]));}).length>1;});
-  if(met.length){var m=met.filter(function(x){return x[0]===ANTU.met;})[0]||met[0],P=E.filter(function(e){return antNum(antVal(e.d,m[0]));});
-   s+='<div class="card mpa-c"><div class="ch"><b>Evolución · '+esc(m[1])+'</b><span>'+P.length+' evaluaciones</span></div><div class="mpa-ch">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' bl':'')+'" data-antmet="'+x[0]+'" aria-pressed="'+(x===m)+'">'+esc(x[1])+'</button>';}).join('')+'</div>'+
-    grafLinea(P.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),P.map(function(e){return antFe(e.fecha,{day:'numeric',month:'short'});}),'var(--a1)',m[2],null,[],P.map(function(e){return 'Evaluación del '+antFe(e.fecha);}),{mejor:m[4]?'baja':m[5]?'sube':'',ant:'la evaluación anterior',por:'por evaluación'})+'</div>';}}
+ {var met=ANT_MET.filter(function(m){return antSerie(p,m[0],c).length>1;});   /* 14 dic 2026 · con los controles de pliegues (antSerie): sin controles, igual que antes */
+  if(met.length){var m=met.filter(function(x){return x[0]===ANTU.met;})[0]||met[0],P=antSerie(p,m[0],c),nC=P.filter(function(e){return e.ctl;}).length;
+   s+='<div class="card mpa-c"><div class="ch"><b>Evolución · '+esc(m[1])+'</b><span>'+(P.length-nC)+' evaluaci'+(P.length-nC===1?'ón':'ones')+(nC?' + '+nC+' control'+(nC>1?'es':''):'')+'</span></div><div class="mpa-ch">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' bl':'')+'" data-antmet="'+x[0]+'" aria-pressed="'+(x===m)+'">'+esc(x[1])+'</button>';}).join('')+'</div>'+
+    grafLinea(P.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),P.map(function(e){return antFe(e.fecha,{day:'numeric',month:'short'});}),'var(--a1)',m[2],null,[],P.map(function(e){return (e.toma?'Toma de Seguimiento del ':e.ctl?'Control de pliegues del ':'Evaluación del ')+antFe(e.fecha);}),{mejor:m[4]?'baja':m[5]?'sube':'',ant:nC?'la medición anterior':'la evaluación anterior',por:nC?'por medición':'por evaluación'})+'</div>';}}
  /* 29 nov 2026 · las variables, por grupo y plegadas (Ricky: «sino queda muy largo»): el encabezado dice lo principal */
  var RES={basicas:function(){return antNum(d.masa)?'peso '+antF(d.masa)+' kg':'';},pliegues:function(){return antNum(d.s6)?'Σ6 '+antF(d.s6)+' mm':'';},perimetros:function(){return antNum(d.cintura)?'cintura '+antF(d.cintura)+' cm':'';},
   composicion:function(){return antNum(d.mg)?'grasa '+antF(d.mg)+' kg':'';},diametros:function(){return '';},corregidos:function(){return '';}};
@@ -1834,9 +2023,9 @@ function plegable(k,tit,res,html){var ab=!!PLEG[k],id='pl-'+k.replace(/[^\w-]/g,
 /* 29 nov 2026 · gráfico de una variable ISAK, desplegado debajo de su fila (sin redibujar la pantalla) */
 var ANT_UNI={};Object.keys(ANT_G).forEach(function(g){ANT_G[g][2].forEach(function(x){ANT_UNI[x[0]]=[x[1],x[2]];});});ANT_UNI.s6=['Σ6 pliegues','mm'];ANT_UNI.s8=['Σ8 pliegues','mm'];
 function antVarHTML(cid,k,tipo){var p=ANT&&ANT.ant&&ANT.ant[cid];if(!p)return '';var u=ANT_UNI[k]||[k,''],dec=u[1]==='kg'?2:1,baja=tipo==='pliegue'||k==='cintura'||/^s[68]$/.test(k),sube=tipo==='corregido';
- var P=(p.evs||[]).filter(function(e){return antNum(e.d[k]);});if(!P.length)return '';
+ var P=antSerie(p,k,(D&&D.clientes||[]).filter(function(x){return x&&x.id===cid;})[0]);if(!P.length)return '';   /* 14 dic 2026 · + los controles de pliegues */
  var fd=function(e,o){return antFe(e.fecha,o||{day:'numeric',month:'short'});},col=/^s[68]$|pliegue/.test(k+tipo)?'var(--cya)':'var(--a1)',a=P[P.length-1],b=P.length>1?P[P.length-2]:null,z=a.d[k+'_z'],g;
- if(P.length>1)g=grafLinea(P.map(function(e){return Math.round(e.d[k]*100)/100;}),P.map(function(e){return fd(e);}),col,u[1],null,[],P.map(function(e){return 'Evaluación del '+fd(e,{day:'numeric',month:'short',year:'numeric'});}),{mejor:baja?'baja':sube?'sube':'',ant:'la evaluación anterior',por:'por evaluación',hint:'Tocá o deslizá el dedo sobre el gráfico para ver cada evaluación'});
+ if(P.length>1)g=grafLinea(P.map(function(e){return Math.round(e.d[k]*100)/100;}),P.map(function(e){return fd(e);}),col,u[1],null,[],P.map(function(e){return (e.toma?'Toma de Seguimiento del ':e.ctl?'Control de pliegues del ':'Evaluación del ')+fd(e,{day:'numeric',month:'short',year:'numeric'});}),{mejor:baja?'baja':sube?'sube':'',ant:P.some(function(e){return e.ctl;})?'la medición anterior':'la evaluación anterior',por:P.some(function(e){return e.ctl;})?'por medición':'por evaluación',hint:'Tocá o deslizá el dedo sobre el gráfico para ver cada evaluación'});
  else g='<svg class="mpv-uno" viewBox="0 0 340 92" width="100%" role="img" aria-label="'+esc(u[0])+': una sola evaluación"><line x1="30" x2="330" y1="52" y2="52" stroke="var(--line)"/><circle cx="180" cy="52" r="6" fill="'+col+'" stroke="var(--surf)" stroke-width="2"/><text x="180" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="'+col+'">'+antF(a.d[k],dec)+' '+esc(u[1])+'</text><text x="180" y="80" text-anchor="middle" font-size="11" fill="var(--tx3)">'+fd(a)+'</text></svg><p class="ghint">Con la próxima evaluación vas a ver el cambio.</p>';
  var lin='Último <b>'+antF(a.d[k],dec)+' '+esc(u[1])+'</b> ('+fd(a)+')'+(b?' · '+antDif(a.d[k],b.d[k],dec,baja,sube)+' vs. '+fd(b):'')+(antNum(z)?' · Z '+antZ(z):'');
  return '<div class="mpv-g">'+g+'<p class="mpv-l">'+lin+'</p></div>';}
@@ -1883,7 +2072,7 @@ V.dietas=function(){var L=CL(),con=L.filter(function(c){return (c.plan||[]).leng
 V.progreso=function(){var L=CL();return cabIx('Progreso','mp-prog','<p class="mpix">Sesiones hechas sobre planificadas, por semana</p><p class="mpix">Cada barra es una semana: el alto son las sesiones planificadas y el color, las hechas. Verde: 80 % o más · ámbar: la mitad · rojo: menos · azul: esta semana.</p>')+'<div class="card" style="margin-top:8px">'+L.map(function(c){var W=semanas(c),tp=0,to=0;W.forEach(function(w){if(!w.act){tp+=w.plan;to+=w.ok;}});var mx=Math.max.apply(null,W.map(function(w){return w.plan;}).concat([1]));
   return '<button type="button" class="row" data-go="c/'+esc(c.id)+'"><span class="tx"><b>'+esc(c.nombre)+'</b><small>'+(tp?Math.round(to/tp*100)+' % de cumplimiento':'sin semanas cerradas')+'</small></span><span class="mini" style="width:120px" aria-hidden="true">'+W.map(function(w){var p=w.plan?w.ok/w.plan:0;return '<i style="height:'+Math.max(8,w.plan/mx*100)+'%;display:flex;flex-direction:column-reverse;overflow:hidden"><i class="'+(w.act?'a':p>=.8?'v':p>=.5?'m':'r')+'" style="height:'+(w.plan?Math.max(w.ok?14:0,p*100):0)+'%;min-height:0;border-radius:0;flex:none"></i></i>';}).join('')+'</span>'+I.fl+'</button>';}).join('')+'</div>';};   /* explicaciones-plegadas-mp 7 dic 2026: la leyenda va en la (i) del título */
 V.medidas=function(){var L=CL(),con=L.filter(function(c){return tomas(c).length||antDe(c);}),nA=L.filter(antDe).length;   /* 29 nov 2026 · también los que sólo tienen evaluación ISAK */
- return cab('Antropometría',con.length+' clientes con tomas'+(nA?' · '+nA+' con evaluación ISAK':''))+'<div class="card" style="margin-top:8px">'+(con.map(function(c){var T=tomas(c),F=(c.medidas||{}).fechas||[],a=antDe(c),ae=a?a.evs[a.evs.length-1]:null;return filaCli(c,(T.length?T.length+' toma'+(T.length===1?'':'s')+' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}):'sin tomas')+(ae?' · ISAK '+antFe(ae.fecha,{day:'numeric',month:'short'}):''),'','medidas');}).join('')||'<div class="vacio">Sin tomas.</div>')+'</div>';};
+ return cab('Antropometría',con.length+' clientes con tomas'+(nA?' · '+nA+' con evaluación ISAK':''))+'<div class="card" style="margin-top:8px">'+(con.map(function(c){var T=tomas(c),F=(c.medidas||{}).fechas||[],a=antDe(c),ae=a?a.evs[a.evs.length-1]:null;return filaCli(c,(T.length?T.length+' toma'+(T.length===1?'':'s')+' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}):'sin tomas')+(ae?' · ISAK '+antFe(ae.fecha,{day:'numeric',month:'short'})+(antCtl(a,c)?' · control '+antFe(antCtl(a,c).fecha,{day:'numeric',month:'short'}):''):''),'','medidas');}).join('')||'<div class="vacio">Sin tomas.</div>')+'</div>';};
 V.notas=function(){var T=[];CL().forEach(function(c){(c.observaciones||[]).forEach(function(o){T.push({c:c,o:o,f:fechaObsD(c,o)});});});T.sort(function(a,b){return (b.f?+b.f:0)-(a.f?+a.f:0);});
  return cabIx('Notas','mp-notas','<p class="mpix">Observaciones de todos, de la más nueva a la más vieja</p>')+'<div class="card" style="margin-top:8px">'+(T.slice(0,40).map(function(x){return '<div class="nota"><small>'+esc(x.c.nombre)+' · '+(/^semana/i.test(String(x.o.fecha||''))?esc(fechaObs(x.c,x.o)):x.f?fFecha(x.f,{day:'numeric',month:'short'}):esc(x.o.fecha||''))+'</small>'+esc(x.o.texto)+'</div>';}).join('')||'<div class="vacio">Sin observaciones.</div>')+'</div>';};
 
