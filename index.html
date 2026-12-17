@@ -1258,7 +1258,8 @@ function cuentaSerMP(c,l,x,e,q){var z=seriesDe(e)[q-1]||{},iso=ymd(x.f),lo=x.lo|
 function porTxtMP(x,l){if(!x||x.e!=='ok'||!x.d||!rigeMP(l))return '';var ent=entMP(x,l);
  return ent?'hecho por vos · cuentan todas las series':'lo cerró el cliente · cuentan las series que tildó';}
 /* semanas cerradas + la actual, para el progreso (con la regla, sólo lo que cuenta) */
-function semanas(c){var por={};(c.historial||[]).forEach(function(h){var l=+lunFoto(h.fecha);por[l]=h.rutina||[];});por[+lunDatos()]=c.rutina||[];
+function semanas(c){var por={};(c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){   /* 17 dic 2026 · por fecha: gana la última foto de la semana */
+ var l=+lunFoto(h.fecha);por[l]=h.rutina||[];});por[+lunDatos()]=c.rutina||[];
  return Object.keys(por).map(Number).sort().slice(-8).map(function(l){var R=cuentaR(por[l],l),plan=0,ok=0,fa=0,ser=0;R.forEach(function(d){if(!tiene(d)||d.libre)return;plan++;if(d.estado==='verde'){ok++;(d.ejercicios||[]).forEach(function(e){ser+=seriesDe(e).length;});}else if(d.estado==='rojo')fa++;});return {l:l,plan:plan,ok:ok,fa:fa,ser:ser,act:l===+lunDatos()};});}
 /* Mi negocio: cuotas y pagos */
 function NEG(){var dc=(D&&D.negocio)||null;if(!dc)return null;var colx=function(p){return Object.keys(dc).filter(function(k){return k.indexOf(p+'/')===0;}).map(function(k){return Object.assign({id:k.slice(p.length+1)},dc[k]);});};
@@ -1550,7 +1551,7 @@ function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,ixId:c&&c.id,lun:l,lun
 /* 6 dic 2026 · una vez por render (el resumen del título y el cuerpo usan lo mismo): PGCM se borra al empezar render() */
 var PGCM=null;
 function pgcDatos(c){var k=c.id+'|'+rhMP()+'|'+(+hoy0());if(PGCM&&PGCM.k===k&&PGCM.c===c)return PGCM.v;
- var cx=cxPG(c),S=PROGCLI.semanas(cx),v={cx:cx,S:S,RS:PROGCLI.resumen(S),lab:S.map(function(w){return w.hoy?'Esta':w.lab;})};PGCM={k:k,c:c,v:v};return v;}
+ var cx=cxPG(c),S=PROGCLI.semanas(cx),v={cx:cx,S:S,RS:PROGCLI.resumen(S,cx),lab:S.map(function(w){return w.hoy?'Esta':w.lab;})};PGCM={k:k,c:c,v:v};return v;}
 /* el resumen del plegable: el mismo encabezado que Progreso en la app, en tercera persona */
 /* un dato roto en el historial no puede tirar la ficha entera: Progreso queda «Sin registros» */
 function pgcRes(c){try{return pgcRes0(c);}catch(e){return 'Sin registros';}}
@@ -2117,7 +2118,7 @@ function ejHTML(e,hecho,c,dia,o){var ss=seriesDe(e),an=c?anterior(c,e.nombre):nu
 /* 14 nov 2026 · Rutina con historial (pedido de Ricky): todas las semanas del cliente, la comparación con la semana
    anterior y corregir lo ya hecho (peso, reps, RIR, hecho o faltó) aunque haya pasado el día o la semana.
    Va al Monitor como 'serie' / 'sesion' con fechaDia: el Monitor lo aplica en esa semana (la abierta o la foto del historial). */
-function semanasCli(c){var por={},L0=+lunDatos();(c.historial||[]).forEach(function(h){if(h&&h.fecha)por[+lunFoto(h.fecha)]=h.rutina||[];});delete por[L0];
+function semanasCli(c){var por={},L0=+lunDatos();(c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){if(h&&h.fecha)por[+lunFoto(h.fecha)]=h.rutina||[];});delete por[L0];
  var W=Object.keys(por).map(Number).sort(function(a,b){return b-a;}).map(function(l){return {lun:new Date(l),R:por[l],act:false};});W.unshift({lun:new Date(L0),R:rutinaLocal(c),act:true});return W;}
 function corK(cid,iso,nom,n){return 'cor|'+cid+'|'+iso+'|'+N(nom)+'|'+n;}
 /* la serie como quedó: corregida en el celular, marcada en el turno o la de la Base */
@@ -3707,7 +3708,8 @@ function ctx(o){ o=o||{}; var t=new Date(), c=esObj(o.c)?o.c:null, x={};
 /* los días libres de la rutina y del historial (lo que la app marca al cargar el cliente; sin lo movido en el teléfono) */
 function movsDe(cx){ var c=cx.c||{}, M={}, lunH=cx.lun;
   var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]={libre:true}; }); };
-  (c.historial||[]).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
+  /* 17 dic 2026 · por fecha: gana la última foto de cada semana, no la última del array */
+  (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
   marcar(lunH,c.rutina); return M; }
 
 /* ---------- regla «hecho»: el día como lo ven las pantallas de progreso (PROGRESO decide qué cuenta) ---------- */
@@ -3746,7 +3748,10 @@ function semanas(cx){ return semanasBase(cx).map(function(w){ var pl=0,he=0,fa=0
    });
   return {m:w.m,lab:w.m.getDate()+' '+MESC[w.m.getMonth()],hoy:!!w.hoy,r:w.r,pl:pl,he:he,fa:fa,sm:sm,ser:ser,rir:rirN?Math.round(rirS/rirN*10)/10:null,esf:esf,grp:grp,car:car}; }); }
 /* el encabezado de Progreso: entrenamientos hechos de los planificados en las semanas cerradas */
-function resumen(S){ var cer=S.filter(function(w){ return !w.hoy; }),pl=0,he=0,sm=0; cer.forEach(function(w){ pl+=w.pl; he+=w.he; sm+=w.sm||0; });
+/* 17 dic 2026 · con cx, hechos y planificados salen de cuentaDias (la misma cuenta que Constancia), desde el lunes de la primera semana
+   cerrada hasta el domingo pasado; sin cx, como antes (de las fotos de cada semana) */
+function resumen(S,cx){ var cer=S.filter(function(w){ return !w.hoy; }),pl=0,he=0,sm=0; cer.forEach(function(w){ pl+=w.pl; he+=w.he; sm+=w.sm||0; });
+  if(cx&&cer.length){ var a=new Date(cer[0].m),b=corteSem(cx),y; he=0; pl=0; for(y=a.getFullYear();y<=b.getFullYear();y++){ var q=cuentaDias(diasAnio(cx,y),a,b); he+=q.he; pl+=q.pl; } }
   return {cer:cer,pl:pl,he:he,sm:sm,conDatos:S.filter(function(w){ return w.he>0; }).length}; }
 /* un día cuenta como hecho: verde, o de una semana cerrada sin estado (registro viejo) */
 function hecho(d,w){ return esObj(d)&&(d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado'))); }
@@ -3901,8 +3906,13 @@ function semanasAnio(cx,Y,D){ D=D||diasAnio(cx,Y); var m0=lunes(new Date(Y,0,1))
 function rachasAnio(cx,Y,S){ S=S||semanasAnio(cx,Y); var seg=[],cur=null; S.forEach(function(s,i){ if(s.ok){ if(!cur){ cur={a:i,b:i}; seg.push(cur); } else cur.b=i; } else cur=null; });
   var best=seg.reduce(function(m,s){ return !m||s.b-s.a>m.b-m.a?s:m; },null),ultCer=-1; S.forEach(function(s,i){ if(s.cerrada) ultCer=i; });
   var actual=seg.filter(function(s){ return s.b===ultCer; })[0]||null; return {S:S,seg:seg,best:best,actual:actual}; }
-function resumenAnio(cx,Y,D){ D=D||diasAnio(cx,Y); var he=0,pl=0,lim=new Date(cx.hoy); lim.setFullYear(Y);
-  Object.keys(D).forEach(function(k){ var o=D[k]; if(o.d.getFullYear()!==Y||+o.d>+lim) return; if(o.e==='ok') he++; if(o.e==='ok'||o.e==='fa') pl++; }); return {he:he,pl:pl,p:pl?he/pl:0}; }
+/* 17 dic 2026 · Ricky: arriba decía «de 19 entrenamientos» y abajo «de 20 planificados». UNA sola cuenta para el encabezado de Progreso
+   (resumen con cx) y la tarjeta Constancia (resumenAnio): los días 'ok' y 'fa' del mapa diario, con el mismo corte, hasta el domingo de la
+   semana pasada (cx.lun, la semana operativa; sin cx.lun, el lunes de hoy). La semana en curso no entra en los números (sí en el mapa). */
+function corteSem(cx){ var L=cx.lun?new Date(cx.lun):lun0(cx.hoy); return new Date(L.getFullYear(),L.getMonth(),L.getDate()-1,23,59,59,999); }
+function cuentaDias(D,desde,hasta){ var he=0,pl=0; Object.keys(D).forEach(function(k){ var o=D[k]; if(!o||!o.d||(desde&&+o.d<+desde)||+o.d>+hasta) return; if(o.e==='ok') he++; if(o.e==='ok'||o.e==='fa') pl++; }); return {he:he,pl:pl,p:pl?he/pl:0}; }
+function resumenAnio(cx,Y,D){ D=D||diasAnio(cx,Y); var lim=new Date(cx.hoy),cs=corteSem(cx); lim.setFullYear(Y); if(+cs<+lim) lim=cs;
+  return cuentaDias(D,new Date(Y,0,1),lim); }
 /* los números de la tarjeta Constancia del año Y (K: {D, R, A, B} si ya están calculados) */
 function constancia(cx,Y,K){ K=K||{}; var D=K.D||diasAnio(cx,Y),R=K.R||rachasAnio(cx,Y,semanasAnio(cx,Y,D)),A=K.A||resumenAnio(cx,Y,D),B=K.B||resumenAnio(cx,Y-1),S=R.S;
   var i0=-1; for(var q=0;q<S.length;q++) if(S[q].pl>0){ i0=q; break; }
@@ -4155,7 +4165,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, gKey:gKey,
-  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, rachasAnio:rachasAnio, resumenAnio:resumenAnio, minDia:minDia, horasAnio:horasAnio,
+  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML,
   kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso, barEj:barEj, pesoV:pesoV,
@@ -4423,7 +4433,7 @@ function pesoConBarra(t,b){if(!t||!t.peso)return '';if(t.v==null||t.u==='placas'
 /* cambiar la barra sin que cambie el total (= pesoOtraBarra del Monitor): el peso pasa de llevar «antes» sumado a llevar «ahora» */
 function pesoOtraBarra(p,nombre,antes,ahora){var dif=(+ahora||0)-(+antes||0);if(!dif)return null;var l=PESOS.leer(p,nombre,'');if(!l||l.uni==='placas'||l.kg==null)return null;
  var kg=Math.max(0,Math.round((l.kg-dif)*10)/10);return l.uni==='lb'?PESOS.texto(Math.round(kg/PESOS.LB*10)/10,'lb'):PESOS.texto(kg,'kg');}
-function semanasEj(c,nombre){var por={},k=N(nombre);(c.historial||[]).forEach(function(h){por[+lunFoto(h.fecha)]=h.rutina||[];});por[+lunDatos()]=c.rutina||[];
+function semanasEj(c,nombre){var por={},k=N(nombre);(c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){por[+lunFoto(h.fecha)]=h.rutina||[];});por[+lunDatos()]=c.rutina||[];
  return Object.keys(por).map(Number).sort().map(function(l){var best=null,hecho=false;cuentaR(por[l],l).forEach(function(d){(d.ejercicios||[]).forEach(function(e){if(N(e.nombre)!==k)return;var t=topSerie(e);if(t&&t.v!=null&&(!best||t.v>best.v)){best=t;hecho=d.estado==='verde';}});});
   return best?Object.assign({l:l,act:l===+lunDatos(),hecho:hecho},best):null;}).filter(Boolean);}
 function anterior(c,nombre){var W=semanasEj(c,nombre).filter(function(w){return !w.act;});return W.length?W[W.length-1]:null;}
