@@ -1020,7 +1020,7 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 </style>
 </head>
 <body>
-<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-tile"><svg viewBox="0 0 100 100"><defs><linearGradient id="gSp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--cya)"/></linearGradient></defs><path class="sp-draw" d="M20 80 L50 22 L80 80 M32 63 L44 56 L54 61 L68 51" fill="none" stroke="url(#gSp)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-wm"><b>A medida</b><span>PANEL DE ENTRENADOR</span></div></div></div>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-tile"><svg viewBox="0 0 100 100"><defs><linearGradient id="gSp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--cya)"/></linearGradient></defs><path class="sp-draw" d="M19.2 82 L50 20 L80.8 82 M19.2 82 L25.3 23.2 L50 82 L74.7 23.2 L80.8 82" pathLength="240" fill="none" stroke="url(#gSp)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-wm"><b>A medida</b><span>PANEL DE ENTRENADOR</span></div></div></div>
 <script>(function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},600);};sp.addEventListener('click',salir);setTimeout(salir,1700);})();</script>
 <div class="wrap"><main id="v"></main></div>
 <nav class="nb" id="nb" aria-label="Secciones" hidden><div class="in">
@@ -1412,7 +1412,7 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  /* 2 · Progreso: las 4 pestañas de la app (PROGCLI), abiertas (5 dic 2026) */
  s+=fSec('progreso','Progreso','','f-prog')+'<div class="fsr"><span class="mpp-t"><small>'+pgcRes(c)+'</small></span></div>'+pgcHTML(c)+'</section>';
  /* 3 · Medidas: la evaluación ISAK y las tomas, como siempre (medidasHTML: lo demás ya viene plegado) */
- var aR=antRes(c);s+=fSec('medidas','Medidas','','f-ant')+(aR!=='Sin medidas'?'<div class="fsr"><span class="mpp-t"><small>'+aR+'</small></span></div>':'')+medBtn(c)+medidasHTML(c)+'</section>';
+ var aR=antRes(c);s+=fSec('medidas','Medidas','','f-ant')+(aR!=='Sin medidas'?'<div class="fsr"><span class="mpp-t"><small>'+aR+'</small></span></div>':'')+mpaMedidas(c)+'</section>';   /* 18 dic 2026 · medidas como la app */
  /* 4 · Datos y notas: la última nota y las molestias a la vista; lo demás plegado */
  var oU=nO?O[nO-1]:null,dP=(d.diasPauta||[]).slice().sort(function(a,b){return ((iDia(a)+6)%7)-((iDia(b)+6)%7);}).map(function(x){return D3[iDia(x)]||x;}).join(' ');
  s+=fSec('datos','Datos y notas',[d.edad!=null?d.edad+' años':'',c.inicio?'desde '+esc(c.inicio.split('-').reverse().slice(0,2).map(Number).join('/')):''].filter(Boolean).join(' · '));
@@ -2550,6 +2550,567 @@ document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')
 
 /* la pestaña Antropometría de la ficha: la evaluación ISAK (si hay) y debajo las medidas anotadas de siempre */
 /* 7 dic 2026 · sin «Medidas anotadas» debajo de la evaluación ISAK (Ricky: «eliminar eso, los datos ya estan arriba»); sin ISAK, las medidas de siempre */
+/* ================= 18 dic 2026 · MEDIDAS COMO LA APP v3 en la ficha =================
+   Ricky: «quiero que las medidas se muestren igual que en la app del cliente, así no queda tan largo como ahora en el panel de
+   entrenador» y «debe ser con el mismo diseño de gráficos etc». La sección «Medidas» de la ficha muestra lo mismo que la pestaña
+   Antropometría de la app: arriba «Evaluación | Medidas»; en Evaluación, su progreso, el control de pliegues, las 3 tarjetas, la
+   forma corporal, dónde está la grasa, la salud, «Cómo cambiaste» y los pliegues y perímetros con sus filas que se abren; en
+   Medidas, las tomas por pestaña (boceto A). El código es el de la app casi letra por letra (sistema/app-cliente/antropo_app.js y
+   las Medidas de progreso_real.js), adentro de MPA para que sus nombres no choquen con los de Mi panel (antNum, antF, linea…).
+   Los datos: la ficha completa de Mi panel se recorta igual que el puente para la app (antCli_ de puente/antropo.gs: sin Z, sin
+   textos de la ficha, salud con su estado), así los números son los mismos que ve el cliente. Los textos quedan como en la app
+   (le hablan al cliente: «Tu forma corporal»); arriba dice «Así lo ve <nombre> en su app».
+   Lo que es sólo del entrenador va al final, en «Para vos» (filas plegables, las de siempre): Para revisar, Para decirle, el control
+   o la toma más nueva que la ISAK, Todas las variables (con Z), Tomas anotadas y el botón «Anotar medidas».
+   Los ids de los gráficos son fijos (render() no repinta si la pantalla queda igual). Los estilos, sólo dentro de .mpant.
+   v2 (Ricky, mismo día): «sacá ese modelo», «cada ítem tenga un deslizante», «evaluación quiero que quede en la app de
+   antropometría», «al tocar sobre cualquier tarjeta me lleve al gráfico», «el "cómo cambiaste" está muy abajo, eliminalo» y
+   «es mucha información por cliente en un panel, debes simplificar un poco». Evaluación (v3, 19 dic): ver «v3 · Evaluación» más abajo; 4 tarjetas a la vista (grasa,
+   músculo, peso, cintura) que llevan a su gráfico y 5 plegables cerrados (Evolución, Forma corporal, Dónde está la grasa,
+   Salud, Pliegues y perímetros). Medidas sigue como la app, con sus efectos (entrada escalonada, número que sube, línea que se
+   dibuja, y al tocar un gráfico el punto salta y el cartel entra suave, de efectos.js). Con menos movimiento, nada se mueve. */
+var MPA=(function(){
+var MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+var ST={vista:'ev',met:'pmg',sil:'ad',z:'pl',irEv:null,zfx:false,gn:0,vn:0,ant:null,T:null,cid:null,tab:null,sel:null,t:null,base:'pri',fx:true,sube:false};
+function co(v){return String(v).replace('.',',');}
+function nrmP(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();}
+function numP(v){if(v==null||v==='')return null;var n=parseFloat(String(v).replace(',','.').replace(/[^0-9.\-]/g,''));return isFinite(n)?n:null;}
+function fCorta(iso){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?String(iso):d.getDate()+' '+MESC[d.getMonth()];}
+/* ---------- la ficha como le llega a la app (antCli_ y antCtlD_ de puente/antropo.gs, 14 dic 2026) ---------- */
+var ANT_CLI=['masa','talla','triceps','subescapular','biceps','cresta','supraespinal','abdominal','muslo_pl','pierna_pl','s6','s8',
+ 'brazo_rel','brazo_flex','cintura','caderas','muslo_per','pierna_per','mg','mlg','adiposo','muscular','oseo',
+ 'endo','meso','ecto','ad_sup','ad_cen','ad_inf','mu_brazo','mu_muslo','mu_pierna','icc','conicidad','ict','imc','dist_grasa','humero','biestiloideo','femur','talla_sent','envergadura','brazo_corr','muslo_corr','pierna_corr'];   /* PROTOCOLO ISAK CON LO PRINCIPAL: + básicas y perímetros corregidos (sólo Mi panel) */   /* 19 dic 2026 · + diámetros (sólo Mi panel) */
+var ANT_SALUD=['icc','conicidad','ict','imc'],ANT_CTLK=['triceps','subescapular','supraespinal','abdominal','muslo_pl','pierna_pl','s6','adiposo','dist_grasa'];
+function cN(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,' ').trim().toLowerCase();}
+function cNum(v){return typeof v==='number'&&isFinite(v);}
+function cRango(r){if(!r)return null;var t=String(r).replace(/\s/g,'').replace(/,/g,'.'),m;
+ if((m=t.match(/^<(-?[\d.]+)$/)))return {max:+m[1]};if((m=t.match(/^>(-?[\d.]+)$/)))return {min:+m[1]};
+ if((m=t.match(/^(-?[\d.]+)-(-?[\d.]+)$/)))return {min:+m[1],max:+m[2]};return null;}
+function cEstado(v,r,i){var t=cN(i);
+ if(/alto riesgo|riesgo (cardiovascular |metabolico )?alto|obesidad/.test(t))return 'bad';
+ if(/sobrepeso|moderado|bajo peso|delgadez|insuficiente/.test(t))return 'warn';
+ var R=cRango(r);if(R&&cNum(v)&&((R.max!=null&&v>R.max)||(R.min!=null&&v<R.min)))return 'warn';return R?'ok':null;}
+function antCli(p){var o={sexo:p.sexo,evs:(p.evs||[]).map(function(e){var d={},st={},r={},D=e.d||{};
+  ANT_CLI.forEach(function(k){if(cNum(D[k]))d[k]=D[k];});
+  ANT_SALUD.forEach(function(k){if(!cNum(D[k]))return;var s=cEstado(D[k],D[k+'_r'],D[k+'_i']);if(s)st[k]=s;
+   var rr=String(D[k+'_r']||'');if(/^[<>]?\s*-?[\d.,]+(\s*-\s*-?[\d.,]+)?$/.test(rr.trim()))r[k]=rr.trim();});
+  return {fecha:e.fecha,d:d,st:st,r:r};})};
+ if(p.ctl&&p.ctl.length)o.ctl=p.ctl.map(function(e){var d={},D=e.d||{};ANT_CTLK.forEach(function(k){if(ANT_CLI.indexOf(k)>=0&&cNum(D[k]))d[k]=D[k];});return {fecha:e.fecha,d:d};});
+ return o;}
+/* 19 dic 2026 · Σ6 ISAK (Ricky: «no hagas suma de 4 pliegues, hace la suma de 6 pliegues como siempre»): las filas de los 6
+   pliegues (tríceps, subescapular, supraespinal, abdominal, muslo frontal, pantorrilla), una por sitio, en el orden de las tomas */
+var MDA_S6=[['triceps',/^(triceps|tricipital)$/],['subescapular',/^(subescapular|subscapular)$/],['supraespinal',/^(supraespinal|supraespinale|supra espinal)$/],
+ ['abdominal',/^(abdominal|abdomen|umbilical)$/],['muslo_pl',/^muslo( (frontal|anterior|medio))?$/],['pierna_pl',/^(pierna|pantorrilla|gemelo)( (medial|maxima))?$/]];
+function mdaSeis(F){var o=[],ya={};F.forEach(function(f){if(f.u!=='mm')return;var n=nrmP(f.n).replace(/^pliegues? (de |del )?/,'').replace(/ \(?mm\)?$/,'');
+  MDA_S6.forEach(function(x){if(!ya[x[0]]&&x[1].test(n)){ya[x[0]]=1;o.push(f);}});});return o.length===6?o:[];}
+/* ---------- las tomas como las arma la app (medP de app-cliente/panel.js) ---------- */
+function medT(m){if(!m||!m.fechas||!m.fechas.length||!m.filas)return null;
+ var F=m.filas.map(function(f){return {n:f.nombre,u:f.unidad||(/^(masa corporal|peso)/.test(nrmP(f.nombre||''))?'kg':''),v:(f.valores||[]).map(numP)};});
+ var col=m.fechas.map(function(_,i){return F.some(function(f){return f.v[i]!=null;});}),idx=[];col.forEach(function(ok,i){if(ok)idx.push(i);});
+ if(!idx.length)return null;
+ var mm=mdaSeis(F),sum=idx.map(function(i){if(mm.length!==6||!mm.every(function(f){return f.v[i]!=null;}))return null;return Math.round(mm.reduce(function(a,f){return a+f.v[i];},0)*10)/10;});
+ var ult=idx[idx.length-1],prox=new Date(String(m.fechas[ult]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
+ return {F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:6,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,n:idx.length,ult:fCorta(m.fechas[ult])};}
+
+/* ================= de acá en adelante, el código de la app ================= */
+/* ---------- utilidades ---------- */
+function antNum(v){return typeof v==='number'&&isFinite(v);}
+function antF(v,d){if(!antNum(v))return '—';var x=v.toFixed(d==null?1:d);if(d==null||d===1)x=String(Math.round(v*10)/10);return x.replace('.',',');}
+function antFecha(iso,anio){var d=new Date(String(iso).slice(0,10)+'T12:00:00');return isNaN(d)?antEsc(iso):d.getDate()+' '+MESC[d.getMonth()]+(anio===false?'':' '+d.getFullYear());}
+function antPct(d,k){return antNum(d[k])&&antNum(d.masa)&&d.masa>0?d[k]/d.masa*100:null;}
+function antVal(d,k){return k==='pmg'?antPct(d,'mg'):k==='pmu'?antPct(d,'muscular'):d[k];}
+/* cambio contra la evaluación anterior: baja=true si bajar es buena señal (grasa, pliegues, cintura) */
+function antChip(a,b,dec,baja,sube){if(!antNum(a)||!antNum(b))return '';var df=Math.round((a-b)*Math.pow(10,dec))/Math.pow(10,dec);
+ var cl=!df?'':baja?(df<0?' ok':' wa'):sube?(df>0?' ok':' wa'):'';
+ return '<span class="chip'+cl+'">'+(df?(df>0?'+':'−')+antF(Math.abs(df),dec):'igual')+'</span>';}
+function antEsc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+var ANT_COL={endo:'var(--an-g)',meso:'var(--an-m)',ecto:'var(--an-l)'};
+/* 14 dic 2026 · controles de pliegues: el más nuevo que la última evaluación, y la serie de una medida con los controles */
+var ANT_ETM=7.5;
+function antCtlUlt(ant){var E=ant.evs,ul=E[E.length-1],C=(ant.ctl||[]).filter(function(x){return x&&x.d&&x.fecha>ul.fecha;});return C.length?C[C.length-1]:null;}
+function antSerie(ant,k){return (ant.evs||[]).map(function(e){return {fecha:e.fecha,d:e.d,ctl:0};}).concat((ant.ctl||[]).filter(function(x){return x&&x.d;}).map(function(e){return {fecha:e.fecha,d:e.d,ctl:1};}))
+ .filter(function(e){return antNum(antVal(e.d,k));}).sort(function(a,b){return a.fecha<b.fecha?-1:a.fecha>b.fecha?1:a.ctl-b.ctl;});}
+function antTitP(e){return (e.ctl?'Control del ':'Evaluación del ')+antFecha(e.fecha);}
+
+/* ---------- somatotipo: el triángulo (somatocarta) ---------- */
+var ANT_SQ3=Math.sqrt(3);
+function antSomX(d){return d.ecto-d.endo;}function antSomY(d){return 2*d.meso-(d.endo+d.ecto);}
+function antSoma(d,pd){var pts=[{x:antSomX(d),y:antSomY(d)}];if(pd&&antNum(pd.endo))pts.push({x:antSomX(pd),y:antSomY(pd),prev:1});
+ var x0=-7.2,x1=7.2,y0=-9.8,y1=13.2;pts.forEach(function(p){x0=Math.min(x0,p.x-1.2);x1=Math.max(x1,p.x+1.2);y0=Math.min(y0,p.y-1.4);y1=Math.max(y1,p.y+1.6);});
+ var w=320,u=w/(x1-x0),h=(y1-y0)*u/ANT_SQ3,X=function(x){return (x-x0)*u;},Y=function(y){return (y1-y)*u/ANT_SQ3;};
+ var A=[X(-6),Y(-6)],B=[X(0),Y(12)],C=[X(6),Y(-6)],s=12*u,O=[X(0),Y(0)];
+ var reu='M'+A+' A'+s+','+s+' 0 0 1 '+B+' A'+s+','+s+' 0 0 1 '+C+' A'+s+','+s+' 0 0 1 '+A+' Z';
+ var eje=function(v){var dx=O[0]-v[0],dy=O[1]-v[1],L=Math.hypot(dx,dy);return '<line x1="'+v[0].toFixed(1)+'" y1="'+v[1].toFixed(1)+'" x2="'+(v[0]+dx/L*s).toFixed(1)+'" y2="'+(v[1]+dy/L*s).toFixed(1)+'" stroke="var(--line2)" stroke-width="1"/>';};
+ var cur=pts[0],pr=pts[1],g='';
+ if(pr)g+='<line x1="'+X(pr.x).toFixed(1)+'" y1="'+Y(pr.y).toFixed(1)+'" x2="'+X(cur.x).toFixed(1)+'" y2="'+Y(cur.y).toFixed(1)+'" stroke="var(--tx3)" stroke-width="1.5" stroke-dasharray="3 4"/><circle cx="'+X(pr.x).toFixed(1)+'" cy="'+Y(pr.y).toFixed(1)+'" r="6" fill="var(--surf)" stroke="var(--tx3)" stroke-width="2"/>';
+ g+='<circle class="an-pt" cx="'+X(cur.x).toFixed(1)+'" cy="'+Y(cur.y).toFixed(1)+'" r="9" fill="var(--a1)" stroke="var(--surf)" stroke-width="3"/>';
+ return '<svg class="an-sc" viewBox="0 0 '+w+' '+h.toFixed(1)+'" role="img" aria-label="Tu forma corporal en el triángulo de grasa, músculo y linealidad">'+
+  '<path d="'+reu+'" fill="rgba(var(--a1rgb),.06)" stroke="var(--line2)" stroke-width="1.5"/>'+eje(A)+eje(B)+eje(C)+
+  '<text x="'+B[0].toFixed(1)+'" y="'+Math.max(11,B[1]-5).toFixed(1)+'" text-anchor="middle" font-size="12" font-weight="700" fill="'+ANT_COL.meso+'">Músculo</text>'+
+  '<text x="'+(A[0]+6).toFixed(1)+'" y="'+(A[1]-8).toFixed(1)+'" text-anchor="start" font-size="12" font-weight="700" fill="'+ANT_COL.endo+'">Grasa</text>'+
+  '<text x="'+(C[0]-6).toFixed(1)+'" y="'+(C[1]-8).toFixed(1)+'" text-anchor="end" font-size="12" font-weight="700" fill="'+ANT_COL.ecto+'">Linealidad</text>'+g+'</svg>';}
+function antNivel(v){return v<2.75?'baja':v<5.25?'media':v<7.25?'alta':'muy alta';}
+var ANT_PLANO={endo:'la grasa',meso:'el músculo',ecto:'la linealidad'};
+function antSomaTxt(d){var c=[['endo',d.endo],['meso',d.meso],['ecto',d.ecto]].sort(function(a,b){return b[1]-a[1];}),A=c[0],B=c[1],C=c[2];
+ if(A[1]-C[1]<=1)return 'Tus tres componentes están parejos: grasa, músculo y linealidad tienen un peso parecido.';
+ if(A[1]-B[1]<=0.5)return 'En tu forma corporal '+ANT_PLANO[A[0]]+' y '+ANT_PLANO[B[0]]+' están parejos y por encima de '+ANT_PLANO[C[0]]+'.';
+ return {meso:'Tu cuerpo es sobre todo muscular: buen desarrollo de músculo y hueso para tu altura.',endo:'Hoy el componente más alto es la grasa, en relación a tu altura.',ecto:'Tu cuerpo es más bien alargado y liviano para tu altura.'}[A[0]]+' Le sigue '+ANT_PLANO[B[0]]+'.';}
+
+/* ---------- silueta (la misma del Monitor; mujer = figura femenina) ---------- */
+var ANT_SIL={
+ M:{head:[120,42,20,25],neck:'M110,64 L130,64 L133,84 L107,84 Z',
+  parts:[['M106,86 C90,88 76,92 68,100 C70,124 74,148 80,172 L160,172 C166,148 170,124 172,100 C164,92 150,88 134,86 Z','sup',null,0],
+   ['M80,176 L160,176 C158,196 158,214 160,232 L80,232 C82,214 82,196 80,176 Z','cen',null,0],
+   ['M80,236 L160,236 C162,248 164,258 164,268 L124,276 L116,276 L76,268 C76,258 78,248 80,236 Z','cen',null,0],
+   ['M66,102 C56,106 50,118 48,136 C46,156 44,176 44,190 L62,192 C64,176 68,158 72,140 C74,124 72,110 66,102 Z','sup','brazo',1],
+   ['M44,194 L62,196 C60,220 56,244 52,266 L40,266 C38,244 40,218 44,194 Z','sup','brazo',1],
+   ['M76,272 L116,280 C114,310 110,340 108,366 L84,366 C80,340 76,306 76,272 Z','inf','muslo',1],
+   ['M84,370 L108,370 C108,398 106,428 104,458 L90,458 C86,428 82,398 84,370 Z','inf','pierna',1]],
+  neu:['M40,270 L52,270 C54,282 52,292 46,294 C40,292 38,282 40,270 Z','M90,462 L104,462 L109,478 L84,478 Z']},
+ F:{head:[120,42,18,24],neck:'M112,64 L128,64 L131,84 L109,84 Z',
+  parts:[['M108,86 C94,88 82,92 76,100 C76,122 80,146 86,172 L154,172 C160,146 164,122 164,100 C158,92 146,88 132,86 Z','sup',null,0],
+   ['M86,176 L154,176 C150,196 150,214 156,232 L84,232 C90,214 90,196 86,176 Z','cen',null,0],
+   ['M84,236 L156,236 C164,248 170,260 170,272 L124,280 L116,280 L70,272 C70,260 76,248 84,236 Z','cen',null,0],
+   ['M74,102 C64,106 58,118 56,136 C54,156 52,174 52,188 L68,190 C70,174 74,156 78,140 C80,124 80,110 74,102 Z','sup','brazo',1],
+   ['M52,192 L68,194 C66,218 62,242 58,262 L46,262 C44,240 46,216 52,192 Z','sup','brazo',1],
+   ['M70,276 L116,284 C114,314 110,342 108,368 L84,368 C78,340 70,308 70,276 Z','inf','muslo',1],
+   ['M84,372 L108,372 C108,400 106,430 104,458 L90,458 C86,430 82,400 84,372 Z','inf','pierna',1]],
+  neu:['M46,266 L58,266 C60,278 58,288 52,290 C46,288 44,278 46,266 Z','M90,462 L104,462 L109,478 L84,478 Z']}};
+var ANT_AD={sup:'ad_sup',cen:'ad_cen',inf:'ad_inf'},ANT_MU={brazo:'mu_brazo',muslo:'mu_muslo',pierna:'mu_pierna'};
+function antSilueta(fem,d,modo){var S=ANT_SIL[fem?'F':'M'],K=modo==='mu'?ANT_MU:ANT_AD,col=modo==='mu'?ANT_COL.meso:ANT_COL.endo,mx=1;
+ Object.keys(K).forEach(function(z){mx=Math.max(mx,d[K[z]]||0);});
+ var pz=function(p){var z=modo==='mu'?p[2]:p[1],v=z?d[K[z]]:null,op=antNum(v)?(0.2+0.8*v/mx).toFixed(2):0,st=op?' style="fill:'+col+';fill-opacity:'+op+'"':'';
+  var a='<path class="an-z" d="'+p[0]+'"'+st+'/>';return p[3]?a+'<path class="an-z" d="'+p[0]+'" transform="matrix(-1 0 0 1 240 0)"'+st+'/>':a;};
+ var hd=S.head;
+ return '<svg class="an-sil" data-sexo="'+(fem?'F':'M')+'" viewBox="0 0 240 490" role="img" aria-label="Silueta '+(fem?'femenina':'masculina')+' con dónde está tu '+(modo==='mu'?'músculo':'grasa')+'">'+
+  '<ellipse class="an-z" cx="'+hd[0]+'" cy="'+hd[1]+'" rx="'+hd[2]+'" ry="'+hd[3]+'"/><path class="an-z" d="'+S.neck+'"/>'+
+  S.neu.map(function(n){return '<path class="an-z" d="'+n+'"/><path class="an-z" d="'+n+'" transform="matrix(-1 0 0 1 240 0)"/>';}).join('')+S.parts.map(pz).join('')+'</svg>';}
+
+/* ---------- salud con semáforo (el estado lo calcula el puente con los rangos de la ficha) ---------- */
+var ANT_SAL=[['ict','Cintura y altura',2,'Tu cintura comparada con tu altura.'],['icc','Cintura y cadera',2,'Tu cintura comparada con tu cadera.'],
+ ['conicidad','Índice de conicidad',2,'Cuánto se concentra tu medida en la cintura.'],['imc','IMC',1,'Tu peso para tu altura. No distingue músculo de grasa.']];
+var ANT_ST={ok:['Dentro del rango','var(--grn)'],warn:['Para mejorar','var(--yel)'],bad:['Para trabajar con tu entrenador','var(--an-r)']};
+function antRangoTxt(r){if(!r)return '';var t=String(r).replace(/\s/g,''),m;
+ if((m=t.match(/^<(.+)$/)))return 'rango: menos de '+m[1];if((m=t.match(/^>(.+)$/)))return 'rango: más de '+m[1];if((m=t.match(/^(.+?)-(.+)$/)))return 'rango: de '+m[1]+' a '+m[2];return '';}
+
+/* ---------- la pantalla ---------- */
+var ANT_PL=[['triceps','Tríceps','atrás del brazo'],['subescapular','Subescapular','espalda'],['biceps','Bíceps','adelante del brazo'],['cresta','Cresta ilíaca','costado de la cintura'],['supraespinal','Supraespinal','adelante de la cadera'],['abdominal','Abdominal','al lado del ombligo'],['muslo_pl','Muslo','adelante del muslo'],['pierna_pl','Pantorrilla','adentro de la pierna']];
+var ANT_PE=[['brazo_rel','Brazo relajado'],['brazo_flex','Brazo contraído'],['cintura','Cintura'],['caderas','Cadera'],['muslo_per','Muslo'],['pierna_per','Pantorrilla']];
+var ANT_MET=[['s6','Pliegues','mm',1,true,false,'Suma de 6 pliegues'],['pmg','Grasa','%',1,true,false,'Grasa corporal'],['muscular','Músculo','kg',1,false,true,'Masa muscular'],['masa','Peso','kg',1,false,false,'Peso'],['cintura','Cintura','cm',1,true,false,'Cintura']];
+function antSeg(vis){return '<div class="seg an-seg" role="tablist" style="margin:2px 0 14px">'+[['ev','Evaluación'],["med","Medidas"]].map(function(t){return '<button type="button" role="tab" data-ant="vista:'+t[0]+'" aria-pressed="'+(vis===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';}
+function antFilas(L,d,pd,u,baja,sub){return L.map(function(x){var v=d[x[0]];if(!antNum(v))return '';
+  return '<div class="an-fl'+(pd?'':' uno')+'" data-anv="'+x[0]+'"><span><b>'+x[1]+'</b>'+(sub&&x[2]?'<span class="s">'+x[2]+'</span>':'')+'</span><b class="an-v">'+antF(v)+' <small>'+u+'</small></b>'+(pd?antChip(v,pd[x[0]],1,baja)||'<span></span>':'')+'</div>';}).join('');}
+var ANT_SEIS=['triceps','subescapular','supraespinal','abdominal','muslo_pl','pierna_pl'];
+function antCtlCard(ct,ul){var d=ct.d,b=ul.d,fI=antFecha(ul.fecha,false),dS=antNum(d.s6)&&antNum(b.s6)?Math.round((d.s6-b.s6)*10)/10:null,v='';
+ if(dS!=null){var um=b.s6*ANT_ETM/100;v=Math.abs(dS)>um?(dS<0?'Bajaste ':'Subiste ')+antF(Math.abs(dS))+' mm: es un cambio real, más grande que el margen de error de la medición.':
+  'La diferencia ('+antF(Math.abs(dS))+' mm) todavía está dentro del margen de error de la medición: lo vamos a confirmar en el próximo control.';}
+ var t2=[['s6','Suma de 6 pliegues','mm','grasa debajo de la piel'],['adiposo','Tejido graso','kg','estimado con tus pliegues']].filter(function(t){return antNum(d[t[0]]);});
+ return '<section class="card an-ctl"><span class="lbl">Control de pliegues · '+antFecha(ct.fecha)+'</span>'+
+  (antNum(d.s6)?'<p class="an-cx">Control '+antFecha(ct.fecha,false)+' · suma de pliegues '+antF(d.s6)+' mm'+(dS!=null?' ('+(dS?(dS>0?'+':'−')+antF(Math.abs(dS)):'igual')+' desde el '+fI+')':'')+'</p>':'')+
+  (t2.length?'<div class="an-t3 an-t2">'+t2.map(function(t){return '<div class="an-t"><span class="an-tl">'+t[1]+'</span><b class="an-tv">'+antF(d[t[0]])+'<small>'+t[2]+'</small></b><span class="an-ts">'+t[3]+'</span>'+antChip(d[t[0]],b[t[0]],1,true,false)+'</div>';}).join('')+'</div>':'')+
+  (v?'<p class="an-txt">'+v+'</p>':'')+
+  '<div class="lista an-ls an-cl"><span class="lbl">Tus 6 pliegues · frente al '+fI+'</span>'+antFilas(ANT_PL.filter(function(x){return ANT_SEIS.indexOf(x[0])>=0;}),d,b,'mm',true,true)+'</div>'+
+  '<p class="sub an-ps">Sólo se midieron los pliegues: el peso, el músculo y la forma corporal siguen siendo los de tu evaluación del '+antFecha(ul.fecha)+'.</p></section>';}
+/* 14 dic 2026 · TU PROGRESO desde las tomas del Seguimiento (decisión de Ricky: los controles entre evaluaciones se anotan como tomas).
+   El cálculo es el de comun/seguimiento_isak.js (SEGISAK: Kerr, Lee y el Progreso del panel; lo mismo que ven el Monitor y Mi panel),
+   con las tomas que la app ya tiene (MED_RAW, más el peso anotado que todavía no llegó). En palabras simples y sin Z. Sólo si hay grasa
+   o músculo para comparar: si no, el peso y la cintura ya están en «Medidas». */
+var ANT_PGT={adiposo:'Grasa total',s6:'Grasa debajo de la piel',muscular:'Músculo',masa:'Peso',brazo_rel:'Brazo',cintura:'Cintura',pmg:'Grasa corporal'};
+function antProgApp(ant,c){if(typeof SEGISAK==='undefined')return null;try{var m=c&&c.medidas||null;   /* Mi panel: las tomas del cliente (en la app, MED_RAW: las mismas, por el puente) */
+ 
+ var P=SEGISAK.progreso(SEGISAK.serie(ant.evs,ant.ctl,m,ant.sexo),SEGISAK.refDe(ant.evs[ant.evs.length-1],ant.sexo));return P&&P.isak?P:null;}catch(e){return null;}}
+function antProgCard(P){var g=P.grasa,m=P.mus,fr=[],f0=antFecha(P.f0,false);
+ if(g)fr.push((g.r<0?'bajaste ':'subiste ')+antF(Math.abs(g.r))+' '+(g.k==='s6'?'mm de grasa debajo de la piel':'kg de grasa'));
+ if(m)fr.push((m.r>0?'ganaste ':'perdiste ')+antF(Math.abs(m.r))+' kg de músculo');
+ var cs=P.ok.map(function(x){var cl=x.tono==='bien'?' ok':x.tono==='mal'?' wa':'';
+  return '<div class="an-pt" data-anpg="'+x.k+'"><span class="an-tl">'+(ANT_PGT[x.k]||x.t)+'</span><b class="an-tv">'+(x.r>0?'+':x.r<0?'−':'')+antF(Math.abs(x.r))+'<small>'+x.u+'</small></b><span class="an-ts">de '+antF(x.a.v)+' a '+antF(x.z.v)+' '+x.u+'</span>'+
+   (x.real===true?'<span class="chip'+cl+'">cambio real</span>':x.real===false?'<span class="chip">dentro del margen</span>':'')+'</div>';}).join('');
+ return '<section class="card an-prog"><span class="lbl">Tu progreso · '+f0+' → '+antFecha(P.f1,false)+'</span>'+
+  '<p class="an-cx">'+(fr.length?'Desde el '+f0+' '+fr.join(' y ')+'.':'Desde el '+f0+' tus cambios todavía son chicos.')+'</p><div class="an-t3 an-t2">'+cs+'</div>'+
+  (fr.length?'':'<p class="an-txt">Todavía están dentro del margen de error de la medición: lo vamos a confirmar en el próximo control.</p>')+
+  '<p class="sub an-ps">«Cambio real» es más grande que el margen de error de la medición. La grasa total y el músculo se calculan con tus medidas y tu altura.</p></section>';}
+function antVista(ant,seg,fem,c){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null;fem=!!fem||ant.sexo==='F';   /* Mi panel: sin el título de la app (la sección ya lo tiene); la línea de abajo, igual */
+ var s=seg+'<p class="sub mpa-hp">'+(n>1?n+' evaluaciones · la última el '+antFecha(ul.fecha):'Evaluación del '+antFecha(ul.fecha))+'</p>';
+ var pg=antProgApp(ant,c);if(pg)s+=antProgCard(pg);   /* 14 dic 2026 · tu progreso, con las tomas del Seguimiento */
+ var ct=antCtlUlt(ant);if(ct)s+=antCtlCard(ct,ul);   /* 14 dic 2026 · el control de pliegues más nuevo, arriba */
+ /* 1 · lo principal */
+ var t3=[['pmg','Grasa corporal','%',antNum(d.mg)?antF(d.mg)+' kg de grasa':'',true,false],['muscular','Masa muscular','kg',antNum(antPct(d,'muscular'))?antF(antPct(d,'muscular'))+' % de tu peso':'',false,true],['s6','Suma de 6 pliegues','mm','grasa debajo de la piel',true,false]];
+ s+='<section class="card an-hero"><span class="lbl">'+(pr?'Evaluación del '+antFecha(ul.fecha)+' · comparada con la del '+antFecha(pr.fecha):'Evaluación del '+antFecha(ul.fecha))+'</span><div class="an-t3">'+
+  t3.map(function(t){var v=antVal(d,t[0]);return '<div class="an-t" data-anv3="'+t[0]+'"><span class="an-tl">'+t[1]+'</span><b class="an-tv">'+antF(v)+'<small>'+t[2]+'</small></b><span class="an-ts">'+t[3]+'</span>'+(pd?antChip(v,antVal(pd,t[0]),1,t[4],t[5]):'')+'</div>';}).join('')+'</div><div class="an-vx an-vx3" id="anv-t3"><div class="an-vin"></div></div>'+
+  '<p class="sub an-pt2">'+(antNum(d.masa)?'Peso '+antF(d.masa)+' kg':'')+(antNum(d.talla)?' · Talla '+antF(d.talla)+' cm':'')+'</p></section>';
+ /* 2 · somatotipo */
+ if(antNum(d.endo)&&antNum(d.meso)&&antNum(d.ecto)){
+  /* 7 dic 2026 · explicaciones plegadas (Ricky): la explicación de cada tarjeta va detrás del botón (i) del título (infoBtn/infoTxt, en panel.js) */
+  s+='<section class="card"><div class="ixt"><h3>Tu forma corporal</h3>'+infoBtn('anso','Tu forma corporal')+'</div>'+infoTxt('anso','<p class="sub">Cuánto pesan en tu cuerpo la grasa, el músculo y la linealidad (qué tan alargado y liviano sos), para tu altura.</p>')+antSoma(d,pd)+
+   '<div class="an-c3">'+[['endo','Grasa'],['meso','Músculo'],['ecto','Linealidad']].map(function(k){return '<div><b style="color:'+ANT_COL[k[0]]+'">'+antF(d[k[0]],1)+'</b><span>'+k[1]+'</span><small>'+antNivel(d[k[0]])+(pd&&antNum(pd[k[0]])?' · antes '+antF(pd[k[0]],1):'')+'</small></div>';}).join('')+'</div>'+
+   '<p class="an-txt">'+antSomaTxt(d)+(pd?' El punto vacío es tu evaluación anterior.':'')+'</p></section>';}
+ /* 3 · distribución */
+ var hayAd=antNum(d.ad_sup)||antNum(d.ad_cen)||antNum(d.ad_inf),hayMu=antNum(d.mu_brazo)||antNum(d.mu_muslo)||antNum(d.mu_pierna),md=ST.sil==='mu'&&hayMu?'mu':'ad';if(!hayAd&&hayMu)md='mu';
+ if(hayAd||hayMu){var IT=md==='mu'?[['mu_brazo','Brazos'],['mu_muslo','Muslos'],['mu_pierna','Piernas']]:[['ad_sup','Brazos y espalda'],['ad_cen','Abdomen y cintura'],['ad_inf','Muslos y piernas']],col=md==='mu'?ANT_COL.meso:ANT_COL.endo;
+  s+='<section class="card"><div class="ixt"><h3>Dónde está tu '+(md==='mu'?'músculo':'grasa')+'</h3>'+infoBtn('andi','Dónde está tu '+(md==='mu'?'músculo':'grasa'))+'</div>'+infoTxt('andi','<p class="sub">'+(md==='mu'?'De tu músculo medido en brazos, muslos y piernas, qué parte está en cada zona.':'De tu grasa debajo de la piel, qué parte está en cada zona.')+'</p>')+(hayAd&&hayMu?'<div class="seg an-seg2" role="tablist">'+[['ad','Grasa'],['mu','Músculo']].map(function(t){return '<button type="button" data-ant="sil:'+t[0]+'" aria-pressed="'+(md===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>':'')+
+   '<div class="an-dist">'+antSilueta(fem,d,md)+'<div class="an-bars">'+IT.map(function(x){var v=d[x[0]];return '<div class="an-b"><div class="an-bh"><span>'+x[1]+'</span><b>'+antF(v,0)+' %</b></div><div class="an-bb"><i style="width:'+Math.max(0,Math.min(100,v||0)).toFixed(1)+'%;background:'+col+'"></i></div>'+(pd&&antNum(pd[x[0]])?'<small>antes '+antF(pd[x[0]],0)+' %</small>':'')+'</div>';}).join('')+
+   '</div></div></section>';}
+ /* 4 · salud */
+ var SL=ANT_SAL.filter(function(x){return antNum(d[x[0]]);});
+ if(SL.length)s+='<section class="card"><div class="ixt"><h3>Indicadores de salud</h3>'+infoBtn('ansa','Indicadores de salud')+'</div>'+infoTxt('ansa','<p class="sub">Los rangos son los de tu evaluación. Si tenés dudas, hablalo con tu entrenador.</p>')+'<div class="an-sal">'+SL.map(function(x){var st=(ul.st||{})[x[0]],S=ANT_ST[st];
+   return '<div class="an-sr"><i style="background:'+(S?S[1]:'var(--tx4)')+'"></i><span><b>'+x[1]+'</b><span class="s">'+x[3]+(antRangoTxt((ul.r||{})[x[0]])?' · '+antEsc(antRangoTxt(ul.r[x[0]])):'')+'</span></span><span class="an-sv"><b>'+antF(d[x[0]],x[2])+'</b>'+(S?'<small style="color:'+S[1]+'">'+S[0]+'</small>':'')+'</span></div>';}).join('')+
+  '</div></section>';
+ /* 5 · el cambio entre evaluaciones */
+ {var met=ANT_MET.filter(function(m){return antSerie(ant,m[0]).length>1;});   /* 14 dic 2026 · con los controles de pliegues (antSerie); sin controles, igual que antes */
+  if(met.length){var m=met.filter(function(x){return x[0]===ST.met;})[0]||met[0],SP=antSerie(ant,m[0]),vals=SP.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),labs=SP.map(function(e){return antFecha(e.fecha,false);});
+   s+='<section class="card"><h3>Cómo cambiaste</h3><div class="an-chips">'+met.map(function(x){return '<button type="button" class="chip'+(x===m?' ac':'')+'" data-ant="met:'+x[0]+'" aria-pressed="'+(x===m)+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    lineaP(vals,labs,{col:m[4]?'var(--cya)':'var(--a1)',aria:'Evolución de '+m[6],uni:m[2],mejor:m[4]?'baja':m[5]?'sube':'',tit:SP.map(antTitP)})+
+    '<div class="an-lst">'+met.map(function(x){var a=antVal(d,x[0]),b=pd?antVal(pd,x[0]):null;if(!antNum(a)||!antNum(b))return '';return '<div class="an-fl" data-anv="'+x[0]+'"><span><b>'+x[6]+'</b><span class="s">antes '+antF(b)+' '+x[2]+'</span></span><b class="an-v">'+antF(a)+' <small>'+x[2]+'</small></b>'+antChip(a,b,1,x[4],x[5])+'</div>';}).join('')+'</div></section>';}}
+ /* 6 · las medidas de la evaluación */
+ var pl=antFilas(ANT_PL,d,pd,'mm',true,true),pe=antFilas(ANT_PE,d,pd,'cm',false,false);
+ if(pl)s+='<section class="card lista an-ls"><span class="lbl">Pliegues · en milímetros</span>'+pl+(antNum(d.s6)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s6"><span><b>Suma de 6 pliegues</b></span><b class="an-v">'+antF(d.s6)+' <small>mm</small></b>'+(pd?antChip(d.s6,pd.s6,1,true)||'<span></span>':'')+'</div>':'')+(antNum(d.s8)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s8"><span><b>Suma de 8 pliegues</b></span><b class="an-v">'+antF(d.s8)+' <small>mm</small></b>'+(pd?antChip(d.s8,pd.s8,1,true)||'<span></span>':'')+'</div>':'')+'</section>';
+ if(pe)s+='<section class="card lista an-ls"><span class="lbl">Perímetros · en centímetros</span>'+pe+'</section>';
+ s+='<p class="sub an-pie">Tus medidas de todos los días (peso, cintura…) están en «Medidas».</p>';
+ return antTocables(s,E);}
+/* 29 nov 2026 · tocar una variable despliega debajo su gráfico a lo largo de tus evaluaciones (todo sale de la ficha guardada:
+   ningún pedido nuevo). Filas: botón con aria-expanded; tarjetas de arriba: un solo lugar debajo de las tres. */
+var ANT_FL='<svg class="an-vfl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function antTocables(s,E){var n=0,hay=function(k){return E.some(function(e){return antNum(antVal(e.d,k));});};
+ s=s.replace(/<div class="an-fl([^"]*)" data-anv="([a-z0-9_]+)">([\s\S]*?)<\/div>/g,function(m,cl,k,inner){if(!hay(k))return '<div class="an-fl'+cl+'">'+inner+'</div>';var id='anv-'+k+'-'+(++n);
+  return '<button type="button" class="an-fl an-tap'+cl+'" data-anv="'+k+'" aria-expanded="false" aria-controls="'+id+'">'+inner.replace('</b>',' '+ANT_FL+'</b>')+'</button><div class="an-vx" id="'+id+'" role="region" inert><div class="an-vin"></div></div>';});
+ s=s.replace(/<div class="an-t" data-anv3="([a-z0-9_]+)">([\s\S]*?)<\/div>/g,function(m,k,inner){return hay(k)?'<button type="button" class="an-t an-tap3" data-anv3="'+k+'" aria-expanded="false" aria-controls="anv-t3">'+inner+'</button>':'<div class="an-t">'+inner+'</div>';});
+ return s;}
+var ANT_VDEF={pmg:['Grasa corporal','%',true,false],muscular:['Masa muscular','kg',false,true],s6:['Suma de 6 pliegues','mm',true,false],s8:['Suma de 8 pliegues','mm',true,false],masa:['Peso','kg',false,false],cintura:['Cintura','cm',true,false]};
+ANT_PL.forEach(function(x){ANT_VDEF[x[0]]=[x[1],'mm',true,false];});ANT_PE.forEach(function(x){if(!ANT_VDEF[x[0]])ANT_VDEF[x[0]]=[x[1],'cm',false,false];});var MPA_DI=[['humero','Húmero','codo'],['biestiloideo','Biestiloideo','muñeca'],['femur','Fémur','rodilla']];MPA_DI.forEach(function(x){ANT_VDEF[x[0]]=['Diámetro del '+x[1].toLowerCase(),'cm',false,false];});
+/* PROTOCOLO ISAK CON LO PRINCIPAL: las 4 filas de arriba, las básicas y los perímetros corregidos */
+var MPA_LP=[['muslo_per','Muslo'],['pierna_per','Pantorrilla'],['brazo_rel','Brazo relajado'],['brazo_flex','Brazo contraído','flexionado y en tensión']],MPA_BA=[['talla','Talla'],['talla_sent','Talla sentado'],['envergadura','Envergadura']],MPA_PC=[['brazo_corr','Brazo corregido','brazo sin el pliegue del tríceps'],['muslo_corr','Muslo corregido','muslo sin su pliegue'],['pierna_corr','Pantorrilla corregida','pantorrilla sin su pliegue']];
+MPA_BA.concat(MPA_PC).forEach(function(x){if(!ANT_VDEF[x[0]])ANT_VDEF[x[0]]=[x[1],'cm',false,false];});ANT_VDEF.brazo_flex=['Brazo flexionado y contraído','cm',false,false];
+function antVarGraf(k){var g={ant:ST.ant};if(!g.ant)return '';var D=ANT_VDEF[k]||[k,'',false,false],P=antSerie(g.ant,k),hc=P.some(function(e){return e.ctl;});if(!P.length)return '';   /* 14 dic 2026 · + controles */
+ var col=D[1]==='mm'?'var(--cya)':'var(--a1)',a=P[P.length-1],b=P.length>1?P[P.length-2]:null,va=antVal(a.d,k),gr;
+ if(P.length>1)gr=ejG(P.map(function(e){return Math.round(antVal(e.d,k)*10)/10;}),P.map(function(e){return antFecha(e.fecha,false);}),P.map(antTitP),col,D[1],D[2]?'baja':D[3]?'sube':'',D[0]+' por evaluación','ev|'+ST.cid+'|v|'+k);
+ else gr='<svg class="an-uno" viewBox="0 0 330 92" width="100%" role="img" aria-label="'+antEsc(D[0])+': una sola evaluación"><line x1="20" x2="310" y1="52" y2="52" stroke="var(--line)"/><circle cx="165" cy="52" r="6" fill="'+col+'" stroke="var(--surf)" stroke-width="2"/><text x="165" y="34" text-anchor="middle" font-size="13" font-weight="700" fill="'+col+'">'+antF(va)+' '+D[1]+'</text><text x="165" y="80" text-anchor="middle" font-size="11" fill="var(--tx3)">'+antFecha(a.fecha)+'</text></svg><p class="sub an-una">Con tu próxima evaluación vas a ver el cambio.</p>';
+ return '<div class="an-vg">'+gr+'<p class="sub an-vl">Último: <b>'+antF(va)+' '+D[1]+'</b> ('+antFecha(a.fecha)+')'+(b?' · '+antChip(va,antVal(b.d,k),1,D[2],D[3])+' vs. '+antFecha(b.fecha):'')+'</p></div>';}
+function antAbrir(x,k,ab){var c=x.firstChild;if(ab&&(c.getAttribute('data-k')!==k)){c.innerHTML=antVarGraf(k);c.setAttribute('data-k',k);try{gbEfecto();}catch(e){}}
+ x.classList.toggle('ab',ab);if(ab)x.removeAttribute('inert');else x.setAttribute('inert','');}
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-anv],[data-anv3]');if(!b||b.tagName!=='BUTTON'||!b.closest('.mpant'))return;ev.preventDefault();
+ if(b.hasAttribute('data-anv3')){var x=document.getElementById('anv-t3'),k=b.getAttribute('data-anv3'),ab=!(x.classList.contains('ab')&&x.firstChild.getAttribute('data-k')===k);
+  document.querySelectorAll('.mpant .an-tap3').forEach(function(t){t.setAttribute('aria-expanded',String(ab&&t===b));t.classList.toggle('ab',ab&&t===b);});antAbrir(x,k,ab);return;}
+ var y=b.nextElementSibling;if(!y||!y.classList.contains('an-vx'))return;var ab2=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(ab2));b.classList.toggle('ab',ab2);antAbrir(y,b.getAttribute('data-anv'),ab2);});
+function lineaP(vals,labs,o){o=o||{};var v=[],l=[],ti=[],de=[],mo=[];vals.forEach(function(x,i){if(x!=null){v.push(x);l.push(labs[i]);ti.push(o.tit?o.tit[i]:labs[i]);de.push(o.det?o.det[i]:'');mo.push(o.mot?o.mot[i]:null);}});o.tit=ti;o.det=de;o.mot=mo;
+ if(v.length<2)return '<p class="sub" style="margin:10px 0">'+(v.length?(o.una||'Una sola semana con dato: el gráfico aparece desde la segunda.'):'Todavía sin datos.')+'</p>';return linea(v,l,o);}
+/* gráficos con efecto y datos al tocar (los de la app) */
+var GRAFP={};
+function escG(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function linea(vals,labs,o){o=o||{};var W=330,H=170,L=34,R=10,T=14,B=26;var all=vals.concat(o.obj!=null?[o.obj]:[]);var mn=Math.min.apply(null,all),mx=Math.max.apply(null,all);var pd=((mx-mn)*.25)||1;mn=mn-pd;mx=mx+pd;if(o.min!=null)mn=o.min;if(o.max!=null)mx=o.max;
+ var X=function(i){return L+i*(W-L-R)/Math.max(1,vals.length-1);},Y=function(v){return T+(1-(v-mn)/(mx-mn))*(H-T-B);};var g='',id=(o.vx?'mpav':'mpag')+(o.vx?++ST.vn:++ST.gn),col=o.col||'var(--a1)',fm=function(v){return o.fmt?o.fmt(v):co(v);};
+ for(var k=0;k<4;k++){var v=mn+(mx-mn)*k/3,y=Y(v);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y.toFixed(1)+'" y2="'+y.toFixed(1)+'" stroke="var(--line)"/><text x="2" y="'+(y+4).toFixed(1)+'" font-size="10" fill="var(--tx4)">'+(o.fmt?o.fmt(v):co(Math.round(v*10)/10))+'</text>';}
+ if(o.obj!=null){var yo=Y(o.obj);g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yo+'" y2="'+yo+'" stroke="var(--tx3)" stroke-dasharray="4 4"/><text x="'+(W-R)+'" y="'+(yo-5)+'" text-anchor="end" font-size="10" font-weight="700" fill="var(--tx3)">Objetivo '+(o.fmt?o.fmt(o.obj):o.obj)+'</text>';}
+ var d=vals.map(function(v,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);}).join(' ');
+ g+='<path class="garea" d="'+d+' L'+X(vals.length-1)+' '+(H-B)+' L'+L+' '+(H-B)+'Z" fill="'+col+'" opacity=".12"/><path class="glin" d="'+d+'" fill="none" stroke="'+col+'" stroke-width="2.4" stroke-linejoin="round"/>';
+ vals.forEach(function(v,i){g+='<circle class="gdot2" style="animation-delay:'+(0.25+0.6*i/Math.max(1,vals.length-1)).toFixed(2)+'s" cx="'+X(i)+'" cy="'+Y(v)+'" r="3.6" fill="var(--surf)" stroke="'+col+'" stroke-width="2"/>';if(i===vals.length-1||i===0)g+='<text class="gval" x="'+X(i)+'" y="'+(Y(v)-9)+'" text-anchor="'+(i?'end':'start')+'" font-size="11" font-weight="700" fill="'+col+'">'+fm(v)+'</text>';});
+ labs.forEach(function(l,i){if(labs.length>7&&i%2&&i!==labs.length-1)return;g+='<text x="'+Math.min(X(i),W-16)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10.5" fill="var(--tx3)">'+l+'</text>';});
+ g+='<line class="gguia" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--tx3)" stroke-width="1" stroke-dasharray="3 3" opacity="0"/><circle class="gsel" r="6.5" fill="'+col+'" stroke="var(--surf)" stroke-width="3" opacity="0"/>';
+ GRAFP[id]={W:W,H:H,x:vals.map(function(v,i){return X(i);}),y:vals.map(function(v){return Y(v);}),v:vals.map(fm),n:vals.slice(),tit:o.tit||labs,det:o.det||[],uni:o.uni||'',col:col,mejor:o.mejor||'',ant:o.ant||'la semana anterior',antFijo:!!o.ant,mot:o.mot||[]};
+ return '<div class="gw" data-g="'+id+'"><svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="'+(o.aria||'Gráfico')+'">'+g+'</svg><div class="gtt" role="status" aria-live="polite" hidden></div></div>';}
+function grafMostrarP(w,cx){var g=GRAFP[w.getAttribute('data-g')];if(!g)return;var r=w.querySelector('svg').getBoundingClientRect(),sx=(cx-r.left)/r.width*g.W,i=0,dm=1e9;
+ g.x.forEach(function(x,k){var dd=Math.abs(x-sx);if(dd<dm){dm=dd;i=k;}});var tt=w.querySelector('.gtt');if(w._i===i&&!tt.hidden)return;w._i=i;
+ var gu=w.querySelector('.gguia'),pt=w.querySelector('.gsel');gu.setAttribute('x1',g.x[i]);gu.setAttribute('x2',g.x[i]);gu.setAttribute('opacity','1');pt.setAttribute('cx',g.x[i]);pt.setAttribute('cy',g.y[i]);pt.setAttribute('opacity','1');
+ var cx2='';if(i>0&&g.n[i]!=null&&g.n[i-1]!=null){var df=Math.round((g.n[i]-g.n[i-1])*10)/10,cl=!df?'':(g.mejor==='sube'?(df>0?'ok':'wa'):g.mejor==='baja'?(df<0?'ok':'wa'):'');
+  cx2='<em class="gctx '+cl+'">'+(df>0?'▲ +'+co(df):df<0?'▼ '+co(Math.abs(df)):'= igual')+(df&&g.uni?' '+escG(g.uni):'')+' vs. '+escG(g.antFijo?g.ant:String(g.tit[i-1]||g.ant).replace(/^[ST]/,function(m){return m.toLowerCase();}))+'</em>';}
+ var mt=(g.mot[i]||[]).map(function(t){var q=String(t).split(':'),m=null||null;return m?(q[1]?'Faltó a '+q[1]+' sesiones':m[0]):'';}).filter(Boolean);
+ tt.innerHTML='<small>'+escG(g.tit[i]||'')+'</small><b style="color:'+g.col+'">'+escG(g.v[i])+(g.uni?' '+escG(g.uni):'')+'</b>'+(g.det[i]?'<span>'+escG(g.det[i])+'</span>':'')+cx2+(mt.length?'<i class="gmot">'+mt.map(escG).join(' · ')+'</i>':'');tt.hidden=false;
+ var px=g.x[i]/g.W*r.width,py=g.y[i]/g.H*r.height,ww=tt.offsetWidth,wr=w.getBoundingClientRect().width;
+ tt.style.left=Math.max(0,Math.min(wr-ww,px-ww/2))+'px';tt.style.top=Math.max(-6,py-tt.offsetHeight-14)+'px';
+ if(navigator.vibrate&&w._vib!==i){w._vib=i;try{navigator.vibrate(4);}catch(e){}}}
+function grafOcultarP(w){var tt=w.querySelector('.gtt');if(tt)tt.hidden=true;w._i=null;['.gguia','.gsel'].forEach(function(q){var e=w.querySelector(q);if(e)e.setAttribute('opacity','0');});}
+(function(){var act=null;
+ document.addEventListener('pointerdown',function(e){var w=e.target.closest&&e.target.closest('.mpant .gw');document.querySelectorAll('.mpant .gw').forEach(function(x){if(x!==w)grafOcultarP(x);});if(!w)return;act=w;grafMostrarP(w,e.clientX);},true);
+ document.addEventListener('pointermove',function(e){var w=act||(e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.mpant .gw'));if(w)grafMostrarP(w,e.clientX);},{passive:true});
+ ['pointerup','pointercancel'].forEach(function(t){document.addEventListener(t,function(){act=null;},true);});
+ document.addEventListener('pointerout',function(e){if(e.pointerType==='mouse'&&e.target.closest&&e.target.closest('.mpant .gw')&&!(e.relatedTarget&&e.relatedTarget.closest&&e.relatedTarget.closest('.gw')))grafOcultarP(e.target.closest('.gw'));});
+})();
+/* al tocar un gráfico: el punto salta y late y el cartel entra suave (efectos.js de la app, 11 nov 2026) */
+(function(){var gm0=grafMostrarP,go0=grafOcultarP,SVGNS='http:'+'/'+'/www.w3.org/2000/svg';
+ grafMostrarP=function(w,cx){var tt=w.querySelector('.gtt'),oculto=!tt||tt.hidden,antes=w._i;if(oculto&&tt)tt.classList.remove('efttm');var r=gm0.apply(this,arguments);
+  try{if(menos()||!tt||tt.hidden||(!oculto&&w._i===antes))return r;var g=GRAFP[w.getAttribute('data-g')],sv=w.querySelector('svg'),pt=w.querySelector('.gsel'),i=w._i;
+   var an=w.querySelector('.efgr');if(!an&&sv&&pt){an=document.createElementNS(SVGNS,'circle');an.setAttribute('class','efgr');an.setAttribute('r','6.5');an.setAttribute('fill','none');an.setAttribute('stroke-width','2');an.setAttribute('aria-hidden','true');sv.insertBefore(an,pt);}
+   if(an&&g){an.setAttribute('stroke',g.col);an.setAttribute('cx',g.x[i]);an.setAttribute('cy',g.y[i]);an.style.animation='none';void an.getBoundingClientRect();an.style.animation='';}
+   w.classList.add('efgon');if(pt&&pt.animate)pt.animate([{transform:'scale(.35)'},{transform:'scale(1.45)',offset:.5},{transform:'none'}],{duration:420,easing:'cubic-bezier(.3,1.5,.5,1)'});
+   if(oculto){tt.classList.remove('efttin');void tt.offsetWidth;tt.classList.add('efttin');requestAnimationFrame(function(){tt.classList.add('efttm');});}
+   else{tt.classList.remove('efttc');void tt.offsetWidth;tt.classList.add('efttc');}}catch(e){}return r;};
+ grafOcultarP=function(w){w.classList.remove('efgon');var tt=w.querySelector('.gtt');if(tt)tt.classList.remove('efttin','efttc','efttm');return go0.apply(this,arguments);};})();
+/* Medidas · boceto A (las de la app) */
+function medBaja(f){return !!f&&(f.u==='mm'||f.sum||/cintura|cadera|abdom/.test(nrmP(f.n)));}
+var GMED=[['Básicas',function(f){return /^(masa corporal|peso|talla)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}],['Otras',function(){return true;}]];
+var MDA_TABS=[['masa','Masa corporal'],['plieg','Pliegues'],['peri','Perímetros'],['dia','Diámetros'],['otras','Otras']];
+function mdaTab(f){var n=nrmP(f.n);if(f.sum||f.u==='mm')return 'plieg';if(/^(masa corporal|peso|talla)/.test(n))return 'masa';if(/humero|biestiloideo|femur/.test(n))return 'dia';if(f.u==='cm')return 'peri';return 'otras';}
+function mdaR(v){return Math.round(v*10)/10;}
+function mdaCo(v){return co(mdaR(v));}
+function mdaEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function mdaDt(d){return d?(d>0?'+':'−')+mdaCo(Math.abs(d)):'igual';}
+/* verde: bajan pliegues, cintura o cadera, o sube un perímetro muscular. Diámetros, peso y talla siempre en gris */
+function mdaCls(f,d){if(!d||!f)return '';var t=mdaTab(f);if(t==='dia'||t==='masa')return '';if(medBaja(f))return d<0?'ok':'wa';if(t==='peri')return d>0?'ok':'';return '';}
+function mdaNN(v){var o=[];v.forEach(function(x,i){if(x!=null)o.push(i);});return o;}
+function mdaMes(T,k){var d=new Date(String(T.fechas[T.idx[k]]).slice(0,10)+'T12:00:00');return isNaN(d)?'':MESC[d.getMonth()];}
+function mdaFilas(T){var filas=T.F.map(function(f){return {n:f.n,u:f.u,v:T.idx.map(function(i){return f.v[i];})};}).filter(function(f){return f.v.some(function(x){return x!=null;});});
+ if(T.sum.some(function(x){return x!=null;}))filas.push({n:'Suma de 6 pliegues',u:'mm',v:T.sum,sum:true});
+ filas.forEach(function(f,i){f.id=i;f.tab=mdaTab(f);});return filas;}
+/* lo que se compara: la primera toma con dato o la anterior con dato, contra la última con dato */
+function mdaBase(f,pri){var nn=mdaNN(f.v);if(nn.length<2)return null;return {a:pri?nn[0]:nn[nn.length-2],b:nn[nn.length-1]};}
+function mdaPorDefecto(filas,tab){var L=filas.filter(function(f){return f.tab===tab;});if(!L.length)return null;
+ if(tab==='plieg')return (L.filter(function(f){return f.sum;})[0]||L[0]).n;
+ if(tab==='masa')return (L.filter(function(f){return /^(masa corporal|peso)/.test(nrmP(f.n));})[0]||L[0]).n;return L[0].n;}
+/* 19 dic 2026 · MEDIDAS COLORES DE PROGRESO (aplicar_medidas_colores_mp.py) · Ricky: «quiero que los graficos de las medidas
+   tengan el mismo efecto de colores que los graficos de progreso». El gráfico de la pestaña Medidas se pinta como ejLinea (el del
+   detalle de un ejercicio, Carga de trabajo y Progreso general): área con degradé .22 → 0, brillo de la línea (desenfoque 4, trazo 5
+   al 40 %), línea de 2,2, puntos llenos (el último más grande), guías punteadas «2 5» en --line2, números de los puntos con borde
+   --surf. Al entrar: los puntos saltan, la línea se dibuja y aparece el área (gbPop, gbDib, gbAp). Al tocar un punto o una toma: los
+   otros se apagan, la guía vertical y el globito (o.glo) y el punto salta. Mismos ids de toque (data-mdt) y el mismo aria-label. */
+var MDAGn=0;
+function mdaGraf(f,lab,o){var W=330,H=132,t=22,b=10,l=30,r=14,iw=W-l-r,ih=H-t-b,base=t+ih,v=f.v,N=v.length,nn=mdaNN(v),fx=!!o.fx,glo=!!o.glo,id='mdag'+(++MDAGn),u=f.u||'';
+ var a=nn.map(function(i){return v[i];}),mn=Math.min.apply(null,a),mx=Math.max.apply(null,a),rg=(mx-mn)||Math.max(1,Math.abs(mx)*0.1),
+  st0=rg/2.5,p10=Math.pow(10,Math.floor(Math.log(st0)/Math.LN10)),st=[1,2,2.5,5,10].map(function(k){return k*p10;}).filter(function(k){return k>=st0;})[0];
+ var lo=Math.floor((mn-rg*0.12)/st)*st,hi=Math.ceil((mx+rg*0.3)/st)*st;if(lo<0&&mn>=0)lo=0;var nt=Math.round((hi-lo)/st);
+ var X=function(i){return l+(N>1?i*iw/(N-1):iw/2);},Y=function(x){return t+(1-(x-lo)/(hi-lo))*ih;},col=u==='mm'?'var(--cya)':'var(--a1)',F=function(x){return x.toFixed(1);};
+ var paso=Math.min(0.045,0.5/Math.max(1,nn.length)),fin=(0.05+nn.length*paso+0.45).toFixed(2),fondo='',tx='',pt='',hit='';
+ for(var k=0;k<=nt;k++){var q=lo+st*k,y0=Y(q);if(nt>4&&k%2)continue;
+  fondo+='<line x1="'+l+'" x2="'+(W-r)+'" y1="'+F(y0)+'" y2="'+F(y0)+'" stroke-width="1" stroke-dasharray="2 5" style="stroke:var(--line2)"/>';
+  tx+='<text class="mda-lab" x="'+(l-7)+'" y="'+F(y0+3.5)+'" text-anchor="end" font-size="9.5" style="fill:var(--tx4)">'+co(Math.round(q*100)/100)+'</text>';}
+ var d='M'+nn.map(function(i){return F(X(i))+' '+F(Y(v[i]));}).join('L');
+ var df='<linearGradient id="'+id+'-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+'" stop-opacity=".22"/><stop offset="1" style="stop-color:'+col+'" stop-opacity="0"/></linearGradient>'+
+  '<filter id="'+id+'-b" filterUnits="userSpaceOnUse" x="-20" y="-20" width="'+(W+40)+'" height="'+(H+60)+'"><feGaussianBlur stdDeviation="4"/></filter>';
+ var tend='<g class="mda-tend" aria-hidden="true" pointer-events="none"><path class="mda-area" d="'+d+'L'+F(X(nn[nn.length-1]))+' '+F(base)+'L'+F(X(nn[0]))+' '+F(base)+'Z" fill="url(#'+id+'-e)"/>'+
+  '<path class="mda-tg" d="'+d+'" pathLength="1" fill="none" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" style="stroke:'+col+'" stroke-opacity=".4" filter="url(#'+id+'-b)"/>'+
+  '<path class="mda-tl" d="'+d+'" pathLength="1" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="stroke:'+col+'"/></g>';
+ var muchas=nn.length>7,gu='';
+ nn.forEach(function(i,k){var x=X(i),y=Y(v[i]),an=k===0?'start':k===nn.length-1?'end':'middle',xl=an==='start'?x-4:an==='end'?x+4:x,on=o.sel===i,ult=k===nn.length-1;
+  pt+='<g class="mda-q'+(on?' on':'')+(on&&glo?' mda-pop':'')+'" style="--gbd:'+(0.05+k*paso+0.25).toFixed(3)+'s"><circle cx="'+F(x)+'" cy="'+F(y)+'" r="'+(ult||on?4.2:3.2)+'" style="fill:'+col+';stroke:'+col+'" stroke-width="'+(on?2.4:1)+'"/></g>';
+  if(!muchas||on||k===0||ult)tx+='<text class="mda-num" x="'+F(xl)+'" y="'+F(y-9)+'" text-anchor="'+an+'" font-size="10.5" font-weight="700" style="fill:var(--tx2);paint-order:stroke;stroke:var(--surf);stroke-width:3.5px;stroke-linejoin:round">'+mdaCo(v[i])+(ult&&u?' '+mdaEsc(u):'')+'</text>';
+  if(on&&glo)gu='<line class="mda-gu" x1="'+F(x)+'" x2="'+F(x)+'" y1="6" y2="'+F(base)+'" stroke-width="1" stroke-dasharray="2 3" style="stroke:var(--tx3)" opacity=".7" aria-hidden="true"/>';
+  hit+='<circle class="mda-hit" data-mdt="'+i+'" cx="'+F(x)+'" cy="'+F(y)+'" r="15" fill="transparent"><title>'+mdaEsc(lab[i])+': '+mdaCo(v[i])+' '+mdaEsc(u)+'</title></circle>';});
+ var svg='<svg class="mda-svg'+(fx?' fx':'')+(glo?' sel':'')+'" viewBox="0 0 '+W+' '+H+'" width="100%" role="img" style="--gbn:'+fin+'s" aria-label="'+mdaEsc(f.n)+': de '+mdaCo(a[0])+' a '+mdaCo(a[a.length-1])+' '+mdaEsc(u)+' en '+nn.length+' tomas"><defs>'+df+'</defs><g aria-hidden="true">'+fondo+'</g>'+gu+tend+'<g class="mda-qs">'+pt+'</g><g class="mda-tx">'+tx+'</g>'+hit+'</svg>';
+ /* el globito (el de Progreso: .gtt con entrada suave), sobre el punto elegido (debajo si el punto está arriba), sólo después de tocarlo */
+ var gl='';if(glo&&v[o.sel]!=null){var i=o.sel,pv=null;for(var j=i-1;j>=0;j--)if(v[j]!=null){pv=j;break;}var dd=pv!=null?mdaR(v[i]-v[pv]):null,cl=dd==null?'':mdaCls(f,dd),
+   px=X(i)/W*100,py=Y(v[i])/H*100;
+  gl='<div class="mda-gl'+(py<50?' abajo':'')+'" style="left:'+px.toFixed(2)+'%;top:'+py.toFixed(2)+'%" aria-hidden="true"><div class="mda-gx" style="transform:translateX(-'+(8+84*X(i)/W).toFixed(1)+'%)"><div class="gtt efttin"><small>'+mdaEsc(lab[i])+'</small><b>'+mdaCo(v[i])+(u?' '+mdaEsc(u):'')+'</b>'+
+   (dd!=null?'<em class="gctx'+(cl?' '+cl:'')+'">'+(dd>0?'▲ +'+mdaCo(dd):dd<0?'▼ '+mdaCo(Math.abs(dd)):'= igual')+(dd&&u?' '+mdaEsc(u):'')+' vs. '+mdaEsc(lab[pv])+'</em>':'<em class="gctx">la primera toma</em>')+'</div></div></div>';}
+ return '<div class="mda-gw" tabindex="0" role="group" aria-label="'+mdaEsc(f.n)+'. Con las flechas izquierda y derecha recorrés las tomas.">'+svg+gl+'<span class="gbsr" role="status" aria-live="polite">'+(glo&&v[o.sel]!=null?mdaEsc(lab[o.sel])+': '+mdaCo(v[o.sel])+(u?' '+mdaEsc(u):''):'')+'</span></div><p class="ghint mda-hint">Tocá un punto del gráfico para ver cada toma</p>';}
+function medVista(T0,seg){
+ var cab=seg;
+ var bot='';
+ if(!T0)return cab+'<section class="card"><p class="sub">Sin tomas de medidas.</p></section>';
+ var T=T0,N=T.idx.length,filas=mdaFilas(T),lab=T.idx.map(function(i){return fCorta(T.fechas[i]);});
+ var hay={};filas.forEach(function(f){hay[f.tab]=1;});var tabs=MDA_TABS.filter(function(x){return hay[x[0]];});
+ if(!tabs.length)return cab;
+ if(!ST.tab||!hay[ST.tab])ST.tab=hay.masa?'masa':tabs[0][0];
+ var sel=filas.filter(function(f){return f.n===ST.sel&&f.tab===ST.tab;})[0];
+ if(!sel){ST.sel=mdaPorDefecto(filas,ST.tab);if(ST.tab==='peri'){var m0=filas.filter(function(f){return f.tab==='peri'&&/muslo/.test(nrmP(f.n));})[0];if(m0)ST.sel=m0.n;}sel=filas.filter(function(f){return f.n===ST.sel;})[0];ST.t=null;}   /* 20 dic 2026 · MEDIDAS IGUAL QUE LA APP: Perímetros abre en Muslo */
+ var nn=mdaNN(sel.v);if(ST.t==null||sel.v[ST.t]==null)ST.t=nn[nn.length-1];
+ var pri=true,fx=!!ST.fx,i=ST.t,u=sel.u||'',un=u?' '+u:'',bs=mdaBase(sel,pri),d0=bs?mdaR(sel.v[bs.b]-sel.v[bs.a]):null;
+ var mPri=mdaMes(T,0),mAnt=N>1?mdaMes(T,N-2):mPri,cuando=bs?(pri?' desde '+mdaMes(T,bs.a):' vs. '+mdaMes(T,bs.a)):'';
+ var s=cab+'<p class="sub mpa-hp">'+T.n+' toma'+(T.n===1?'':'s')+' · última el '+T.ult+' · próxima el '+T.prox+'</p>'+bot;
+ /* pestañas: cada una sólo con sus medidas */
+ s+='<div class="seg mda-tabs" role="tablist" aria-label="Qué medidas ver">'+tabs.map(function(x){return '<button type="button" role="tab" data-mdtab="'+x[0]+'" aria-pressed="'+(x[0]===ST.tab)+'" aria-selected="'+(x[0]===ST.tab)+'">'+x[1]+'</button>';}).join('')+'</div>';
+ /* 19 dic 2026 · sin «Desde la primera / Vs. la anterior» (Ricky: «ya lo veo en los gráficos y queda redundante»): siempre desde la primera */
+ /* la tarjeta: nombre + cambio, de cuánto a cuánto, número grande, gráfico (siempre arriba) y las tomas en una fila */
+ var xpM=!!sel.sum&&true,xpT=sel.sum?'<p class="sub">La suma de los pliegues sigue la grasa debajo de la piel. Suma los 6 pliegues: '+T.S6.join(', ')+'. Las tomas que no tienen los 6 quedan sin suma.</p>':'';
+ s+='<section class="card mda-card">';
+ s+='<div class="mda-tit">'+(xpM?'<div class="ixt"><h3>'+mdaEsc(sel.n)+'</h3>'+infoBtn('medsum',sel.n)+'</div>':'<h3>'+mdaEsc(sel.n)+'</h3>')+(bs?'<span class="chip '+mdaCls(sel,d0)+'">'+mdaDt(d0)+(d0?un:'')+cuando+'</span>':'')+'</div>'+(xpM?infoTxt('medsum',xpT):'');
+ if(bs)s+='<p class="mda-cmp">'+(pri?'Primera toma ('+mdaMes(T,bs.a)+')':'Toma anterior ('+mdaMes(T,bs.a)+')')+': '+mdaCo(sel.v[bs.a])+' → <b>'+mdaCo(sel.v[bs.b])+un+'</b> hoy</p>';
+ var pv=null;for(var k=i-1;k>=0;k--)if(sel.v[k]!=null){pv=k;break;}var dA=pv!=null?mdaR(sel.v[i]-sel.v[pv]):null;
+ s+='<div class="mda-big" data-cu="'+sel.v[i]+'">'+mdaCo(sel.v[i])+(u?' <span>'+mdaEsc(u)+'</span>':'')+'</div><p class="mda-sub">'+(i===nn[nn.length-1]?'Última toma':'Toma')+' · '+lab[i]+(i===nn[0]?' · la primera':i===nn[nn.length-1]?'':' · '+mdaDt(mdaR(sel.v[i]-sel.v[nn[0]]))+(mdaR(sel.v[i]-sel.v[nn[0]])?un:'')+' desde la primera')+'</p>';
+ s+=nn.length>1?mdaGraf(sel,lab,{sel:i,fx:fx,glo:ST.glo===ST.sel+'|'+i}):'<p class="sub" style="margin:10px 0">Una sola toma: el gráfico aparece desde la segunda.</p>';
+ /* 19 dic 2026 · MEDIDAS SIN FILA DE TOMAS (Ricky: «eliminar eso de las apps, ya en el grafico me dice esa misma informacion»): la toma se elige en el gráfico (punto, globito, ← →) */
+ /* debajo del gráfico: los cuadritos de las medidas de esta pestaña (en Pliegues, sin la suma) */
+ var G=filas.filter(function(f){return f.tab===ST.tab&&!f.sum;}),ND=[];
+ /* 20 dic 2026 · MEDIDAS IGUAL QUE LA APP (progreso_real.js): en Pliegues los 8 pliegues ISAK siempre, en su orden (el que no se midió,
+    «sin medir», no se toca); en Perímetros primero muslo, pantorrilla, brazo relajado y brazo contraído */
+ var orden=function(L,R){return L.map(function(x,k){return [x,k];}).sort(function(a,b){var ia=-1,ib=-1;R.forEach(function(r,j){if(ia<0&&r.test(nrmP(a[0].n)))ia=j;if(ib<0&&r.test(nrmP(b[0].n)))ib=j;});
+  ia=ia<0?99:ia;ib=ib<0?99:ib;return ia-ib||a[1]-b[1];}).map(function(x){return x[0];});};
+ if(ST.tab==='plieg'){var IS=[['Tríceps',/tric/],['Subescapular',/subesc/],['Bíceps',/^bic|bicip/],['Cresta ilíaca',/cresta|iliac|suprail/],['Supraespinal',/supraesp/],['Abdominal',/abdom/],['Muslo',/muslo/],['Pantorrilla',/pantorr|pierna/]];
+  G=orden(G,IS.map(function(x){return x[1];}));IS.forEach(function(x,j){if(!G.some(function(f){return x[1].test(nrmP(f.n));}))ND.push([j,x[0]]);});}
+ if(ST.tab==='peri')G=orden(G,[/muslo/,/pantorr|pierna/,/brazo.*(relaj)/,/brazo.*(contra|flex)/]);
+ var tiles=G.map(function(f,k){var b=mdaBase(f,pri),d=b?mdaR(f.v[b.b]-f.v[b.a]):null,ul=mdaNN(f.v).pop();
+  return '<button type="button"'+(fx?' style="animation-delay:'+(Math.min(k,12)*35)+'ms"':'')+' data-mdsel="'+mdaEsc(f.n)+'" class="'+(f.n===sel.n?'on':'')+'" aria-pressed="'+(f.n===sel.n)+'"><span class="n">'+mdaEsc(f.n)+'</span><span class="v">'+(b?'<small>'+mdaCo(f.v[b.a])+' → </small>':'')+mdaCo(f.v[ul])+'</span><span class="d '+mdaCls(f,d)+'">'+(d==null?'una toma':mdaDt(d))+'</span></button>';});
+ ND.forEach(function(x){var p=Math.min(x[0],tiles.length);tiles.splice(p,0,'<div class="mda-nd"><span class="n">'+x[1]+'</span><span class="v">—</span><span class="d">sin medir</span></div>');});
+ if(tiles.length>1||ND.length)s+='<span class="lbl mda-lbl">'+(ST.tab==='plieg'?'Cada pliegue':(MDA_TABS.filter(function(x){return x[0]===ST.tab;})[0]||['',''])[1])+' · desde la primera</span><div class="mda-pg'+(fx?' fx-in':'')+'">'+tiles.join('')+'</div>';
+ s+='</section>';
+ if(ST.tab==='dia')s+='<p class="mda-nota">Los diámetros de los huesos casi no cambian: van en gris, sin verde ni rojo.</p>';
+ return s;}
+/* toques: pestaña, medida (cuadrito), toma y contra qué comparar */
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-mdtab],[data-mdsel],[data-mdt],[data-mdb]');if(!b||!b.closest('.mpant'))return;
+ if(b.dataset.mdtab!=null){var nt=b.dataset.mdtab,ant=ST.tab+'|'+ST.sel;ST.tab=nt;ST.sel=null;ST.t=null;medVista(ST.T,'');ST.fx=(ST.tab+'|'+ST.sel)!==ant;render();return;}
+ if(b.dataset.mdb!=null){ST.base=b.dataset.mdb;ST.fx=false;render();return;}
+ if(b.dataset.mdsel!=null){ST.fx=b.dataset.mdsel!==ST.sel;ST.sel=b.dataset.mdsel;ST.t=null;ST.sube=true;render();return;}
+ if(b.dataset.mdt!=null){ST.t=+b.dataset.mdt;ST.glo=ST.sel+'|'+ST.t;ST.fx=false;render();return;}});
+/* 19 dic 2026 · sin fila de tomas: ← → (Inicio / Fin) sobre el gráfico eligen la toma, como en los gráficos de Progreso */
+document.addEventListener('keydown',function(ev){var w=ev.target&&ev.target.closest&&ev.target.closest('.mda-gw');if(!w||!w.closest('.mpant'))return;
+ var K=ev.key,I=[].map.call(w.querySelectorAll('.mda-hit'),function(c){return +c.getAttribute('data-mdt');});if(!I.length||['ArrowLeft','ArrowRight','Home','End'].indexOf(K)<0)return;
+ ev.preventDefault();var p=I.indexOf(ST.t);if(p<0)p=I.length-1;p=K==='Home'?0:K==='End'?I.length-1:Math.max(0,Math.min(I.length-1,p+(K==='ArrowLeft'?-1:1)));
+ ST.t=I[p];ST.glo=ST.sel+'|'+ST.t;ST.fx=false;ST.kt=Date.now();render();var n=document.querySelector('#v .mpant .mda-gw');if(n)try{n.focus({preventScroll:true});}catch(e){n.focus();}});
+/* el número grande sube hasta su valor al entrar (no con movimiento reducido) */
+function mdaCuenta(el){if(!el||!window.requestAnimationFrame||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;if(el.hasAttribute('data-cuh'))return;el.setAttribute('data-cuh','1');var fin=+el.getAttribute('data-cu'),sp=el.querySelector('span'),un=sp?' '+sp.outerHTML:'',t0=null,de=fin*.9;if(!isFinite(fin))return;
+ function paso(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);if(!el.isConnected)return;el.innerHTML=mdaCo(de+(fin-de)*e)+un;if(k<1)requestAnimationFrame(paso);}requestAnimationFrame(paso);}
+/* la línea se dibuja midiendo su largo real (como animarLineas: anda también en Safari del iPhone) */
+function mdaLinea(v){var el=v.querySelector('.mda-svg.fx .mda-ln:not([data-an])');if(!el||!el.animate||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))return;var n=0;try{n=el.getTotalLength();}catch(e){n=0;}if(!(n>0))return;el.setAttribute('data-an','1');
+ el.style.strokeDasharray=n+' '+n;var a=el.animate([{strokeDashoffset:n},{strokeDashoffset:0}],{duration:900,delay:100,easing:'cubic-bezier(.25,.7,.2,1)',fill:'both'});a.onfinish=function(){el.style.strokeDasharray='';try{a.cancel();}catch(e){}};}
+/* ---------- v2 · efectos de la app ---------- */
+function menos(){try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){return false;}}
+function entrar(L){L=[].filter.call(L,function(x){return x&&x.nodeType===1;});L.forEach(function(x,i){x.classList.remove('mpa-en');void x.offsetWidth;x.style.setProperty('--mpad',Math.min(i,8)*0.06+'s');x.classList.add('mpa-en');});}
+document.addEventListener('animationend',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('mpa-en')&&e.animationName==='mpaEntra'){t.classList.remove('mpa-en');t.style.removeProperty('--mpad');}});
+var ENTRA=null;
+/* después de cada render(): la fila de tomas muestra la elegida; al entrar, la línea se dibuja y el número sube (una vez) */
+function post(){try{var v=document.querySelector('#v .mpant');if(!v){EVCU={};return;}
+ if(ENTRA&&v.getAttribute('data-en')!==ENTRA){v.setAttribute('data-en',ENTRA);ENTRA=null;if(!menos()){var ev=v.querySelector('.mpa-ev');entrar([].slice.call(v.children).filter(function(x){return x!==ev;}).concat(ev?[].slice.call(ev.children):[]));}}var tk=v.querySelector('.mda-tk.mas:not([data-sc])');
+ if(tk){tk.setAttribute('data-sc','1');var on=tk.querySelector('button.on');if(on)tk.scrollLeft=Math.max(0,on.offsetLeft-tk.clientWidth+on.offsetWidth+8);}
+ if(ST.fx){mdaLinea(v);mdaCuenta(v.querySelector('.mda-big'));}if(ST.kt&&Date.now()-ST.kt<3000){var gk=v.querySelector('.mda-gw');if(gk&&document.activeElement!==gk)try{gk.focus({preventScroll:true});}catch(e){}}   /* MEDIDAS SIN FILA DE TOMAS v2: el foco vuelve al gráfico */
+ if(ST.sube){ST.sube=false;var cd=v.querySelector('.mda-card');if(cd){var hd=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdh'))||64,y=cd.getBoundingClientRect().top+(window.pageYOffset||0)-hd-10;
+  var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;try{window.scrollTo({top:Math.max(0,y),behavior:rm?'auto':'smooth'});}catch(e){window.scrollTo(0,Math.max(0,y));}
+  marcar(cd);}}}catch(e){}
+ try{var v2=document.querySelector('#v .mpant');if(v2)evPost(v2);}catch(e){}}
+/* v2 · las tarjetas de peso y cintura llevan al gráfico de Medidas (como «Tu día» de la app: elige la pestaña y la medida, baja y lo marca) */
+function filaMed(k){var T=ST.T;if(!T)return null;var F=mdaFilas(T);
+ return F.filter(function(f){return k==='masa'?f.tab==='masa'&&/^(masa corporal|peso)/.test(nrmP(f.n)):/^cintura/.test(nrmP(f.n));})[0]||null;}
+function puedeMed(k,min){var f=filaMed(k);return !!f&&mdaNN(f.v).length>=(min||2);}
+function irMed(k){var f=filaMed(k);if(!f)return false;ST.vista='med';ST.tab=f.tab;ST.sel=f.n;ST.t=null;ST.fx=true;ST.sube=true;ENTRA=null;try{render();}catch(e){}return true;}
+/* Evaluación | Medidas, Grasa | Músculo y los chips de «Cómo cambiaste» (data-ant, como en la app) */
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-ant]');if(!b||!b.closest('.mpant'))return;var p=String(b.getAttribute('data-ant')).split(':');
+ if(p[0]==='vista'){if(ST.vista!==p[1]){if(p[1]==='med')ST.fx=true;ENTRA=p[1]+'|'+(+new Date());}ST.vista=p[1];}else if(p[0]==='sil')ST.sil=p[1];else if(p[0]==='met')ST.met=p[1];else if(p[0]==='z'){ST.z=p[1];ST.zfx=true;}else return;
+ ev.preventDefault();try{render();}catch(e){}});
+(function(){var st=document.createElement('style');st.textContent='/* 18 dic 2026 · MEDIDAS COMO LA APP: los estilos de la app (antropo_app.js y Medidas de progreso_real.js), sólo dentro de .mpant */ .mpant{line-height:1.45;margin-top:12px}.mpant .card{border-radius:22px;background:var(--surf);border:1px solid var(--line);padding:16px}.mpant .card+.card{margin-top:12px}.mpant .card h3{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;font-family:var(--f)}.mpant .card .sub{margin:3px 0 0;font-size:13px;color:var(--tx3)}.mpant .lbl{display:block;font-size:12px;font-weight:600;color:var(--tx3)}.mpant .wa{color:var(--yel)}.mpant .chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:rgba(var(--fg),.07);color:var(--tx2);white-space:nowrap}.mpant .chip.ok{background:rgba(var(--grnrgb),.15);color:var(--grn)}.mpant .chip.ac{background:rgba(var(--a1rgb),.15);color:var(--a1)}.mpant .chip.wa{background:rgba(var(--yelrgb),.16);color:var(--yel)}.mpant .seg{display:flex;padding:4px;gap:4px;border-radius:14px;background:var(--surf);border:1px solid var(--line)}.mpant .seg button{flex:1;min-height:36px;border:0;border-radius:10px;background:transparent;font-weight:600;font-size:13.5px;color:var(--tx3);padding:0 6px}.mpant .seg button[aria-pressed="true"]{background:rgba(var(--a1rgb),.15);color:var(--tx)}.mpant .seg.sm button{min-height:30px;font-size:12.5px}.mpant .lista>*{border-top:1px solid var(--line)}.mpant .lista>*:first-child{border-top:0}.mpant .gw .garea{opacity:.12;animation:mpaGapa .8s ease .5s both}.mpant .gw .gval{opacity:0;animation:mpaGapa2 .4s ease 1s forwards}.mpant .gtt .gctx{display:block;font-style:normal;font-weight:700;margin-top:3px;color:var(--tx2)}.mpant .gtt .gctx.ok{color:var(--grn)}.mpant .gtt .gctx.wa{color:var(--yel)}.mpant .mpa-hp{margin:-6px 4px 12px;font-size:13px;color:var(--tx3)}.mpant .mpa-asi{margin:0 4px 8px;font-size:12.5px;color:var(--tx4)}@keyframes mpaGapa{from{opacity:0}}@keyframes mpaGapa2{to{opacity:1}}@media (prefers-reduced-motion:reduce){.mpant .gw .garea{animation:none}.mpant .gw .gval{animation:none;opacity:1}}:root{--an-g:#e0a03a;--an-m:#4f8df7;--an-l:#3fc1d6;--an-r:#e5604a}html.claro{--an-g:#a8670b;--an-m:#2459c9;--an-l:#0f7084;--an-r:#af321d}.mpant .an-hero .lbl{margin-bottom:10px}.mpant .an-t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mpant .an-t,.mpant .an-pt{display:flex;flex-direction:column;gap:2px;padding:10px 10px 11px;border-radius:16px;background:rgba(var(--fg),.04);border:1px solid var(--line);min-width:0}.mpant .an-tl{font-size:11.5px;font-weight:600;color:var(--tx3);line-height:1.2}.mpant .an-tv{font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}.mpant .an-tv small{font-size:12px;font-weight:600;color:var(--tx3);margin-left:2px}.mpant .an-ts{font-size:11px;color:var(--tx4);line-height:1.25}.mpant .an-t .chip,.mpant .an-pt .chip{align-self:flex-start;margin-top:5px}.mpant .an-pt2{margin-top:10px}.mpant .an-sc{display:block;width:100%;max-width:300px;height:auto;margin:10px auto 4px}.mpant .an-sc .an-pt{transform-box:fill-box;transform-origin:center;animation:anPop .5s cubic-bezier(.3,1.6,.5,1) .15s both}@keyframes anPop{from{transform:scale(0)}}.mpant .an-c3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center;margin-top:6px}.mpant .an-c3 b{display:block;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}.mpant .an-c3 span{display:block;font-size:13px;font-weight:600}.mpant .an-c3 small{display:block;font-size:11.5px;color:var(--tx3)}.mpant .an-txt{margin:12px 0 0;font-size:14px;line-height:1.45;color:var(--tx2)}.mpant .an-seg2{margin:8px 0 12px}.mpant .an-dist{display:grid;grid-template-columns:118px minmax(0,1fr);gap:16px;align-items:center}.mpant .an-sil{width:118px;height:auto;display:block}.mpant .an-sil .an-z{fill:rgba(var(--fg),.07);stroke:var(--line2);stroke-width:1.2;transition:fill-opacity .5s}.mpant .an-b{margin-bottom:12px}.mpant .an-bh{display:flex;justify-content:space-between;gap:8px;font-size:13.5px}.mpant .an-bh b{font-variant-numeric:tabular-nums}.mpant .an-bb{height:8px;border-radius:99px;background:rgba(var(--fg),.08);margin-top:5px;overflow:hidden}.mpant .an-bb i{display:block;height:100%;border-radius:99px;animation:anBar .7s cubic-bezier(.2,.8,.2,1) both}@keyframes anBar{from{width:0}}.mpant .an-b small{display:block;font-size:11.5px;color:var(--tx4);margin-top:3px}.mpant .an-sal{margin-top:6px}.mpant .an-sr{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.mpant .an-sr:last-child{border-bottom:0}.mpant .an-sr>i{width:12px;height:12px;border-radius:50%}.mpant .an-sr b{font-size:14.5px}.mpant .an-sr .s{display:block;font-size:12.5px;color:var(--tx3);line-height:1.3;margin-top:2px}.mpant .an-sv{text-align:right}.mpant .an-sv b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.mpant .an-sv small{display:block;font-size:11.5px;font-weight:600;max-width:120px;line-height:1.2}.mpant .an-chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}.mpant .an-chips .chip{border:0;font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;cursor:pointer}.mpant .an-lst{margin-top:6px}.mpant .an-ls{padding:2px 16px}.mpant .an-ls .lbl{display:block;padding:12px 0 2px}.mpant .an-fl{display:grid;grid-template-columns:minmax(0,1fr) auto 64px;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.mpant .an-fl:last-child{border-bottom:0}.mpant .an-fl.uno{grid-template-columns:minmax(0,1fr) auto}.mpant .an-fl>span:first-child b{font-size:14.5px;font-weight:600}.mpant .an-fl .s{display:block;font-size:12px;color:var(--tx4)}.mpant .an-fl .chip{justify-self:end}.mpant .an-v{font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap}.mpant .an-v small{font-size:11.5px;color:var(--tx3);font-weight:600}.mpant .an-sum>span:first-child b{font-weight:700}.mpant .an-pie{margin:14px 4px 0}.mpant .an-ctl .lbl{margin-bottom:6px}.mpant .an-cx{margin:0 0 10px;font-size:15px;font-weight:600;line-height:1.35}.mpant .an-t2{grid-template-columns:repeat(2,minmax(0,1fr))}.mpant .an-prog .lbl{margin-bottom:6px}.mpant .an-prog .an-pt .chip{font-size:11px}.mpant .an-prog .an-ps{font-size:12px}.mpant .an-ctl .an-txt{margin-top:10px}.mpant .an-cl{margin-top:10px;padding:0;background:none;border:0;box-shadow:none}.mpant .an-ps{margin:10px 0 0}.mpant button.an-fl{width:100%;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer}.mpant button.an-fl.ab{border-bottom-color:transparent}.mpant .an-vfl{width:14px;height:14px;vertical-align:-2px;margin-left:4px;color:var(--tx4);transition:transform .25s ease}.mpant .an-tap.ab .an-vfl{transform:rotate(180deg);color:var(--a1)}.mpant .an-vx{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}.mpant .an-vx.ab{grid-template-rows:1fr}.mpant .an-vin{overflow:hidden;min-height:0}.mpant .an-vx.ab .an-vin{padding:2px 0 12px}.mpant .an-ls .an-vx.ab{border-bottom:1px solid var(--line)}.mpant .an-vx3.ab .an-vin{padding-top:10px}.mpant button.an-t{font:inherit;color:inherit;text-align:left;cursor:pointer}.mpant button.an-t.ab{border-color:rgba(var(--a1rgb),.55);background:rgba(var(--a1rgb),.08)}.mpant .an-vl{margin-top:6px}.mpant .an-vl b{color:var(--tx)}.mpant .an-una{margin-top:2px}.mpant .an-uno{display:block}@media (prefers-reduced-motion:reduce){.mpant .an-vx,.mpant .an-vfl{transition:none}}@media (max-width:360px){.mpant .an-tv{font-size:21px}.mpant .an-dist{grid-template-columns:96px minmax(0,1fr)}.mpant .an-sil{width:96px}}@media (prefers-reduced-motion:reduce){.mpant .an-sc .an-pt,.mpant .an-bb i{animation:none}}.mpant .mda-tabs{overflow-x:auto;scrollbar-width:none;margin:0 0 10px}.mpant .mda-tabs::-webkit-scrollbar{display:none}.mpant .mda-tabs button{flex:1 0 auto;white-space:nowrap;padding:0 10px}.mpant .mda-base{margin:0 0 4px}.mpant .mda-base button{white-space:nowrap;font-size:12.5px}.mpant .mda-card .mda-tit{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}.mpant .mda-card .mda-tit h3{margin:0;font-size:19px}.mpant .mda-card .mda-tit .ixt{display:flex;align-items:center;gap:6px}.mpant .mda-cmp{margin:4px 0 2px;font-size:13.5px;color:var(--tx3);font-variant-numeric:tabular-nums}.mpant .mda-cmp b{color:var(--tx)}.mpant .mda-big{font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}.mpant .mda-big span{font-size:15px;color:var(--tx3);font-weight:600}.mpant .mda-sub{margin:2px 0 6px;color:var(--tx3);font-size:13px}.mpant .mda-svg{display:block;width:100%;overflow:visible;margin-top:2px}.mpant .mda-hit{cursor:pointer}.mpant .mda-tk{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:10px}.mpant .mda-tk.mas{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:calc((100% - 24px)/5);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-bottom:2px}.mpant .mda-tk.mas::-webkit-scrollbar{display:none}.mpant .mda-tk.mas button{scroll-snap-align:start}.mpant .mda-tk button,.mpant .mda-pg button{font:inherit;color:inherit;border-radius:12px;background:var(--surf2,rgba(var(--fg),.05));border:1px solid var(--line);min-width:0;cursor:pointer}.mpant .mda-tk button{padding:7px 4px 6px;text-align:center;min-height:56px}.mpant .mda-tk button:disabled{opacity:.45;cursor:default}.mpant .mda-tk button.on,.mpant .mda-pg button.on{border-color:var(--a1);background:rgba(var(--a1rgb),.13)}.mpant .mda-tk .f{display:block;font-size:11px;color:var(--tx3);white-space:nowrap}.mpant .mda-tk .v{display:block;font-size:15px;font-weight:800;margin:1px 0;font-variant-numeric:tabular-nums}.mpant .mda-tk .d,.mpant .mda-pg .d{display:block;font-size:11px;font-weight:700;color:var(--tx3)}.mpant .mda-tk .d.ok,.mpant .mda-pg .d.ok{color:var(--grn)}.mpant .mda-tk .d.wa,.mpant .mda-pg .d.wa{color:var(--yel)}.mpant .mda-lbl{margin:16px 0 6px}.mpant .mda-pg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.mpant .mda-pg button{padding:7px 8px 6px;text-align:left;min-height:56px}.mpant .mda-pg .n{display:block;font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpant .mda-pg .v{display:block;font-size:15px;font-weight:800;margin:1px 0;font-variant-numeric:tabular-nums;white-space:nowrap}.mpant .mda-pg .v small{font-size:11px;font-weight:600;color:var(--tx3)}.mpant .mda-nota{margin:12px 4px 0;color:var(--tx4);font-size:12.5px}.mpant .mda-gw{position:relative;border-radius:12px;outline:none;cursor:pointer}.mpant .mda-gw:focus-visible{box-shadow:0 0 0 2px var(--a1)}.mpant .mda-hint{margin:4px 0 2px}/* MEDIDAS SIN FILA DE TOMAS */.mpant .mda-svg .mda-q{transform-box:fill-box;transform-origin:center;transition:opacity .18s ease}.mpant .mda-svg.sel .mda-q{opacity:.35}.mpant .mda-svg.sel .mda-q.on{opacity:1}.mpant .mda-svg .mda-pop{animation:gbPop .42s cubic-bezier(.3,1.6,.5,1) both}.mpant .mda-svg.fx .mda-q{animation:gbPop .42s cubic-bezier(.3,1.6,.5,1) var(--gbd,0s) both}.mpant .mda-svg.fx .mda-tl,.mpant .mda-svg.fx .mda-tg{stroke-dasharray:1 1;animation:gbDib .9s cubic-bezier(.45,0,.2,1) var(--gbn,.6s) both}.mpant .mda-svg.fx .mda-area{animation:gbAp .8s ease var(--gbn,.6s) both}.mpant .mda-svg.fx .mda-num{animation:gbAp .4s ease var(--gbn,.6s) both}.mpant .mda-svg.fx .mda-lab{animation:gbAp .45s ease .05s both}.mpant .mda-gl{position:absolute;width:0;height:0;pointer-events:none;z-index:3}.mpant .mda-gx{position:absolute;left:0;bottom:12px}.mpant .mda-gl.abajo .mda-gx{bottom:auto;top:12px}.mpant .mda-gx>.gtt{position:relative;min-width:96px;text-align:left}@media (prefers-reduced-motion:reduce){.mpant .mda-svg .mda-q,.mpant .mda-svg .mda-pop,.mpant .mda-svg.fx .mda-q,.mpant .mda-svg.fx .mda-tl,.mpant .mda-svg.fx .mda-tg,.mpant .mda-svg.fx .mda-area,.mpant .mda-svg.fx .mda-num,.mpant .mda-svg.fx .mda-lab,.mpant .mda-gx>.gtt{animation:none!important;transition:none!important}.mpant .mda-svg.fx .mda-tl,.mpant .mda-svg.fx .mda-tg{stroke-dasharray:none}}/* 19 dic 2026 · MEDIDAS COLORES DE PROGRESO: fin */.mpant .mda-svg.fx .mda-ar{animation:mdaApa .7s ease-out .45s both}.mpant .mda-svg.fx .mda-pt{transform-box:fill-box;transform-origin:center;animation:mdaPop .4s cubic-bezier(.3,1.5,.5,1) both}.mpant .mda-svg.fx .mda-tv{animation:mdaApa .3s ease-out both}.mpant .mda-tk.fx-in>*,.mpant .mda-pg.fx-in>*{animation:mdaSub .38s cubic-bezier(.2,.8,.2,1) both}@keyframes mdaApa{from{opacity:0}}@keyframes mdaPop{from{transform:scale(0)}}@keyframes mdaSub{from{opacity:0;transform:translateY(8px)}}@media (prefers-reduced-motion:reduce){.mpant .mda-svg.fx *,.mpant .mda-tk.fx-in>*,.mpant .mda-pg.fx-in>*{animation:none!important;opacity:1!important;transform:none!important}} .mpa-pro{margin-top:18px}.mpa-pro .sh{margin-top:0}.mpa-pro>.medan{margin:12px 0 0} /* v3 · 19 dic 2026: Evaluación con los componentes de la app y de Mi panel (sin estilos del panel de antropometría) */ .mpant .mpa-top{margin-bottom:12px} .mpant button.an-t{position:relative;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,background-color .2s ease} .mpant button.an-t:active{transform:scale(.97)} .mpant button.an-t:focus-visible{outline:2px solid var(--a1);outline-offset:2px} .mpant .mpa-ir::after{content:"";position:absolute;top:14px;right:13px;width:6px;height:6px;border-top:2px solid var(--tx4);border-right:2px solid var(--tx4);transform:rotate(45deg)} .mpant .mpa-ir .an-tl{padding-right:14px} .mpant .mpa-ev .mpp-in>.card{margin:0;padding:0 0 8px;border:0;border-radius:0;background:none;box-shadow:none} .mpant .mpa-evt{margin:2px 0 6px} .mpant .mpa-evg .ghint{margin-bottom:4px} .mpant .mpa-evn{margin:2px 0 6px;font-size:12px} .mpant .mpa-fc .an-sc{max-width:300px;margin:0 auto} .mpant .mpa-bars{padding-top:2px} .mpant .mpa-ev .an-seg2{margin:2px 0 12px} .mpant .mpa-ev .an-sal{margin-top:0} .mpant .mpa-s6{padding:2px 0 12px} .mpant .mpa-s6n{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin-top:4px} .mpant .mpa-s6b{font-family:var(--d);font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.02;font-variant-numeric:tabular-nums;color:var(--tx)} .mpant .mpa-s6b small{font-size:17px;font-weight:600;color:var(--tx3);margin-left:4px;letter-spacing:0} .mpant .mpa-s6n .chip{align-self:center} .mpant .mpa-s6v{font-size:12.5px;color:var(--tx3)} .mpant .mpa-s6c{margin:6px 0 0;font-size:13px;color:var(--tx2)}.mpant .mpa-s6c .chip{margin-left:4px} .mpant .mpa-zs{margin:2px 0 4px} .mpant .mpa-zl{padding:0}.mpant .mpa-zl .lbl{padding:10px 0 2px} .mpant .mpa-ev .an-ls{padding:0} .mpant .mpa-br,.mpant .mda-card{--mpabr:var(--a1)} .mpant .mpa-br{animation:mpaBr 1.6s ease-out;border-radius:14px} @keyframes mpaBr{0%,55%{box-shadow:0 0 0 2px var(--mpabr),0 0 26px -6px var(--mpabr)}100%{box-shadow:0 0 0 0 transparent}} .mpant .mpa-en{animation:mpaEntra .55s cubic-bezier(.2,.8,.2,1) var(--mpad,0s) both} @keyframes mpaEntra{from{opacity:0;transform:translateY(16px)}} .mpant .gw .gsel{transform-box:fill-box;transform-origin:center}.mpant .gw .efgr{transform-box:fill-box;transform-origin:center;opacity:0;pointer-events:none}.mpant .gw.efgon .efgr{animation:efGr 1.3s ease-out .15s infinite} .mpant .gtt.efttin{transform-origin:50% 100%;animation:efTtIn .26s cubic-bezier(.2,.8,.3,1.2) both}.mpant .gtt.efttm{transition:left .16s ease,top .16s ease}.mpant .gtt.efttc b{animation:efTtB .24s ease both} @keyframes efGr{0%{opacity:.75;transform:scale(1)}100%{opacity:0;transform:scale(2.8)}}@keyframes efTtIn{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}@keyframes efTtB{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:none}} .mpa-rev .mpa-vt{margin:14px 0 2px;font-size:12px;font-weight:700;color:var(--tx3)}.mpa-rev .mpp-card{margin:0;padding:0;border:0;background:none;box-shadow:none} @media (max-width:360px){.mpant .mpa-s6b{font-size:40px}} @media (prefers-reduced-motion:reduce){.mpant .mpa-br{animation:none;box-shadow:0 0 0 2px var(--mpabr)}.mpant .mpa-en,.mpant .gw.efgon .efgr,.mpant .gtt.efttin,.mpant .gtt.efttc b{animation:none!important;opacity:1!important}.mpant .gtt.efttm{transition:none}.mpant .gw .efgr{display:none}.mpant button.an-t{transition:none}} /* 19 dic · como la app (herramientas/calendario_nuevo): las cuatro pestañas de Medidas entran sin deslizar */ .mpant .mda-tabs button{flex:1 1 auto;min-width:0;padding:0 5px;font-size:13px;letter-spacing:-.01em} /* PROTOCOLO ISAK CON LO PRINCIPAL */ .mpant .mpa-zs{gap:2px}.mpant .mpa-zs button{flex:1 1 auto;min-width:0;padding:0 4px;font-size:12.5px;letter-spacing:-.02em} .mpant .mpa-s6g{margin:4px 0 6px} .mpant .mpa-s6g .an-vg{padding:0} .mpant .mpa-lp{padding:0}.mpant .mpa-lp .lbl,.mpant .mpa-pcl{padding:12px 0 2px} .mpant .mpa-todas{margin-top:8px;border-top:1px solid var(--line)} .mpant .mpa-todas>.mpp-h{min-height:48px} .mpant .mpa-todas>.mpp-h .mpp-t b{color:var(--a1);font-size:14px} .mpant .mpa-todas>.mpp-h .mpp-fl{color:var(--a1)} .mpant .mpa-todas>.mpp-c>.mpp-in{padding-top:2px}  /* 20 dic 2026 · MEDIDAS IGUAL QUE LA APP: pestañas del mismo ancho (como .mda-card .mpa-zs de la app) */ .mpant .mda-tabs:not(.mpa-evt),.mpant .mpa-zs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;padding:4px;border-radius:16px;overflow:visible} .mpant .mda-tabs:not(.mpa-evt) button,.mpant .mpa-zs button{position:relative;flex:none;min-width:0;min-height:48px;padding:4px 2px;font-size:13px;font-weight:650;line-height:1.15;letter-spacing:-.01em;white-space:normal;overflow-wrap:normal;text-align:center;border-radius:12px;color:var(--tx3)} .mpant .mda-tabs:not(.mpa-evt) button+button::before,.mpant .mpa-zs button+button::before{content:"";position:absolute;left:-3.5px;top:12px;bottom:12px;width:1px;background:var(--line)} .mpant .mda-tabs:not(.mpa-evt) button[aria-pressed="true"]::before,.mpant .mda-tabs:not(.mpa-evt) button[aria-pressed="true"]+button::before,.mpant .mpa-zs button[aria-pressed="true"]::before,.mpant .mpa-zs button[aria-pressed="true"]+button::before{opacity:0} .mpant .mda-tabs:not(.mpa-evt) button[aria-pressed="true"],.mpant .mpa-zs button[aria-pressed="true"]{color:var(--tx)} @media (max-width:360px){.mpant .mda-tabs:not(.mpa-evt) button,.mpant .mpa-zs button{font-size:11.5px;padding:4px 1px}.mpant .mda-tabs:not(.mpa-evt),.mpant .mpa-zs{gap:4px}.mpant .mda-tabs:not(.mpa-evt) button+button::before,.mpant .mpa-zs button+button::before{left:-2.5px}} .mpant .mda-pg .mda-nd{display:block;padding:7px 8px 6px;min-height:56px;border-radius:12px;border:1px dashed var(--line);opacity:.6;text-align:left} /* MEDIDAS IGUAL QUE LA APP: fin */';document.head.appendChild(st);})();
+/* ---------- v3 · Evaluación con lo de la app y de Mi panel (19 dic 2026) ----------
+   Ricky: «los gráficos de la evolución … tienen que ser iguales» y «quiero que la aplicación del panel de entrenador tenga los
+   mismos estilos y colores que la aplicación de mi cliente y que el monitor». Del panel de antropometría queda sólo el orden:
+   4 tarjetas a la vista y 5 plegables. Lo de adentro es la app (antVista: tarjetas an-t, «Tu forma corporal», «Dónde está tu
+   grasa» sin silueta, «Indicadores de salud», pliegues y perímetros con sus filas que se abren) y el gráfico es el de Mi panel
+   (ejLinea: el del detalle de un ejercicio y Carga de trabajo, con gbEfecto y gbSel), en una sola tarjeta con pestañas. */
+var EV_TK=[['pmg','Grasa corporal','%',true,false],['muscular','Masa muscular','kg',false,true],['cintura','Cintura','cm',true,false],['s6','Suma de 6 pliegues','mm',true,false]];   /* 19 dic 2026 · sin Peso, con Σ6 (Ricky) */
+var EV_MET=['pmg','muscular','masa','cintura','s6'];
+/* el gráfico de Mi panel (ejLinea) con los nombres de una evaluación en vez de una semana */
+function ejG(vals,labs,tit,col,uni,mejor,nom,key){var h=ejLinea(vals,labs,col,uni,[],null,tit,{mejor:mejor});
+ return h.replace(/data-gb="[^"]*"/,'data-gb="'+antEsc(key)+'"').split('Peso por semana').join(antEsc(nom)).split('recorrés las semanas').join('recorrés las mediciones').split('ver cada semana').join('ver cada medición');}
+function evMets(ant){var M=EV_MET.map(function(k){return ANT_MET.filter(function(m){return m[0]===k;})[0];}).filter(function(m){return m&&antSerie(ant,m[0]).length>1;}),sc=!M.some(function(m){return m[0]==='cintura';});return M.filter(function(m){return m[0]!=='masa'||sc;});}   /* 19 dic 2026 · Peso sólo si no hay cintura */
+function evDest(ant,k){var md=k==='masa'||k==='cintura';if(md&&puedeMed(k,2))return 'med';if(evMets(ant).some(function(m){return m[0]===k;}))return 'evo';if(md&&puedeMed(k,1))return 'med';return '';}
+function evaHTML(c,ant,seg,fem){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null,ct=antCtlUlt(ant),C=(ant.ctl||[]);fem=!!fem||ant.sexo==='F';
+ var s=seg+'<p class="sub mpa-hp">'+(n>1?n+' evaluaciones · la última el '+antFecha(ul.fecha):'Evaluación del '+antFecha(ul.fecha))+(ct?' · control el '+antFecha(ct.fecha):'')+'</p>';
+ /* 1 · las cuatro tarjetas (las de la app: an-t), siempre a la vista; tocarlas lleva a su gráfico */
+ var TK=EV_TK.filter(function(t){return antNum(antVal(d,t[0]));});
+ if(TK.length)s+='<section class="card an-hero mpa-top"><span class="lbl">'+(pr?'Evaluación del '+antFecha(ul.fecha)+' · comparada con la del '+antFecha(pr.fecha):'Evaluación del '+antFecha(ul.fecha))+'</span><div class="an-t3 an-t2">'+
+  TK.map(function(t){var v=antVal(d,t[0]),pv=pd?antVal(pd,t[0]):null,de=evDest(ant,t[0]),tag=de?'button':'div',sub=antNum(pv)?'antes '+antF(pv)+' '+t[2]:'primera evaluación';
+   return '<'+tag+' class="an-t'+(de?' mpa-ir':'')+'" data-evk="'+t[0]+'"'+(de?' type="button" data-evir="'+t[0]+'" data-evd="'+de+'" aria-label="'+antEsc(t[1])+': '+antF(v)+' '+t[2]+'. Ver su gráfico"':'')+'><span class="an-tl">'+t[1]+'</span><b class="an-tv" data-evcu="'+(Math.round(v*10)/10)+'">'+antF(v)+'<small>'+t[2]+'</small></b><span class="an-ts">'+sub+'</span>'+(antNum(pv)?antChip(v,pv,1,t[3],t[4]):'')+'</'+tag+'>';}).join('')+'</div></section>';
+ var R=[];
+ /* 2 · Evolución: un solo gráfico, con pestañas como Medidas */
+ var M=evMets(ant);
+ if(M.length){var m=M.filter(function(x){return x[0]===ST.met;})[0]||M[0],SP=antSerie(ant,m[0]),col=m[2]==='mm'?'var(--cya)':'var(--a1)',F=E.map(function(e){return e.fecha;}).concat(C.map(function(e){return e.fecha;})).sort();
+  R.push(plegable('mpa-ev-evo','Evolución',E.length+(E.length===1?' evaluación':' evaluaciones')+(C.length?' y '+C.length+(C.length===1?' control':' controles'):'')+' · '+antFecha(F[0])+' → '+antFecha(F[F.length-1]),
+   '<div class="seg mda-tabs mpa-evt" role="tablist" aria-label="Qué medida ver">'+M.map(function(x){return '<button type="button" role="tab" data-ant="met:'+x[0]+'" aria-pressed="'+(x===m)+'" aria-selected="'+(x===m)+'">'+(x[0]==='s6'?'Σ6':x[1])+'</button>';}).join('')+'</div>'+
+   '<div class="mpa-evg" data-evg="'+m[0]+'">'+ejG(SP.map(function(e){return Math.round(antVal(e.d,m[0])*10)/10;}),SP.map(function(e){return antFecha(e.fecha,false);}),SP.map(antTitP),col,m[2],m[4]?'baja':m[5]?'sube':'',m[6]+' por evaluación','ev|'+ST.cid+'|'+m[0])+'</div>'+
+   (C.length?'<p class="sub mpa-evn">Los controles de pliegues suman sólo la Σ6.</p>':'')));}
+ /* 3 · Forma corporal (la de la app) */
+ if(antNum(d.endo)&&antNum(d.meso)&&antNum(d.ecto))R.push(plegable('mpa-ev-forma','Forma corporal',antF(d.endo,1)+' – '+antF(d.meso,1)+' – '+antF(d.ecto,1),
+  '<div class="mpa-fc">'+antSoma(d,pd)+'<div class="an-c3">'+[['endo','Grasa'],['meso','Músculo'],['ecto','Linealidad']].map(function(k){return '<div><b style="color:'+ANT_COL[k[0]]+'">'+antF(d[k[0]],1)+'</b><span>'+k[1]+'</span><small>'+antNivel(d[k[0]])+(pd&&antNum(pd[k[0]])?' · antes '+antF(pd[k[0]],1):'')+'</small></div>';}).join('')+'</div>'+
+  '<p class="an-txt">'+antSomaTxt(d)+(pd?' El punto vacío es tu evaluación anterior.':'')+'</p></div>'));
+ /* 4 · Dónde está la grasa (las barras de la app, sin la silueta; Grasa | Músculo como en la app) */
+ var hayAd=antNum(d.ad_sup)||antNum(d.ad_cen)||antNum(d.ad_inf),hayMu=antNum(d.mu_brazo)||antNum(d.mu_muslo)||antNum(d.mu_pierna);
+ if(hayAd||hayMu){var md=ST.sil==='mu'&&hayMu?'mu':'ad';if(!hayAd&&hayMu)md='mu';
+  var IT=md==='mu'?[['mu_brazo','Brazos'],['mu_muslo','Muslos'],['mu_pierna','Piernas']]:[['ad_sup','Brazos y espalda'],['ad_cen','Abdomen y cintura'],['ad_inf','Muslos y piernas']],colb=md==='mu'?ANT_COL.meso:ANT_COL.endo;
+  var I0=(hayAd?[['ad_sup','brazos y espalda'],['ad_cen','abdomen y cintura'],['ad_inf','muslos y piernas']]:[['mu_brazo','brazos'],['mu_muslo','muslos'],['mu_pierna','piernas']]).filter(function(x){return antNum(d[x[0]]);}),mx=I0[0];I0.forEach(function(x){if(d[x[0]]>d[mx[0]])mx=x;});
+  R.push(plegable('mpa-ev-dist','Dónde está la grasa',(hayAd?'más en ':'músculo: más en ')+mx[1]+' · '+antF(d[mx[0]],0)+' %',
+   (hayAd&&hayMu?'<div class="seg an-seg2" role="tablist">'+[['ad','Grasa'],['mu','Músculo']].map(function(t){return '<button type="button" data-ant="sil:'+t[0]+'" aria-pressed="'+(md===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>':'')+
+   '<div class="an-bars mpa-bars" data-evm="'+md+'">'+IT.map(function(x){var v=d[x[0]];if(!antNum(v))return '';return '<div class="an-b"><div class="an-bh"><span>'+x[1]+'</span><b>'+antF(v,0)+' %</b></div><div class="an-bb"><i style="width:'+Math.max(0,Math.min(100,v||0)).toFixed(1)+'%;background:'+colb+'"></i></div>'+(pd&&antNum(pd[x[0]])?'<small>antes '+antF(pd[x[0]],0)+' %</small>':'')+'</div>';}).join('')+'</div>'));}
+ /* 5 · Salud («Indicadores de salud» de la app) */
+ var SL=ANT_SAL.filter(function(x){return antNum(d[x[0]]);});
+ if(SL.length){var st=SL.map(function(x){return (ul.st||{})[x[0]];}).filter(Boolean),ok=st.filter(function(x){return x==='ok';}).length;
+  R.push(plegable('mpa-ev-salud','Salud',st.length?'<span class="'+(ok<st.length?'wa':'ok')+'">'+ok+' de '+st.length+' dentro del rango</span>':SL.length+' indicadores',
+   '<div class="an-sal">'+SL.map(function(x){var S=ANT_ST[(ul.st||{})[x[0]]];
+    return '<div class="an-sr"><i style="background:'+(S?S[1]:'var(--tx4)')+'"></i><span><b>'+x[1]+'</b><span class="s">'+x[3]+(antRangoTxt((ul.r||{})[x[0]])?' · '+antEsc(antRangoTxt(ul.r[x[0]])):'')+'</span></span><span class="an-sv"><b>'+antF(d[x[0]],x[2])+'</b>'+(S?'<small style="color:'+S[1]+'">'+S[0]+'</small>':'')+'</span></div>';}).join('')+'</div>'));}
+ /* 6 · Pliegues y perímetros: la Σ6 grande (como el número de Medidas), el control más nuevo en una línea, y Pliegues | Perímetros
+    con el .seg de la app («Evaluación | Medidas») y debajo las filas de la app (nombre, valor, chip; se abren con su gráfico) */
+ var pl=antFilas(ANT_PL,d,pd,'mm',true,true)+(antNum(d.s8)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s8"><span><b>Suma de 8 pliegues</b></span><b class="an-v">'+antF(d.s8)+' <small>mm</small></b>'+(pd?antChip(d.s8,pd.s8,1,true)||'<span></span>':'')+'</div>':''),pe=antFilas(ANT_PE.map(function(x){return x[0]==='brazo_flex'?[x[0],'Brazo contraído','flexionado y en tensión']:x;}),d,pd,'cm',false,true);
+ var di=antFilas(MPA_DI,d,pd,'cm',false,true);   /* 19 dic 2026 · + diámetros */
+ /* 19 dic 2026 · PROTOCOLO ISAK CON LO PRINCIPAL (Ricky: «lo primero que quiero que se vean son la sumatoria de los 6 pliegues y los
+    perímetros del muslo, de la pantorrilla, del brazo relajado y del brazo flexionado y contraído», «y luego todo el resto de la
+    antropometría», «quiero que haya un gráfico de la sumatoria de 6 pliegues también»). Arriba, siempre: la Σ6 grande con su chip,
+    el control y su gráfico (ejLinea, como Progreso) y las 4 filas de perímetros. Abajo, cerrado, «Ver todas las medidas»:
+    Masa corporal | Pliegues | Perímetros | Diámetros con todas las filas; la Σ6 sólo en Pliegues, como fila suma. Nada a la derecha del título. */
+ var ba=antFilas([['masa','Masa corporal']],d,pd,'kg',false,false)+antFilas(MPA_BA,d,pd,'cm',false,false),
+  s6f=antNum(d.s6)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s6"><span><b>Suma de 6 pliegues</b></span><b class="an-v">'+antF(d.s6)+' <small>mm</small></b>'+(pd?antChip(d.s6,pd.s6,1,true)||'<span></span>':'')+'</div>':'',
+  pc=antFilas(MPA_PC,d,pd,'cm',false,true),lp=antFilas(MPA_LP,d,pd,'cm',false,true);
+ if(pl||pe||di||ba||antNum(d.s6)){var ZS=[['ba','Masa corporal',ba],['pl','Pliegues',pl||s6f],['pe','Perímetros',pe||pc],['di','Diámetros',di]].filter(function(t){return t[2];}),
+  zz=ZS.some(function(t){return t[0]===ST.z;})?ST.z:ZS.some(function(t){return t[0]==='pl';})?'pl':ZS[0][0],h='',t2='';
+  if(antNum(d.s6)){var ds=pd&&antNum(pd.s6)?Math.round((d.s6-pd.s6)*10)/10:null,dc=ct&&antNum(ct.d.s6)?Math.round((ct.d.s6-d.s6)*10)/10:null;
+   h+='<div class="mpa-s6"><span class="lbl">Suma de 6 pliegues · grasa debajo de la piel</span><div class="mpa-s6n"><b class="mpa-s6b" data-evcu="'+d.s6+'">'+antF(d.s6)+'<small>mm</small></b>'+(ds!=null?antChip(d.s6,pd.s6,1,true)+'<span class="mpa-s6v">vs. '+antFecha(pr.fecha,false)+'</span>':'')+'</div>'+
+    (dc!=null?'<p class="mpa-s6c">Control del '+antFecha(ct.fecha,false)+': <b>'+antF(ct.d.s6)+' mm</b> '+antChip(ct.d.s6,d.s6,1,true)+'</p>':'')+'</div>';
+   h+='<div class="mpa-s6g">'+antVarGraf('s6').replace(/<p class="sub an-vl">[\s\S]*<\/p><\/div>$/,'</div>')+'</div>';}
+  if(lp)h+='<div class="lista an-ls mpa-lp"><span class="lbl">Perímetros principales · en centímetros</span>'+lp+'</div>';
+  if(ZS.length>1)t2+='<div class="seg mpa-zs" role="tablist" aria-label="Qué medidas ver">'+ZS.map(function(t){return '<button type="button" role="tab" data-ant="z:'+t[0]+'" aria-pressed="'+(zz===t[0])+'" aria-selected="'+(zz===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
+  t2+='<div class="lista an-ls mpa-zl" data-evz="'+zz+'"><span class="lbl">'+(zz==='ba'?'Masa corporal y medidas básicas':zz==='pl'?'Pliegues · en milímetros':zz==='di'?'Diámetros de los huesos · en centímetros':'Perímetros · en centímetros')+'</span>'+
+   (zz==='ba'?ba:zz==='pl'?(/data-anv="s8"/.test(pl)?pl.replace(/<div class="an-fl an-sum[^"]*" data-anv="s8"/,function(m){return s6f+m;}):pl+s6f):zz==='di'?di:pe+(pc?'<span class="lbl mpa-pcl">Perímetros corregidos · sin el pliegue</span>'+pc:''))+'</div>';
+  h+=plegable('mpa-ev-todas','Ver todas las medidas','',t2).replace('<div class="mpp','<div class="mpp mpa-todas');
+  R.push(plegable('mpa-ev-pl','Protocolo ISAK','',antTocables(h,E.concat(C))));}
+ return s+(R.length?'<div class="card mpp-card mcz mpa-ev">'+R.join('')+'</div>':'');}
+/* efectos: los números de las tarjetas suben desde 0 al entrar (una vez por ficha); al abrir un plegable, lo de adentro entra
+   escalonado (entrar, como la app) y las barras crecen otra vez; el gráfico entra cuando asoma (gbEfecto de Mi panel) */
+var EVCU={};
+function evCuenta(el){var fin=+el.getAttribute('data-evcu'),sm=el.querySelector('small'),u=sm?sm.outerHTML:'',h0=el.innerHTML,t0=null;if(!isFinite(fin)||!window.requestAnimationFrame)return;
+ function paso(t){if(t0==null)t0=t;var k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);if(!el.isConnected)return;if(k<1){el.innerHTML=antF(fin*e)+u;requestAnimationFrame(paso);}else el.innerHTML=h0;}
+ el.innerHTML=antF(0)+u;requestAnimationFrame(paso);}
+function evOtraVez(x){x.style.animation='none';void x.getBoundingClientRect();x.style.animation='';}
+function evAbre(w){if(menos())return;var c=w.querySelector('.mpp-in');if(!c)return;entrar(c.children);[].forEach.call(c.querySelectorAll('[data-evcu]'),evCuenta);[].forEach.call(c.querySelectorAll('.an-bb i,.an-sc .an-pt'),evOtraVez);}
+function hdh(){return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdh'))||64;}
+function quieto(fn){var y=-1,n=0,t=0;(function mira(){var z=window.pageYOffset||0;if(z===y)n++;else{n=0;y=z;}if(n>=2||t>24)fn();else{t++;setTimeout(mira,70);}})();}
+function marcar(el){el.classList.remove('mpa-br');void el.offsetWidth;el.classList.add('mpa-br');clearTimeout(el._br);el._br=setTimeout(function(){el.classList.remove('mpa-br');},1700);}
+function evPost(v){var top=v.querySelector('.mpa-top');if(!top){EVCU={};return;}
+ var k0=ST.cid;if(!EVCU[k0]){EVCU[k0]=1;if(!menos())[].forEach.call(top.querySelectorAll('[data-evcu]'),evCuenta);}
+ if(ST.zfx){ST.zfx=false;var zl=v.querySelector('.mpa-zl');if(zl&&!menos())entrar(zl.children);}
+ if(ST.irEv){var k=ST.irEv;ST.irEv=null;var w=v.querySelector('.mpa-ev [data-pk="mpa-ev-evo"]');if(!w)return;
+  if(!w.classList.contains('ab')){var hb=w.querySelector('.mpp-h');if(hb)hb.click();}
+  setTimeout(function(){var g=w.querySelector('.gbw'),tb=w.querySelector('.mpa-evt')||g;if(!g)return;var y=tb.getBoundingClientRect().top+(window.pageYOffset||0)-hdh()-10;
+   try{window.scrollTo({top:Math.max(0,y),behavior:menos()?'auto':'smooth'});}catch(e){window.scrollTo(0,Math.max(0,y));}
+   marcar(g);quieto(function(){if(!g.isConnected)return;try{g.focus({preventScroll:true});}catch(e){}gbSel(g,g.querySelectorAll('.gbb').length-1);});},40);}}
+function irEv(k,de){if(de==='med'){irMed(k);return;}if(de!=='evo')return;ST.met=k;ST.irEv=k;try{render();}catch(e){}}
+document.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.closest)return;
+ var b=t.closest('.mpant [data-evir]');if(b){ev.preventDefault();irEv(b.getAttribute('data-evir'),b.getAttribute('data-evd'));return;}
+ var h=t.closest('.mpant .mpa-ev .mpp-h');if(h){var w=h.parentNode;setTimeout(function(){if(w.classList.contains('ab'))evAbre(w);},0);}});
+/* la sección: c = el cliente, p = su ficha de Mi panel (o null), fem, nom = su nombre (ya escapado), mot = por qué la app no la ve */
+function html(c,p,fem,nom,mot){ST.gn=0;MDAGn=0;   /* 20 dic 2026 · MEDIDAS REAL ARREGLOS: los ids del gráfico iguales en cada vuelta (si no, render() repinta la ficha) */
+ if(ST.cid!==c.id){ST.cid=c.id;ST.tab=null;ST.sel=null;ST.t=null;ST.fx=true;ENTRA=c.id+'|'+ST.vista+'|'+(+new Date());}
+ var ant=p&&p.evs&&p.evs.length?antCli(p):null,T=medT(c.medidas);ST.ant=ant;ST.T=T;
+ var vis=ant?(ST.vista==='med'?'med':'ev'):'med',seg=ant?antSeg(vis):'';
+ seg='<p class="mpa-asi">'+(vis==='ev'?'Evaluación ISAK'+(mot?' · '+nom+' todavía no la ve en su app':''):'Así lo ve '+nom+' en su app.')+'</p>'+seg;
+ return '<div class="mpant">'+(vis==='ev'?evaHTML(c,ant,seg,fem):medVista(T,seg))+'</div>';}
+return {html:html,post:post,cli:antCli,puedeMed:puedeMed,irMed:irMed,irEv:irEv};
+})();
+/* lo del entrenador, al final y plegado (las mismas filas de antes: mcEnv, plegable, mcz; nada de esto va a la app) */
+function mpaProfe(c,p){var s='',i0,nm=esc(nom1(c.nombre));
+ if(p&&p.evs&&p.evs.length){var E=p.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null;
+  /* todas las variables, con Z (como en antHTML) */
+  var RES={basicas:function(){return antNum(d.masa)?'peso '+antF(d.masa)+' kg':'';},pliegues:function(){return antNum(d.s6)?'Σ6 '+antF(d.s6)+' mm':'';},perimetros:function(){return antNum(d.cintura)?'cintura '+antF(d.cintura)+' cm':'';},
+   composicion:function(){return antNum(d.mg)?'grasa '+antF(d.mg)+' kg':'';},diametros:function(){return '';},corregidos:function(){return '';}};
+  /* 18 dic · v2 (Ricky: «es mucha información… simplificá»): «Todas las variables» va adentro de «Para revisar» */
+  var vars='<div class="card mpa-c mpp-card">'+Object.keys(ANT_G).map(function(g){var G=ANT_G[g],R=G[2].filter(function(x){return antNum(d[x[0]]);});if(!R.length)return '';
+   var nx=R.filter(function(x){var z=d[x[0]+'_z'];return antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4);}).length,r=RES[g]?RES[g]():'';
+   var R2=R.slice();if(g==='pliegues'){if(antNum(d.s6))R2.push(['s6','Σ6 pliegues','mm']);if(antNum(d.s8))R2.push(['s8','Σ8 pliegues','mm']);}
+   var nc=pd?4:3,tab='<table class="t mpa-t"><thead><tr><th>Variable</th><th>'+antFe(ul.fecha,{day:'numeric',month:'short'})+'</th><th>Z</th>'+(pd?'<th>Cambio</th>':'')+'</tr></thead><tbody>'+R2.map(function(x){var z=d[x[0]+'_z'],ex=antNum(z)&&Math.abs(z)>=(G[1]==='corregido'?8:4),toca=E.some(function(e){return antNum(e.d[x[0]]);}),id='mv-'+esc(c.id)+'-'+x[0];
+     return '<tr class="'+(toca?'mpv-f':'')+(/^s[68]$/.test(x[0])?' mpv-sum':'')+'"'+(toca?' data-mv="'+x[0]+'" data-mvc="'+esc(c.id)+'" data-mvg="'+G[1]+'"':'')+'><td>'+(toca?'<button type="button" class="mpv-b" aria-expanded="false" aria-controls="'+id+'"><span>'+esc(x[1])+'</span><svg class="mpv-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>':esc(x[1]))+'</td><td><b class="num">'+antF(d[x[0]],x[2]==='kg'?2:1)+'</b></td><td class="num '+(ex?'no':'muted')+'">'+antZ(z)+'</td>'+(pd?'<td>'+antDif(d[x[0]],pd[x[0]],1,G[1]==='pliegue'||x[0]==='cintura',G[1]==='corregido')+'</td>':'')+'</tr>'+
+      (toca?'<tr class="mpv-x"><td colspan="'+nc+'" class="mpv-td"><div class="mpv-c" id="'+id+'" role="region" inert><div class="mpv-in"></div></div></td></tr>':'');}).join('')+'</tbody></table>';
+   return plegable('ant-g-'+g,G[0].replace(/ \(.*\)$/,''),R.length+' medida'+(R.length===1?'':'s')+(r?' · '+r:'')+(nx?' · <b class="no">'+nx+' Z extrema'+(nx>1?'s':'')+'</b>':''),tab);}).join('')+'</div>';
+  /* 20 dic 2026 · CONTROL Y PROGRESO DE VUELTA (Ricky: «La quiero de vuelta»): el control de pliegues (o la toma de Seguimiento) más nuevo
+     que la ISAK, frente a ella, en su fila plegable de siempre (como en antHTML) */
+  var ct=antCtl(p,c);i0=s.length;if(ct){s+=antCtlHTML(ct,ul);s=mcEnv(s,i0,'ctl',c.id,ct.toma?'Toma de Seguimiento':'Control de pliegues',mcCtlRes(ct,ul));}
+  var q=antRevisar(ul);i0=s.length;
+  s+='<div class="card mpa-c mpa-rev'+(q.length?' hay':'')+'"><div class="ch"><b>Para revisar en la próxima medición</b><span>'+(q.length?q.length+(q.length>1?' puntos':' punto'):'nada')+'</span></div>'+(q.length?'<ul>'+q.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul>':'<p class="muted" style="margin:6px 0 0;font-size:13px">Sin controles internos ni valores extremos.</p>')+'<p class="mpa-vt">Todas las variables · '+mcVarRes(d)+'</p>'+vars+'</div>';
+  s=mcEnv(s,i0,'rev',c.id,'Para revisar',(q.length?'<i class="mcpt" aria-hidden="true"></i><span class="wa">'+q.length+(q.length>1?' puntos':' punto')+'</span>':'nada')+' · todas las variables','mcsh'+(q.length?' mcal':''));
+  var dc=antDecir(d);i0=s.length;if(dc.length)s+='<div class="card mpa-c"><div class="ch"><div class="ixt"><b>Para decirle a '+nm+'</b>'+infoBtn('mp-adec-'+c.id,'Para decirle a '+nom1(c.nombre))+'</div></div>'+infoTxt('mp-adec-'+c.id,'<p class="mpix">Frases en lenguaje simple.</p>')+'<ul class="mpa-dec">'+dc.map(function(x){return '<li>'+esc(x)+'</li>';}).join('')+'</ul></div>';
+  s=mcEnv(s,i0,'dec',c.id,'Para decirle a '+nom1(c.nombre),dc.length+(dc.length>1?' puntos':' punto'),'mcsh mpix-pl',infoBtn('mp-adecf-'+c.id,'Para decirle a '+nom1(c.nombre))+infoTxt('mp-adecf-'+c.id,'<p class="mpix">Frases en lenguaje simple.</p>'));
+  /* 18 dic · v2: el control de pliegues va en «Pliegues y perímetros» de la ficha */
+  s+=medTomasISAK(c);}
+ else if(tomas(c).length){var T=tomas(c),F=(c.medidas||{}).fechas||[];s+='<div class="medti">'+plegable('med-t-'+c.id,'Tomas anotadas',T.length+(T.length===1?' toma':' tomas')+' · última '+fFecha(fechaL(F[T[T.length-1]]),{day:'numeric',month:'short'}),medidasHTML0(c))+'</div>';}
+ var pg=p&&p.evs&&p.evs.length?antProgHTML(c,p):'';   /* 20 dic 2026 · CONTROL Y PROGRESO DE VUELTA: el Progreso (fichas ISAK + tomas del Seguimiento), abierto, arriba de las filas */
+ return '<div class="mpa-pro"><div class="sh"><h2>Para vos</h2><span>'+nm+' no lo ve</span></div>'+pg+(s?'<div class="card mpp-card mcz">'+s+'</div>':'')+medBtn(c)+'</div>';}
+/* la sección «Medidas» de la ficha */
+function mpaMedidas(c){var p=antDe(c),nm=esc(nom1(c.nombre)),s='',mot=p?(p.motivo||(p.por==='resp'?'parecido':'')):'',fem=(p&&p.sexo==='F')||/^f/i.test((c.datos||{}).sexo||'');
+ if(mot)s+='<div class="aviso">'+(mot==='sexo'?'El sexo de la ficha («'+esc(p.nombre)+'») no coincide con el de '+nm+'. '+nm+' no la ve en su app hasta que lo revises.':
+  mot==='marca'?'La ficha «'+esc(p.nombre)+'» tiene el mismo nombre pero no está marcada como cliente. '+nm+' no la ve en su app hasta que la marques (o pongas su id) en marcas.json.':
+  'Ficha ligada por un nombre parecido («'+esc(p.nombre)+'»). '+nm+' no la ve en su app hasta que el nombre sea igual o pongas su id en marcas.json.')+'</div>';
+ if(p||tomas(c).length)s+=MPA.html(c,p,fem,nm,mot);
+ return s+mpaProfe(c,p);}
+
 function medidasHTML(c){var a=antHTML(c);if(!a)return medidasHTML0(c);return a;}   /* 15 dic 2026 · medidas corta: «Tomas anotadas» va en la tarjeta de filas */
 /* ================= 14 dic 2026 · ANOTAR MEDIDAS desde Mi panel =================
    Ricky: «quiero que se puedan agregar medidas antropométricas en la app». Botón «Anotar medidas» en la ficha → hoja con la
@@ -3836,7 +4397,10 @@ function semana(cx,r,lun){ if(!Array.isArray(r)||!rige(cx,lun)) return r; return
 
 /* ---------- nombres y grupos ---------- */
 /* el nombre visible de un ejercicio: TODAS las pantallas de progreso lo sacan de acá */
-function nombreEj(n){ return n; }
+/* 20 dic 2026 · revisión diaria: «Aductores en maquina» (así viene de la Base) se muestra «Aductores en máquina». Sólo al mostrar:
+   las búsquedas y las claves siguen con el nombre guardado (nrm ya ignora las tildes). */
+function tildesEj(n){ if(n==null) return n; return String(n).replace(/(^|[^A-Za-z\u00C0-\u017F])([Mm])aquina(s?)(?![A-Za-z\u00C0-\u017F])/g,function(x,a,m,s){ return a+m+'\u00e1quina'+s; }); }
+function nombreEj(n){ return tildesEj(n); }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
 function musculo(n){ n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
@@ -4066,6 +4630,7 @@ function constancia(cx,Y,K){ K=K||{}; var D=K.D||diasAnio(cx,Y),R=K.R||rachasAni
   var i0=-1; for(var q=0;q<S.length;q++) if(S[q].pl>0){ i0=q; break; }
   var cerr=S.filter(function(s,i){ return s.cerrada&&s.m.getFullYear()<=Y&&i0>=0&&i>=i0; }),prom=cerr.length?cerr.reduce(function(a,s){ return a+s.he; },0)/cerr.length:0;
   return {Y:Y,D:D,R:R,A:A,B:B,S:S,i0:i0,cerr:cerr,prom:prom,ptos:Math.round((A.p-B.p)*100),racha:R.actual?R.actual.b-R.actual.a+1:0,mejor:R.best?R.best.b-R.best.a+1:0}; }
+var CST_YA=0; /* 20 dic 2026 · último año mostrado en Constancia (para saber de qué lado desliza) */
 function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K),D=Q.D,R=Q.R,A=Q.A,B=Q.B,S=Q.S,prom=Q.prom,ptos=Q.ptos,r1C=function(v){ return Math.round(v*10)/10; };
   /* 5 dic 2026 (vista): sólo los semestres con algún día anotado o planificado (no descanso); en el año de hoy, el semestre de hoy siempre */
   var ALGO={ok:1,fa:1,au:1,pl:1,sm:1,hoy:1},SEMS=[[0,5],[6,11]].filter(function(r){ var fin=new Date(Y,r[1]+1,0);
@@ -4073,7 +4638,7 @@ function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K
    for(var d=new Date(Y,r[0],1);+d<=+fin;d.setDate(d.getDate()+1)){ var o=D[kd(d)]; if(o&&ALGO[o.e]) return true; } return false; });
   /* 7 dic 2026 · sin datos en el año, sin botón (i) ni racha plegada (como antes) */
   var xp=xpOn()&&SEMS.length>0,kc=xpK('cst',cx),hqn='Racha = semanas seguidas en las que hiciste todos los entrenamientos que te tocaban (o 3, si tenías más). La línea <b class="be">amarilla</b> marca tu mejor racha del año y la <b class="ra">celeste</b>, la actual.';
-  var s='<section class="card hm"><div class="ct">'+(xp?xpTit('<h3>Constancia</h3>',kc,'Constancia'):'<h3>Constancia</h3>')+'<div class="hmy">'+[Y0,Y0-1].map(function(y){ return '<button type="button" data-a="cstY" data-v="'+y+'" aria-pressed="'+(y===Y)+'">'+y+'</button>'; }).join('')+'</div></div>'+(xp?infoTxt(kc,'<p class="hqn">'+hqn+'</p>'):'');
+  var s='<section class="card hm"><div class="ct">'+(xp?xpTit('<h3>Constancia</h3>',kc,'Constancia'):'<h3>Constancia</h3>')+'<div class="hmy hmy2" role="group" aria-label="Año">'+(function(){ /* 20 dic 2026 · año con flechas al costado, deslizante */ var ant=Y>Y0-1?Y-1:0,sig=Y<Y0?Y+1:0,dir=(CST_YA&&CST_YA!==Y)?(Y<CST_YA?'iz':'de'):''; CST_YA=Y; function fl(v,lado,txt){ return v?'<button type="button" class="hmyf" data-a="cstY" data-v="'+v+'" aria-label="Ver '+v+'">'+txt+'</button>':'<button type="button" class="hmyf" disabled aria-hidden="true" tabindex="-1">'+txt+'</button>'; } var iz='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',de='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'; return fl(ant,'iz',iz)+'<span class="hmyv" aria-live="polite"><b'+(dir?' class="hmy-'+dir+'"':'')+'>'+Y+'</b></span>'+fl(sig,'de',de); })()+'</div></div>'+(xp?infoTxt(kc,'<p class="hqn">'+hqn+'</p>'):'');
   s+='<div class="hmt arr"><span class="lbl">Días entrenados en '+Y+'</span><div class="hmn"><b data-cu="'+A.he+'">'+A.he+'</b><span>de '+A.pl+'<small>planificados</small></span><em>'+Math.round(A.p*100)+' %<small>'+(B.pl?(ptos>=0?'+':'')+ptos+' vs '+(Y-1):'')+'</small></em></div></div>';
   if(!SEMS.length){ s+='<p class="sub">No hay entrenamientos anotados en '+Y+'.</p></section>'; return s; }
   SEMS.forEach(function(r){ var ini=new Date(Y,r[0],1),fin=new Date(Y,r[1]+1,0),m0=lunes(ini),cols=[]; for(var m=new Date(m0);+m<=+fin;m.setDate(m.getDate()+7)) cols.push(new Date(m));
@@ -4293,6 +4858,22 @@ function kilosHTML(cx,S,lab,K){ K=K||kilosSemanas(cx,S); lab=lab||K.map(function
    (xp?'':'<p class="mu" style="font-size:12px;margin:4px 0 0">'+karr+'</p>')+notaSin+'</section>'; }
 
 /* ---------- Récords: el criterio de «Último récord» (Tu día), para todos los ejercicios ---------- */
+/* 20 dic 2026 · idea de la revisión (Ricky: «Las dos»): «la vez pasada». vezPasada(cx, S?, hasta?) → {nrm(nombre): {p, r, u, b, f}}
+   de cada ejercicio hecho antes de hasta (por omisión cx.hoy; el día de hasta no cuenta): de su última sesión hecha, la serie más
+   pesada y con el mismo peso la de más reps (como fuerzaEj). p = el total con la barra (pesoV) o null si fue sin peso; r = reps o null;
+   u = kg | lb | pl; b = true si el ejercicio lleva barra (kg o lb); f = la fecha. S = semanas(cx) si no viene. */
+function vezPasada(cx,S,hasta){ S=S||semanas(cx); var h=new Date(hasta||cx.hoy),out={},H=hechosEj(cx,S); h=new Date(h.getFullYear(),h.getMonth(),h.getDate());
+  S.slice().sort(function(a,b){ return +b.m-+a.m; }).forEach(function(w){ var m=new Date(w.m);
+   (w.r||[]).map(function(d){ var i=esObj(d)?iDia(d.dia):-1; return i<0?null:{d:d,f:new Date(m.getFullYear(),m.getMonth(),m.getDate()+(i+6)%7)}; })
+    .filter(function(x){ return x&&+x.f<+h&&!x.d.libre&&hecho(x.d,w); }).sort(function(a,b){ return +b.f-+a.f; })
+    .forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!esObj(e)||!e.nombre) return; var k=nrm(e.nombre),o=null; if(!k||out[k]||!H[k]) return;
+     series(e).forEach(function(q){ var v=pesoV(q.peso,e),r=num(q.reps); if(v!=null&&!(v>0)) v=null; if(r!=null&&!(r>0)) r=null; if(v==null&&r==null) return;
+      if(!o||(v||0)>(o.p||0)||((v||0)===(o.p||0)&&(r||0)>(o.r||0))) o={p:v,r:r,u:v!=null?uni(q.peso):null}; });
+     if(o){ var B=barEj(e); o.b=o.p!=null&&o.u!=='pl'&&B.kg>0; o.f=x.f; out[k]=o; } }); }); });
+  return out; }
+/* el texto: «la vez pasada: 50 kg × 10», «… 6 placas × 12», «… 40 kg con barra × 8» (el total, como la lista del día), «… 8 reps» */
+function vezPasadaTxt(o){ if(!o) return ''; var t=o.p!=null?co(o.p)+' '+(o.u==='pl'?(o.p===1?'placa':'placas'):o.u)+(o.b?' con barra':'')+(o.r?' × '+o.r:''):(o.r?o.r+(o.r===1?' rep':' reps'):'');
+  return t?'la vez pasada: '+t:''; }
 function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],hoy=+cx.hoy,lun=+cx.lun,ord=0,H=hechosEj(cx,S);   /* 7 dic 2026 · sólo lo hecho */
   S.forEach(function(w){ var ds=(w.r||[]).filter(function(d){ return hecho(d,w); }).map(function(d){ return {d:d,f:fechaEnSem(w,d)}; }).filter(function(x){ return x.f&&+x.f<=hoy; }).sort(function(a,b){ return +a.f-+b.f; });
    ds.forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre||!H[nrm(e.nombre)]) return; var k=nrm(e.nombre),v=null,r=null,u='kg';
@@ -4324,7 +4905,7 @@ function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; i
   return '<section class="card prec"><div class="ct"><div>'+cab+'</div><span class="tdtro prtro" aria-hidden="true">'+TROFEO+'</span></div><div class="prl">'+filas+'</div>'+pie+'</section>'; }
 
 return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCrudas:semanasCrudas, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
-  nombreEj:nombreEj, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
+  nombreEj:nombreEj, tildesEj:tildesEj, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
@@ -4335,7 +4916,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   unidadV:unidadV, placasT:placasT, miles:miles,
   kgSerie:kgSerie, kgFilas:kgFilas, kgDia:kgDia, kilosSemanas:kilosSemanas, kilosAltura:kilosAltura, kilosAlturaVs:kilosAlturaVs, kilosHTML:kilosHTML,
   KG_TEND_ESTABLE:KG_TEND_ESTABLE, KG_TEND_MIN:KG_TEND_MIN, kilosTend:kilosTend, kilosI0:kilosI0, KG_HALO:KG_HALO,
-  records:records, ultimoRecord:ultimoRecord, recordsHTML:recordsHTML};
+  records:records, ultimoRecord:ultimoRecord, recordsHTML:recordsHTML, vezPasada:vezPasada, vezPasadaTxt:vezPasadaTxt};
 })();
 if(typeof module!=='undefined')module.exports=PROGCLI;
 /* </PROGRESO_CLI> */
@@ -5362,7 +5943,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
 
 /* ================= navegación ================= */
 function ruta(){var h=location.hash.replace(/^#\/?/,'');if(/^k=/.test(h))return {v:'conectar',a:[]};var p=h.split('/');return {v:p[0]||'',a:p.slice(1).map(decodeURIComponent)};}
-function render(){PGCM=null;render0();animarLineas();hdMedir();fEspia();pgxEfecto();gbEfecto();mxReabrir();}   /* constancia-efecto 7 dic 2026 */
+function render(){PGCM=null;render0();animarLineas();if(typeof MPA!=='undefined'&&MPA)MPA.post();hdMedir();fEspia();pgxEfecto();gbEfecto();mxReabrir();}   /* constancia-efecto 7 dic 2026 */
 /* 5 dic 2026 · alto del encabezado fijo (--hdh): la tira .gente se pega debajo y los saltos a un plegable no quedan tapados.
    html.desp = hay contenido debajo del encabezado (se vuelve opaco con su línea). */
 function hdMedir(){var h=document.querySelector('#v .hd');document.documentElement.style.setProperty('--hdh',(h?h.offsetHeight:0)+'px');}
