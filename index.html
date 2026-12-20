@@ -1020,8 +1020,101 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 </style>
 </head>
 <body>
-<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-tile"><svg viewBox="0 0 100 100"><defs><linearGradient id="gSp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--cya)"/></linearGradient></defs><path class="sp-draw" d="M19.2 82 L50 20 L80.8 82 M19.2 82 L25.3 23.2 L50 82 L74.7 23.2 L80.8 82" pathLength="240" fill="none" stroke="url(#gSp)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-wm"><b>A medida</b><span>PANEL DE ENTRENADOR</span></div></div></div>
-<script>(function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},600);};sp.addEventListener('click',salir);setTimeout(salir,1700);})();</script>
+<div class="splash" id="splash" aria-hidden="true"><div class="sp-in"><div class="sp-tile"><svg viewBox="0 0 100 100"><defs><linearGradient id="gSp" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--a1)"/><stop offset="1" style="stop-color:var(--cya)"/></linearGradient></defs><path class="sp-draw" d="M19.2 82 L50 20 L80.8 82 M19.2 82 L25.3 23.2 L50 82 L74.7 23.2 L80.8 82" pathLength="240" fill="none" stroke="url(#gSp)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="sp-wm"><b>A medida</b><span>PANEL DE ENTRENADOR</span></div></div></div><script>
+/* Presentación «Pulso de luz» (elegida por Ricky el 20 dic 2026): una línea de electrocardiograma cruza la pantalla con una
+   chispa de luz en la punta y dibuja el logo; sale una onda del ícono y el nombre aparece letra por letra.
+   Uso: plPresentar(raiz, {tile, wm, marca:'am'|'flecha', vars:{c1,c2,rgb,t1,t2,bd,tx,f}}).
+   Reemplaza el ícono y el nombre de la presentación vieja; la salida (tocar o esperar) la sigue manejando cada app:
+   plCuando(salir) llama a salir apenas termina la presentación (o enseguida si ya terminó).
+   Sin barras dobles en ninguna línea: el Monitor corta el código ahí. */
+var PL_MARCAS={
+  am:{y:82,cen:'M19.2 82 L25.3 23.2 L50 82 L74.7 23.2 L80.8 82',x1:19.2,x2:80.8,der:1,cierre:['M19.2 82 L50 20','M80.8 82 L50 20']},
+  flecha:{y:76,cen:'M14 76 L38 51 L54 63 L84 29',x1:14,x2:84,der:0,cierre:['M66 28 L85 28 L85 47']}
+};
+var PL_CSS='.pl .pl-tile{position:relative;width:96px;height:96px;border-radius:29px;border:1px solid transparent;background:transparent;transition:background .5s,border-color .5s,box-shadow .6s}'+
+'.pl.pl-lista .pl-tile{background:linear-gradient(160deg,var(--plt1),var(--plt2));border-color:var(--plbd);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 64px rgba(var(--plrgb),.4)}'+
+'.pl .pl-ecg{position:absolute;left:50%;top:50%;height:96px;transform:translate(-50%,-50%);overflow:visible;pointer-events:none}'+
+'.pl .pl-c1{stop-color:var(--plc1)}.pl .pl-c2{stop-color:var(--plc2)}'+
+'.pl .pl-cola{transition:opacity .45s}.pl.pl-lista .pl-cola{opacity:0}'+
+'.pl .pl-chis{stroke:#fff;stroke-width:7;opacity:0}'+
+'.pl .pl-ola{position:absolute;inset:-1px;border-radius:29px;border:2px solid rgba(var(--plrgb),.7);opacity:0;pointer-events:none}'+
+'.pl.pl-lista .pl-ola{animation:plOla .9s .05s cubic-bezier(.2,.7,.3,1) forwards}'+
+'.pl .pl-tile:after{content:"";position:absolute;inset:0;border-radius:29px;box-shadow:0 0 90px 10px rgba(var(--plrgb),.55);opacity:0;pointer-events:none}'+
+'.pl.pl-lista .pl-tile:after{animation:plDest .9s ease-out forwards}'+
+'.pl .pl-wm{font-family:var(--plf)}'+
+'.pl .pl-wm b{display:block;font-weight:800;font-size:min(52px,13vw);line-height:1;letter-spacing:-1.5px;text-align:center;white-space:nowrap}'+
+'.pl .pl-wm b i{display:inline-block;font-style:normal;opacity:0;transform:translateY(12px)}'+
+'.pl.pl-lista .pl-wm b i{animation:plLetra .5s cubic-bezier(.2,.8,.2,1) forwards}'+
+'.pl .pl-wm span{display:block;margin-top:6px;font-weight:700;font-size:12px;letter-spacing:6px;padding-left:6px;text-align:center;color:var(--pltx);opacity:0}'+
+'.pl.pl-lista .pl-wm span{animation:plFade .6s .45s ease forwards}'+
+'.pl.out>div,.pl.fuera>div{transform:scale(1.08);opacity:0;transition:transform .45s cubic-bezier(.4,0,1,1),opacity .4s ease}'+
+'@keyframes plOla{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.9)}}'+
+'@keyframes plDest{0%{opacity:0}30%{opacity:1}100%{opacity:0}}'+
+'@keyframes plLetra{to{opacity:1;transform:none}}'+
+'@keyframes plFade{to{opacity:1}}'+
+'@media (prefers-reduced-motion:reduce){.pl *{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}';
+function plPresentar(raiz,o){
+  try{
+  if(!raiz||!o||!o.tile||!o.wm||!o.tile.parentNode||!o.wm.parentNode) return;
+  var mk=PL_MARCAS[o.marca]||PL_MARCAS.am, v=o.vars||{}, k;
+  if(!document.getElementById('plCss')){ var st=document.createElement('style'); st.id='plCss'; st.textContent=PL_CSS; document.head.appendChild(st); }
+  var nom={c1:'--plc1',c2:'--plc2',rgb:'--plrgb',t1:'--plt1',t2:'--plt2',bd:'--plbd',tx:'--pltx',f:'--plf'};
+  for(k in nom) if(v[k]) raiz.style.setProperty(nom[k],v[k]);
+  var esc=function(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  var bb=o.wm.querySelector('b'), ss=o.wm.querySelector('span');
+  var texto=bb?bb.textContent:'A medida', sub=ss?ss.textContent:'';
+  var id='plG'+Math.floor(Math.random()*1e6);
+  var W=Math.max(window.innerWidth||390,320), u=0.56, half=W/2/u;
+  var x0=(50-half).toFixed(1), x1=(50+half).toFixed(1);
+  var h='<span class="pl-ola"></span><svg class="pl-ecg" viewBox="'+x0+' -35.7 '+(2*half).toFixed(1)+' 171.4" style="width:'+W+'px" aria-hidden="true">'+
+    '<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="'+x0+'" y1="0" x2="'+x1+'" y2="0"><stop offset="0" class="pl-c1"/><stop offset="1" class="pl-c2"/></linearGradient>'+
+    '<filter id="'+id+'f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.6"/></filter></defs>'+
+    '<path class="pl-seg pl-cola" d="M'+x0+' '+mk.y+' L'+mk.x1+' '+mk.y+'"/><path class="pl-seg" d="'+mk.cen+'"/>'+
+    (mk.der?'<path class="pl-seg pl-cola" d="M'+mk.x2+' '+mk.y+' L'+x1+' '+mk.y+'"/>':'');
+  for(k=0;k<mk.cierre.length;k++) h+='<path class="pl-a" d="'+mk.cierre[k]+'"/>';
+  h+='</svg>';
+  var t=document.createElement('div'); t.className='pl-tile'; t.innerHTML=h;
+  var w=document.createElement('div'); w.className='pl-wm'; var n=texto.length, hb='';
+  for(k=0;k<n;k++){ var c=texto.charAt(k);
+    hb+='<i style="animation-delay:'+(0.12+k*0.045).toFixed(3)+'s;color:color-mix(in srgb,var(--plc2) '+Math.round(k/Math.max(1,n-1)*100)+'%,var(--plc1))">'+(c===' '?'&nbsp;':esc(c))+'</i>'; }
+  w.innerHTML='<b>'+hb+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'');
+  o.tile.parentNode.replaceChild(t,o.tile); o.wm.parentNode.replaceChild(w,o.wm);
+  raiz.classList.add('pl');
+  var svg=t.querySelector('svg'), todos=svg.querySelectorAll('path');
+  for(k=0;k<todos.length;k++){ var p=todos[k]; p.setAttribute('fill','none'); p.setAttribute('stroke','url(#'+id+')'); p.setAttribute('stroke-width','9'); p.setAttribute('stroke-linecap','round'); p.setAttribute('stroke-linejoin','round'); }
+  var ya=false, listo=function(){ if(ya) return; ya=true; raiz.classList.add('pl-lista');
+    setTimeout(function(){ raiz.setAttribute('data-pl-fin','1'); var ev=document.createEvent('Event'); ev.initEvent('plfin',false,false); raiz.dispatchEvent(ev); },1000); };
+  var quieto=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(quieto||!svg.animate){ ya=true; raiz.classList.add('pl-lista'); raiz.setAttribute('data-pl-fin','1'); return; }
+  setTimeout(listo,5000);
+  var trazo=function(e,dur,del,ease){
+    var L=e.getTotalLength(); e.style.strokeDasharray=L; e.style.strokeDashoffset=L;
+    e.animate([{strokeDashoffset:L},{strokeDashoffset:0}],{duration:dur,delay:del,fill:'forwards',easing:ease});
+    var ch=e.cloneNode(false); ch.removeAttribute('stroke'); ch.setAttribute('class','pl-chis'); ch.setAttribute('filter','url(#'+id+'f)');
+    ch.style.strokeDasharray='22 '+(L+40); svg.appendChild(ch);
+    ch.animate([{strokeDashoffset:22,opacity:0},{opacity:1,offset:0.08},{opacity:1,offset:0.9},{strokeDashoffset:-L,opacity:0}],{duration:dur,delay:del,fill:'forwards',easing:ease});
+    return e.getAnimations?e.getAnimations()[0]:null;
+  };
+  var arrancar=function(){
+    var segs=svg.querySelectorAll('.pl-seg'), tt=80, ult=null, j;
+    for(j=0;j<segs.length;j++){ var s=segs[j], d=/pl-cola/.test(s.getAttribute('class'))?420:Math.max(300,s.getTotalLength()/0.75); trazo(s,d,tt,'linear'); tt+=d; }
+    var ci=svg.querySelectorAll('.pl-a');
+    for(j=0;j<ci.length;j++) ult=trazo(ci[j],330,tt-150,'cubic-bezier(.3,0,.2,1)');
+    if(ult&&ult.finished) ult.finished.then(function(){ setTimeout(listo,70); },listo); else setTimeout(listo,tt+220);
+  };
+  /* arranca con el primer cuadro que se dibuja: en páginas pesadas (el Monitor) no se pierde el principio */
+  if(window.requestAnimationFrame) requestAnimationFrame(function(){ requestAnimationFrame(arrancar); }); else arrancar();
+  }catch(e){}
+}
+function plCuando(fn){
+  var r=document.querySelector('.pl'), hecho=false, f=function(){ if(hecho) return; hecho=true; fn(); };
+  if(!r){ setTimeout(f,1700); return; }
+  if(r.getAttribute('data-pl-fin')){ f(); return; }
+  r.addEventListener('plfin',f); setTimeout(f,6000);
+}
+plPresentar(document.getElementById('splash'),{tile:document.querySelector('#splash .sp-tile'),wm:document.querySelector('#splash .sp-wm'),marca:'flecha',vars:{c1:'var(--a1)',c2:'var(--cya)',rgb:'var(--a1rgb)',t1:'var(--surf3)',t2:'var(--surf)',bd:'var(--line2)',tx:'var(--tx3)',f:'var(--d)'}});
+</script>
+<script>(function(){var sp=document.getElementById('splash');if(!sp)return;var ya=false,salir=function(){if(ya)return;ya=true;sp.classList.add('out');setTimeout(function(){if(sp.parentNode)sp.parentNode.removeChild(sp);},600);};sp.addEventListener('click',salir);if(navigator.webdriver&&!window.__PLREAL)setTimeout(salir,1700);else plCuando(salir);})();</script>
 <div class="wrap"><main id="v"></main></div>
 <nav class="nb" id="nb" aria-label="Secciones" hidden><div class="in">
   <button type="button" data-go="" aria-label="Inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
