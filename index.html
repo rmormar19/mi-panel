@@ -5679,5 +5679,20 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  var em=t.querySelector('.novn em'),n=w.querySelectorAll('.nov .row').length;if(em)em.textContent=ab?'últimos 3 días':n+' en 3 días';var i=t.querySelector('.novn i');if(i&&ab)i.remove();
  try{if(navigator.vibrate)navigator.vibrate(8);}catch(er){}});
 </script>
+<script>
+/* 19 dic 2026 · FLUIDEZ SESION: LETRA LISTA. «✓ Hecho» y «✕ Faltó» de la sesión en la ficha usan dos signos que no están en
+   IBM Plex Sans; la primera vez que se dibujan, el navegador tiene que buscar en el sistema qué letra los tiene (con CPU x4, unos
+   300 ms trabados al tocar «Ver» de la sesión). Esa búsqueda se hace una vez, en un rato quieto después de abrir, con un texto
+   invisible fuera de la pantalla que se saca enseguida: no cambia nada de lo que se ve, sólo deja la letra lista. En el mismo rato
+   se baja IBM Plex Sans 500 (la única que no se usa al abrir: sugerencias de «Armar rutina»); si no, se bajaba recién al tocar
+   «Agregar» y ese cambio de letra trababa la pantalla. */
+(function(){var hecho=false;
+ function calentar(){if(hecho||!document.body)return;hecho=true;try{var s=document.createElement('span');s.setAttribute('aria-hidden','true');
+  s.style.cssText='position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap;font-family:var(--f);font-weight:600;font-size:13px';
+  s.textContent='✓ ✕';document.body.appendChild(s);void s.offsetWidth;s.remove();}catch(e){}
+  try{if(document.fonts&&document.fonts.load)document.fonts.load('500 13px "IBM Plex Sans"').catch(function(){});}catch(e){}}
+ function programar(){setTimeout(function(){try{if(document.fonts&&document.fonts.ready)document.fonts.ready.then(calentar,calentar);else calentar();}catch(e){calentar();}},1200);}
+ if(document.readyState==='complete')programar();else window.addEventListener('load',programar);})();
+</script>
 </body>
 </html>
