@@ -860,6 +860,11 @@ tr.mpv-f.ab td{border-bottom-color:transparent}.mpv-g{max-width:100%}.mpv-l{marg
 .fidx button[aria-current="true"]{background:var(--grad);color:var(--ink);border-color:transparent}
 @media (max-width:374px){.fidx button{letter-spacing:-.3px}}
 @media (max-width:339px){.fidx{gap:3px;margin-left:-6px;margin-right:-6px}.fidx button{padding:0;letter-spacing:-.45px}}
+/* 20 dic 2026 · ANTROPOMETRIA SIN ISAK: con «Antropometría» las 5 cajas iguales cortaban la palabra. Ahora cada botón toma el ancho de
+   su palabra (nunca menos: min-width auto) y se reparten lo que sobra; sin «…». Mismas píldoras, mismo alto, misma letra. */
+.fidx{display:flex}.fidx button{flex:1 1 auto;min-width:auto;padding:0 4px;overflow:visible;text-overflow:clip}
+@media (max-width:374px){.fidx{gap:3px}.fidx button{padding:0 3px;font-size:12.5px}}
+@media (max-width:339px){.fidx button{padding:0 2px;font-size:12px}}
 #v .fsc{scroll-margin-top:calc(var(--hdh,0px) + 12px)}
 .fsh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:28px 2px 10px}
 .fsc:first-of-type .fsh{margin-top:14px}
@@ -1473,7 +1478,8 @@ V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);
    Los links viejos #/c/<id>/<pestaña> llevan a su sección o abren su plegable (FTAB; notas → sección Datos y «Notas anteriores»).
    Todo lo que se marca o corrige sale por los mismos caminos de siempre (data-est, data-sc, hest, hser, hsem, vuelta, bajaCli). */
 var FTAB={progreso:'f-prog',medidas:'f-ant',dieta:'f-die',datos:'f-dat',notas:'f-not',semanas:'f-sem'},FLZ={},FD={},FY={};
-var FSEC=[['semana','Semana'],['progreso','Progreso'],['medidas','Medidas'],['datos','Datos'],['cobro','Cobro']],FPLK=/^f-(sem|die|dat|not)$/,FIRK=null;
+/* 20 dic 2026 · ANTROPOMETRIA SIN ISAK: el índice dice «Antropometría» (Ricky); la clave sigue siendo 'medidas' (#/c/<id>/medidas, fs-medidas) */
+var FSEC=[['semana','Semana'],['progreso','Progreso'],['medidas','Antropometría'],['datos','Datos'],['cobro','Cobro']],FPLK=/^f-(sem|die|dat|not)$/,FIRK=null;
 function cabF(c,sub){return '<div class="hd hdf"><div class="hdr"><button type="button" class="ib" data-atras="1" aria-label="Volver">'+I.atr+'</button><div><h1>'+esc(c.nombre)+'</h1><p>'+sub+'</p></div></div>'+
  '<nav class="fidx" aria-label="Ir a una parte de la ficha">'+FSEC.map(function(x,k){return '<button type="button" data-fir="'+x[0]+'" aria-current="'+(k===0)+'">'+x[1]+'</button>';}).join('')+'</nav></div>';}
 function fSec(k,tit,der,pk){return '<section class="fsc'+(pk?' ab':'')+'" id="fs-'+k+'" data-fs="'+k+'"'+(pk?' data-pk="'+pk+'"':'')+' aria-labelledby="fst-'+k+'"><div class="fsh"><h2 id="fst-'+k+'">'+tit+'</h2>'+(der?'<span>'+der+'</span>':'')+'</div>';}
@@ -1505,7 +1511,7 @@ V.c=function(id,tab){var c=porId(id);if(!c)return cab('No encontrado')+'<div cla
  /* 2 · Progreso: las 4 pestañas de la app (PROGCLI), abiertas (5 dic 2026) */
  s+=fSec('progreso','Progreso','','f-prog')+'<div class="fsr"><span class="mpp-t"><small>'+pgcRes(c)+'</small></span></div>'+pgcHTML(c)+'</section>';
  /* 3 · Medidas: la evaluación ISAK y las tomas, como siempre (medidasHTML: lo demás ya viene plegado) */
- var aR=antRes(c);s+=fSec('medidas','Medidas','','f-ant')+(aR!=='Sin medidas'?'<div class="fsr"><span class="mpp-t"><small>'+aR+'</small></span></div>':'')+mpaMedidas(c)+'</section>';   /* 18 dic 2026 · medidas como la app */
+ var aR=antRes(c);s+=fSec('medidas','Antropometría','','f-ant')+(aR!=='Sin medidas'?'<div class="fsr"><span class="mpp-t"><small>'+aR+'</small></span></div>':'')+mpaMedidas(c)+'</section>';   /* 18 dic 2026 · medidas como la app */
  /* 4 · Datos y notas: la última nota y las molestias a la vista; lo demás plegado */
  var oU=nO?O[nO-1]:null,dP=(d.diasPauta||[]).slice().sort(function(a,b){return ((iDia(a)+6)%7)-((iDia(b)+6)%7);}).map(function(x){return D3[iDia(x)]||x;}).join(' ');
  s+=fSec('datos','Datos y notas',[d.edad!=null?d.edad+' años':'',c.inicio?'desde '+esc(c.inicio.split('-').reverse().slice(0,2).map(Number).join('/')):''].filter(Boolean).join(' · '));
@@ -3112,30 +3118,10 @@ function evaHTML(c,ant,seg,fem){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]
   R.push(plegable('mpa-ev-salud','Salud',st.length?'<span class="'+(ok<st.length?'wa':'ok')+'">'+ok+' de '+st.length+' dentro del rango</span>':SL.length+' indicadores',
    '<div class="an-sal">'+SL.map(function(x){var S=ANT_ST[(ul.st||{})[x[0]]];
     return '<div class="an-sr"><i style="background:'+(S?S[1]:'var(--tx4)')+'"></i><span><b>'+x[1]+'</b><span class="s">'+x[3]+(antRangoTxt((ul.r||{})[x[0]])?' · '+antEsc(antRangoTxt(ul.r[x[0]])):'')+'</span></span><span class="an-sv"><b>'+antF(d[x[0]],x[2])+'</b>'+(S?'<small style="color:'+S[1]+'">'+S[0]+'</small>':'')+'</span></div>';}).join('')+'</div>'));}
- /* 6 · Pliegues y perímetros: la Σ6 grande (como el número de Medidas), el control más nuevo en una línea, y Pliegues | Perímetros
-    con el .seg de la app («Evaluación | Medidas») y debajo las filas de la app (nombre, valor, chip; se abren con su gráfico) */
- var pl=antFilas(ANT_PL,d,pd,'mm',true,true)+(antNum(d.s8)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s8"><span><b>Suma de 8 pliegues</b></span><b class="an-v">'+antF(d.s8)+' <small>mm</small></b>'+(pd?antChip(d.s8,pd.s8,1,true)||'<span></span>':'')+'</div>':''),pe=antFilas(ANT_PE.map(function(x){return x[0]==='brazo_flex'?[x[0],'Brazo contraído','flexionado y en tensión']:x;}),d,pd,'cm',false,true);
- var di=antFilas(MPA_DI,d,pd,'cm',false,true);   /* 19 dic 2026 · + diámetros */
- /* 19 dic 2026 · PROTOCOLO ISAK CON LO PRINCIPAL (Ricky: «lo primero que quiero que se vean son la sumatoria de los 6 pliegues y los
-    perímetros del muslo, de la pantorrilla, del brazo relajado y del brazo flexionado y contraído», «y luego todo el resto de la
-    antropometría», «quiero que haya un gráfico de la sumatoria de 6 pliegues también»). Arriba, siempre: la Σ6 grande con su chip,
-    el control y su gráfico (ejLinea, como Progreso) y las 4 filas de perímetros. Abajo, cerrado, «Ver todas las medidas»:
-    Masa corporal | Pliegues | Perímetros | Diámetros con todas las filas; la Σ6 sólo en Pliegues, como fila suma. Nada a la derecha del título. */
- var ba=antFilas([['masa','Masa corporal']],d,pd,'kg',false,false)+antFilas(MPA_BA,d,pd,'cm',false,false),
-  s6f=antNum(d.s6)?'<div class="an-fl an-sum'+(pd?'':' uno')+'" data-anv="s6"><span><b>Suma de 6 pliegues</b></span><b class="an-v">'+antF(d.s6)+' <small>mm</small></b>'+(pd?antChip(d.s6,pd.s6,1,true)||'<span></span>':'')+'</div>':'',
-  pc=antFilas(MPA_PC,d,pd,'cm',false,true),lp=antFilas(MPA_LP,d,pd,'cm',false,true);
- if(pl||pe||di||ba||antNum(d.s6)){var ZS=[['ba','Masa corporal',ba],['pl','Pliegues',pl||s6f],['pe','Perímetros',pe||pc],['di','Diámetros',di]].filter(function(t){return t[2];}),
-  zz=ZS.some(function(t){return t[0]===ST.z;})?ST.z:ZS.some(function(t){return t[0]==='pl';})?'pl':ZS[0][0],h='',t2='';
-  if(antNum(d.s6)){var ds=pd&&antNum(pd.s6)?Math.round((d.s6-pd.s6)*10)/10:null,dc=ct&&antNum(ct.d.s6)?Math.round((ct.d.s6-d.s6)*10)/10:null;
-   h+='<div class="mpa-s6"><span class="lbl">Suma de 6 pliegues · grasa debajo de la piel</span><div class="mpa-s6n"><b class="mpa-s6b" data-evcu="'+d.s6+'">'+antF(d.s6)+'<small>mm</small></b>'+(ds!=null?antChip(d.s6,pd.s6,1,true)+'<span class="mpa-s6v">vs. '+antFecha(pr.fecha,false)+'</span>':'')+'</div>'+
-    (dc!=null?'<p class="mpa-s6c">Control del '+antFecha(ct.fecha,false)+': <b>'+antF(ct.d.s6)+' mm</b> '+antChip(ct.d.s6,d.s6,1,true)+'</p>':'')+'</div>';
-   h+='<div class="mpa-s6g">'+antVarGraf('s6').replace(/<p class="sub an-vl">[\s\S]*<\/p><\/div>$/,'</div>')+'</div>';}
-  if(lp)h+='<div class="lista an-ls mpa-lp"><span class="lbl">Perímetros principales · en centímetros</span>'+lp+'</div>';
-  if(ZS.length>1)t2+='<div class="seg mpa-zs" role="tablist" aria-label="Qué medidas ver">'+ZS.map(function(t){return '<button type="button" role="tab" data-ant="z:'+t[0]+'" aria-pressed="'+(zz===t[0])+'" aria-selected="'+(zz===t[0])+'">'+t[1]+'</button>';}).join('')+'</div>';
-  t2+='<div class="lista an-ls mpa-zl" data-evz="'+zz+'"><span class="lbl">'+(zz==='ba'?'Masa corporal y medidas básicas':zz==='pl'?'Pliegues · en milímetros':zz==='di'?'Diámetros de los huesos · en centímetros':'Perímetros · en centímetros')+'</span>'+
-   (zz==='ba'?ba:zz==='pl'?(/data-anv="s8"/.test(pl)?pl.replace(/<div class="an-fl an-sum[^"]*" data-anv="s8"/,function(m){return s6f+m;}):pl+s6f):zz==='di'?di:pe+(pc?'<span class="lbl mpa-pcl">Perímetros corregidos · sin el pliegue</span>'+pc:''))+'</div>';
-  h+=plegable('mpa-ev-todas','Ver todas las medidas','',t2).replace('<div class="mpp','<div class="mpp mpa-todas');
-  R.push(plegable('mpa-ev-pl','Protocolo ISAK','',antTocables(h,E.concat(C))));}
+ /* 20 dic 2026 · ANTROPOMETRIA SIN ISAK: sin el plegable «Protocolo ISAK» (Ricky: «quiero que las medidas haya un panel solo, y quiero
+    que se quede el que esta al lado de "Evaluacion", lo que dice "Protocolo ISAK" eliminalo»). Las medidas están sólo en el panel
+    «Medidas» (Masa corporal | Pliegues | Perímetros | Diámetros). */
+
  return s+(R.length?'<div class="card mpp-card mcz mpa-ev">'+R.join('')+'</div>':'');}
 /* efectos: los números de las tarjetas suben desde 0 al entrar (una vez por ficha); al abrir un plegable, lo de adentro entra
    escalonado (entrar, como la app) y las barras crecen otra vez; el gráfico entra cuando asoma (gbEfecto de Mi panel) */
