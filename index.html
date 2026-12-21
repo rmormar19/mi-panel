@@ -2708,8 +2708,10 @@ function medT(m){if(!m||!m.fechas||!m.fechas.length||!m.filas)return null;
  var col=m.fechas.map(function(_,i){return F.some(function(f){return f.v[i]!=null;});}),idx=[];col.forEach(function(ok,i){if(ok)idx.push(i);});
  if(!idx.length)return null;
  var mm=mdaSeis(F),sum=idx.map(function(i){if(mm.length!==6||!mm.every(function(f){return f.v[i]!=null;}))return null;return Math.round(mm.reduce(function(a,f){return a+f.v[i];},0)*10)/10;});
- var ult=idx[idx.length-1],prox=new Date(String(m.fechas[ult]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
- return {F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:6,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,n:idx.length,ult:fCorta(m.fechas[ult])};}
+ /* 21 dic 2026 · la próxima toma cuenta desde la última toma con pliegues, no desde un peso anotado (igual que la app y el Monitor) */
+ var ult=idx[idx.length-1];for(var q=idx.length-1;q>=0;q--){if(F.some(function(f){return f.u==='mm'&&f.v[idx[q]]!=null;})){ult=idx[q];break;}}
+ var prox=new Date(String(m.fechas[ult]).slice(0,10)+'T12:00:00');prox.setDate(prox.getDate()+28);
+ return {F:F,idx:idx,fechas:m.fechas,sum:sum,nPl:6,S6:mm.map(function(f){return f.n;}),prox:fCorta(prox.toISOString()),proxD:prox,ultT:ult,n:idx.length,ult:fCorta(m.fechas[ult])};}
 
 /* ================= de acá en adelante, el código de la app ================= */
 /* ---------- utilidades ---------- */
