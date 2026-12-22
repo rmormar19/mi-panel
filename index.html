@@ -1398,7 +1398,9 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
  var vjHoy=semVieja()?[]:L.filter(function(c){return enViaje(c,new Date());});
  s+='<div class="card hoyc">'+(vjHoy.length?'<div class="vjl">'+vjHoy.map(function(c){return '<button type="button" data-go="c/'+esc(c.id)+'"><b>'+esc(nom1(c.nombre))+'</b> · '+esc(viajeTxt(c))+'</button>';}).join('')+'</div>':'')+'<div class="hoyl">'+(hoyS.length?hoyS.map(function(x,i){var e=x.s.e;return filaCli(x.c,esc(gTxt(x.s.d.grupo))+(ausente(x.c)?' · '+ESTADO[x.c.estado.e][0].toLowerCase():'')+esc(faltaMotTx(x.s)),'<span class="chip '+ESCH[e]+'">'+estTx(x.s,1)+'</span>').replace('class="row"','class="row'+(i===sigI?' sig':'')+'"').replace('<span class="ini"','<span class="hr num">'+(x.h||'—')+'</span><span class="ini"');}).join(''):'<div class="vacio">'+(semVieja()?'Actualizá para ver las sesiones de esta semana.':'Nadie entrena hoy.')+'</div>')+'</div></div>';
  /* 14 nov 2026 · Novedades: lo último que anotaron tus clientes en la app (peso, notas, sesiones…), aunque el Monitor esté cerrado */
- var NV=((D&&D.nov)||[]).filter(function(x){return porId(x.cid);}).slice(-6).reverse();
+ var NV=((D&&D.nov)||[]).filter(function(x){return porId(x.cid);}).slice(-6).reverse(),NA=antsMP();
+ /* 21 dic 2026 · y lo que espera una decisión de Ricky con las tomas de Antropo (lo arma el puente): hasta que lo resuelve o lo descarta */
+ if(NA.length)NV=NV.concat(NA).sort(function(a,b){return +new Date(b.t)-+new Date(a.t);});
  /* 15 nov 2026 · Ricky: «las novedades, con un deslizante para poder verlas o minimizarlas». Se abre y se cierra con el
     título (queda como lo dejaste) y, cerradas, dicen cuántas hay y cuántas son nuevas desde la última vez que las abriste. */
  /* 2 dic 2026 · arrancan SIEMPRE plegadas (una sola línea), así el Inicio entra en una pantalla. Abrirlas vale mientras estás
@@ -1406,7 +1408,7 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
     plegadas en mp-nov-ab («0» = plegadas, cualquier otro = abiertas): ya no se usa y se borra, así nadie queda abierto de arranque. */
  var abN=!!window.__novAb,visN=0;try{localStorage.removeItem('mp-nov-ab');visN=+localStorage.getItem('mp-nov-visto')||0;}catch(e){}
  var nuN=NV.filter(function(x){return +new Date(x.t)>visN;}).length;if(abN&&NV.length)try{localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(e){}
- if(NV.length)s+='<div class="novw'+(abN?' ab':'')+'"><button type="button" class="sh novt" data-novt aria-expanded="'+abN+'" aria-controls="novc"><h2>Novedades</h2><span class="novn">'+(nuN&&!abN?'<i>'+nuN+' nueva'+(nuN===1?'':'s')+'</i>':'')+'<em>'+(abN?'últimos 3 días':NV.length+' en 3 días')+'</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="novc" id="novc"><div><div class="card nov">'+NV.map(function(x){var c=porId(x.cid);return '<button type="button" class="row'+(x.tipo==='cambioCli'?' ncc':'')+'" data-go="c/'+esc(c.id)+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(nom1(c.nombre))+' '+esc(x.txt)+'</b><small>'+hace(new Date(x.t).toISOString())+'</small></span></button>';}).join('')+'</div></div></div></div>';
+ if(NV.length)s+='<div class="novw'+(abN?' ab':'')+'"><button type="button" class="sh novt" data-novt aria-expanded="'+abN+'" aria-controls="novc"><h2>Novedades</h2><span class="novn">'+(nuN&&!abN?'<i>'+nuN+' nueva'+(nuN===1?'':'s')+'</i>':'')+'<em'+(NA.length?' data-fijo>'+NV.length+(NV.length===1?' aviso':' avisos'):'>'+(abN?'últimos 3 días':NV.length+' en 3 días'))+'</em><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="novc" id="novc"><div><div class="card nov">'+NV.map(function(x){if(x.ants)return antsFila(x);var c=porId(x.cid);return '<button type="button" class="row'+(x.tipo==='cambioCli'?' ncc':'')+'" data-go="c/'+esc(c.id)+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(nom1(c.nombre))+' '+esc(x.txt)+'</b><small>'+hace(new Date(x.t).toISOString())+'</small></span></button>';}).join('')+'</div></div></div></div>';
  /* 2 · la semana y lo que falta cobrar */
  var pend=cb.sin?[]:cb.pend;
  s+='<div class="k2i"><button type="button" class="card" data-go="resumen"><span>Esta semana</span><b class="num">'+(K.pc!=null?K.pc+' %':'—')+'</b><small>'+K.ok+' de '+K.plan+' sesiones</small></button>'+
@@ -2937,9 +2939,9 @@ function grafOcultarP(w){var tt=w.querySelector('.gtt');if(tt)tt.hidden=true;w._
  grafOcultarP=function(w){w.classList.remove('efgon');var tt=w.querySelector('.gtt');if(tt)tt.classList.remove('efttin','efttc','efttm');return go0.apply(this,arguments);};})();
 /* Medidas · boceto A (las de la app) */
 function medBaja(f){return !!f&&(f.u==='mm'||f.sum||/cintura|cadera|abdom/.test(nrmP(f.n)));}
-var GMED=[['Básicas',function(f){return /^(masa corporal|peso|talla)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}],['Otras',function(){return true;}]];
+var GMED=[['Básicas',function(f){return /^(masa corporal|peso|talla|envergadura)/.test(nrmP(f.n));}],['Pliegues (mm)',function(f){return f.u==='mm';}],['Perímetros (cm)',function(f){return f.u==='cm'&&!/humero|biestiloideo|femur|talla/.test(nrmP(f.n));}],['Diámetros (cm)',function(f){return /humero|biestiloideo|femur/.test(nrmP(f.n));}],['Otras',function(){return true;}]];
 var MDA_TABS=[['masa','Masa corporal'],['plieg','Pliegues'],['peri','Perímetros'],['dia','Diámetros'],['otras','Otras']];
-function mdaTab(f){var n=nrmP(f.n);if(f.sum||f.u==='mm')return 'plieg';if(/^(masa corporal|peso|talla)/.test(n))return 'masa';if(/humero|biestiloideo|femur/.test(n))return 'dia';if(f.u==='cm')return 'peri';return 'otras';}
+function mdaTab(f){var n=nrmP(f.n);if(f.sum||f.u==='mm')return 'plieg';if(/^(masa corporal|peso|talla|envergadura)/.test(n))return 'masa';if(/humero|biestiloideo|femur/.test(n))return 'dia';if(f.u==='cm')return 'peri';return 'otras';}
 function mdaR(v){return Math.round(v*10)/10;}
 function mdaCo(v){return co(mdaR(v));}
 function mdaEsc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -3262,7 +3264,7 @@ function medCampos(c){var M=c.medidas||{},T=tomas(c),out=[],vis={},gr={};
   if((MED_SIN[k]||[]).some(function(s){return gr[g]&&gr[g][s];}))return;vis[k]=1;out.push({n:x[0],u:x[1],g:g,ult:null,ya:0,vis:g==='Básicas'||(nada&&!!x[2])});});
  return out;}
 /* aviso (no bloquea) si el número parece mal tipeado */
-function medRaro(x,v){var n=nM(x.n),r=x.g==='Básicas'?(/talla|altura|estatura|envergadura/.test(n)?[100,230]:/masa corporal|peso/.test(n)?[25,250]:null):x.g==='Diámetros (cm)'?[2,20]:x.u==='mm'?[2,70]:x.u==='cm'?[10,200]:null;
+function medRaro(x,v){var n=nM(x.n),r=x.g==='Básicas'?(/talla sentado/.test(n)?[50,130]:/talla|altura|estatura|envergadura/.test(n)?[100,230]:/masa corporal|peso/.test(n)?[25,250]:null):x.g==='Diámetros (cm)'?[2,20]:x.u==='mm'?[2,70]:x.u==='cm'?[10,200]:null;
  if(r&&(v<r[0]||v>r[1]))return true;return x.ult!=null&&x.ult>0&&Math.abs(v-x.ult)/x.ult>0.25;}
 function medFila(x,i,h){var ph=x.ult!=null?nf1.format(x.ult):'';
  return '<label class="mdr"><span class="mdn">'+esc(x.n)+(x.ult!=null?'<small>antes '+esc(ph)+'</small>':'')+'</span><span class="mdi"><input class="in" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" data-medk="'+i+'" placeholder="'+esc(ph)+'" value="'+esc(h.v[i]||'')+'" aria-label="'+esc(x.n+' en '+x.u)+'"><small>'+esc(x.u)+'</small></span></label>';}
@@ -5356,6 +5358,10 @@ function abrirAj(cid,i,j){var c=porId(cid),x=c&&semana(c).filter(function(z){ret
  var enDia=(x.d.ejercicios||[]).filter(function(z){return z.nombre;}).map(function(z){return z.nombre;});
  U.hoja={t:'aj',cid:cid,i:+i,iso:ymd(x.f),dia:x.d.dia,e:e,sel:0,v:null,ns:seriesDe(e).length,sg:sugeridos(c,e.nombre,null,enDia,8),otro:false,quitar:false};render();}
 
+/* 21 dic 2026 · AVISOS DE ANTROPO (D.ants, los mismos que ve el Monitor): los arma puente/antsync.gs. «Descartar» viaja por la cola de siempre */
+function antsMP(){var q={};COLA.concat(ENVI).forEach(function(x){if(x.d&&x.d.tipo==='antsVisto')q[x.d.k]=1;});return ((D&&D.ants)||[]).filter(function(x){return x&&!q[x.k];}).map(function(x){return Object.assign({ants:1},x);});}
+function antsNom(x){var c=x.cid&&porId(x.cid);return c?nom1(c.nombre):x.n||'Antropo';}
+function antsFila(x){var c=x.cid&&porId(x.cid),n=c?c.nombre:x.n||'Antropo',t=String(x.txt||'');return '<button type="button" class="row ncc" data-ants="'+esc(x.k||'')+'"><span class="ini" style="background:'+col(n)+'">'+esc(ini(n))+'</span><span class="tx"><b>'+esc(antsNom(x))+': '+esc(t.charAt(0).toLowerCase()+t.slice(1))+'</b><small>Antropometría · '+hace(new Date(x.t).toISOString())+'</small></span></button>';}
 /* ================= hojas (ventanas de abajo) ================= */
 function leerNuevoCli(H){var g=function(i){var e=$('#'+i);return e?e.value:null;},v;if((v=g('ncN'))!=null)H.n=v;if((v=g('ncC'))!=null)H.cuota=v;if((v=g('ncH'))!=null)H.hora=v;if((v=g('ncI'))!=null)H.ini=v;}
 function hojaHTML(){var h=U.hoja;if(!h)return '';var s='';
@@ -5455,6 +5461,8 @@ function hojaHTML(){var h=U.hoja;if(!h)return '';var s='';
  if(h.t==='tel'){var c3=porId(h.cid);
   s='<h3>Teléfono de '+esc(nom1(c3.nombre))+'</h3><p class="muted" style="margin:2px 0 12px;font-size:13px">Queda guardado solo en este celular. No se envía a ningún lado.</p><input id="htel" class="in" type="tel" inputmode="tel" placeholder="099 123 456" value="'+esc(TEL[h.cid]||'')+'">'+
    '<button type="button" class="pri" style="margin-top:14px" data-act="g-tel">Guardar</button>'+(TEL[h.cid]?'<button type="button" class="sec" style="margin-top:8px;color:var(--redt)" data-act="b-tel">Borrar teléfono</button>':'');}
+ if(h.t==='ants')s='<h3>'+esc((h.x.cid&&porId(h.x.cid)||{}).nombre||h.x.n||'Antropo')+'</h3><p class="muted" style="margin:2px 0 12px;font-size:13px">Antropometría · '+hace(new Date(h.x.t).toISOString())+'</p><p style="margin:0 0 16px;font-size:15px;line-height:1.45">'+esc(h.x.txt)+'</p>'+
+   (h.x.cid&&porId(h.x.cid)?'<button type="button" class="pri" data-act="ants-ver">Ver medidas</button>':'')+(h.x.k?'<button type="button" class="sec" style="margin-top:8px" data-act="ants-no">Descartar aviso</button><p class="muted" style="font-size:12px;text-align:center;margin:8px 0 0">Al resolverlo se va solo. Descartarlo lo saca también del Monitor</p>':'');   /* 21 dic 2026 · aviso de las tomas de Antropo */
  if(h.t==='med')s=medHoja(h);   /* 14 dic 2026 · Anotar medidas */
  if(/^arm/.test(h.t||''))s=armHoja(h);   /* 16 nov 2026 · Armar rutina desde Mi panel */
  return '<div class="ov" data-act="cerrar"></div><div class="sheet" role="dialog" aria-modal="true"><span class="hdl" data-act="cerrar" role="button" aria-label="Cerrar"></span>'+s+'</div>';}
@@ -6123,6 +6131,7 @@ async function enviarYActualizar(){if(U.enviando){toast('Enviando…');return;}i
  var bb=$('#hejbar');if(bb){var va=agBarVa(U.hoja,nm,pv),bk=N(nm)+'|'+agBar(U.hoja,nm);bb.style.display=va?'':'none';if(bb.getAttribute('data-k')!==bk){bb.setAttribute('data-k',bk);bb.innerHTML=barFila('h','abr','hejbeq',pv,nm,agBar(U.hoja,nm));}else{var be=$('#hejbeq');if(be)be.textContent=barEq(pv,nm,agBar(U.hoja,nm));}}});});   /* los botones se rearman sólo si cambia la máquina: así el toque no se pierde */
 document.addEventListener('click',function(ev){var t=ev.target.closest('button,[data-go],[data-act]');if(!t)return;var d=t.dataset;
  if(d.go!=null){ir(d.go);return;}
+ if(d.ants!=null){var xA=antsMP().filter(function(z){return (z.k||'')===d.ants;})[0];if(xA){U.hoja={t:'ants',x:xA};render();}return;}   /* 21 dic 2026 · Novedades: aviso de Antropo */
  if(d.atras){if(history.length>1)history.back();else ir('');return;}
  if(d.filtro){U.filtro=d.filtro;render();return;}
  if(d.pgg!=null&&t.closest('.pgc')){pgToggle(t);return;}   /* 7 dic 2026 · Progreso igual que la app: abrir / cerrar un grupo de Fuerza */
@@ -6296,6 +6305,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
   if(notaT){encolar(H.cid,{tipo:'nota',dia:H.dia,ejercicio:{nombre:H.e.nombre},tags:H.tags.indexOf('Molestia')>=0?['dolor']:[],observacion:{texto:H.e.nombre+' — '+notaT+' · desde tu celular',fecha:H.iso}},[nom1(c4.nombre)+' · '+H.e.nombre,'«'+notaT+'»'],'nota|'+kk);hizo=true;}
   if(!hizo){toast('Elegí un RIR o escribí una nota');return;}U.hoja=null;render();toast('Guardado en el celular');return;}
  if(a==='d-pago'){var Hd=U.hoja;encolar(Hd.pid||null,{tipo:'pago',cliente:Hd.nid,mes:Hd.mes,borrar:true},[nom1(Hd.nombre)+' · cuota de '+MES[+Hd.mes.slice(5)-1],'Pago deshecho'],'pago|'+Hd.nid+'|'+Hd.mes);U.hoja=null;render();toast('Pago deshecho');return;}
+ if(a==='ants-ver'){var hV=U.hoja;U.hoja=null;ir('c/'+hV.x.cid+'/medidas');return;}
+ if(a==='ants-no'){var hN=U.hoja,nN=COLA.length;U.hoja=null;encolar(null,{tipo:'antsVisto',k:hN.x.k},[antsNom(hN.x),'Aviso de Antropo descartado'],'antsv|'+hN.x.k);render();toast('Aviso descartado',COLA.slice(nN).map(function(q){return q.uid;}));return;}
  if(a==='v-ficha'){var Hf=U.hoja;U.hoja=null;ir('c/'+Hf.pid);return;}
  if(a==='g-pago'){var Hp=U.hoja,mt=parseFloat(String((($('#hmonto')||{}).value)||'').replace(',','.'));if(!(mt>0)){toast('Revisá el monto');return;}var fp=new Date();fp.setDate(fp.getDate()-Hp.dia);
   encolar(Hp.pid||null,{tipo:'pago',cliente:Hp.nid,mes:Hp.mes,monto:mt,fecha:ymd(fp),medio:Hp.medio},[nom1(Hp.nombre)+' · cuota de '+MES[+Hp.mes.slice(5)-1],usd(mt)+' · '+Hp.medio.toLowerCase()],'pago|'+Hp.nid+'|'+Hp.mes);U.hoja=null;render();toast('Guardado en el celular');return;}
@@ -6338,7 +6349,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
  var hl=document.querySelector('.hoyl');if(hl){if(ab)hl.style.maxHeight=hl.clientHeight+'px';else hl.style.maxHeight='';}
  w.classList.toggle('ab',ab);t.setAttribute('aria-expanded',String(ab));
  window.__novAb=ab;try{if(ab)localStorage.setItem('mp-nov-visto',String(Date.now()));}catch(er){}   /* 2 dic 2026 · sólo para esta visita al Inicio */
- var em=t.querySelector('.novn em'),n=w.querySelectorAll('.nov .row').length;if(em)em.textContent=ab?'últimos 3 días':n+' en 3 días';var i=t.querySelector('.novn i');if(i&&ab)i.remove();
+ var em=t.querySelector('.novn em'),n=w.querySelectorAll('.nov .row').length;if(em&&em.dataset.fijo==null)em.textContent=ab?'últimos 3 días':n+' en 3 días';var i=t.querySelector('.novn i');if(i&&ab)i.remove();
  try{if(navigator.vibrate)navigator.vibrate(8);}catch(er){}});
 </script>
 <script>
