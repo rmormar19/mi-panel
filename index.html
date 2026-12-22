@@ -4189,6 +4189,7 @@ if(typeof module!=='undefined')module.exports=VISTA_RICKY;
    · limpiar(dia|serie)         saca hc, pp y hechoPor (para la semana nueva). No repone pesos: eso es reponerPauta y VISTA_RICKY.
    · rige(ctx)                  ¿la regla nueva rige para la semana ctx.lun? (ctx.reglaHecho o ctx.raw.reglaHecho)
    · cuenta(dia, ctx)           ¿el día cuenta para progreso?
+   · noVino(dia, ctx)           con la regla: ¿tiene «No viene» y no está hecho? (no cuenta, aunque queden tildes)
    · serieCuenta(serie, dia, ctx)
    · ejSemana(ej, dia, ctx)     series que cuentan de un ejercicio (peso, reps, rir real, kg, volumen).
    · semanas(cliente, ctx)      historial por ejercicio (clave: nombre normalizado), una sesión por día y semana, sólo con
@@ -4321,7 +4322,13 @@ function seriesDe(e){ return esObj(e)&&Array.isArray(e.series)?e.series:[]; }
 function algunaHc(d){ return esObj(d)&&(Array.isArray(d.ejercicios)?d.ejercicios:[]).some(function(e){ return seriesDe(e).some(function(s){ return esObj(s)&&s.hc; }); }); }
 /* quién lo dio por hecho: 'ent' gana; sin marca, con series tildadas = 'app', si no 'ent' */
 function porDe(d){ if(!esObj(d)) return ''; if(d.hechoPor==='ent') return 'ent'; if(d.hechoPor==='app') return 'app'; return algunaHc(d)?'app':'ent'; }
+/* 22 dic 2026 · «No viene» (libre) puesto sobre un día con algo hecho: mientras siga la marca, el día no cuenta (manda la marca, aunque queden
+   hechoPor o series tildadas). Lo hecho no se borra: al sacar la marca vuelve a contar solo; si el cliente termina la sesión, el servidor saca
+   la marca y deja el día verde. Vale desde la semana del 21 dic 2026: las anteriores siguen contando como siempre. = no_vino de programar.py */
+var NO_VINO_DESDE='2026-12-21';
+function noVino(dia,ctx){ if(!esObj(dia)||!dia.libre||hechoDia(dia)||!rige(ctx)) return false; var L=String((ctx&&ctx.lun)||'').slice(0,10); return !L||L>=NO_VINO_DESDE; }
 function cuenta(dia,ctx){ if(!esObj(dia)||faltoDia(dia)) return false; if(!rige(ctx)) return hechoDia(dia);
+  if(noVino(dia,ctx)) return false;
   return hechoDia(dia)||dia.hechoPor==='ent'||dia.hechoPor==='app'||algunaHc(dia); }
 function serieCuenta(serie,dia,ctx){ if(!esObj(serie)||!cuenta(dia,ctx)) return false; if(!rige(ctx)) return true; return porDe(dia)==='ent'||!!serie.hc; }
 /* 7 dic 2026 · SÓLO LO HECHO en las listas de progreso. Ricky: «los ejercicios que el cliente no haya hecho no quiero que aparezcan en el
@@ -4538,7 +4545,7 @@ function conGrupo(H,nombre,grupo){ return (Array.isArray(H)?H:[]).map(function(x
   return y; }); }
 function blanquearRir(x){ if(Array.isArray(x)) return x.map(blanquearRir); if(esObj(x)){ var o={}; Object.keys(x).forEach(function(k){ o[k]=k==='rir'?'':blanquearRir(x[k]); }); return o; } return copia(x); }
 
-return {marcar:marcar, desmarcar:desmarcar, marcarDia:marcarDia, ponerPor:ponerPor, reponerPauta:reponerPauta, soloLoQueCuenta:soloLoQueCuenta, limpiar:limpiar, rige:rige, cuenta:cuenta, serieCuenta:serieCuenta,
+return {marcar:marcar, desmarcar:desmarcar, marcarDia:marcarDia, ponerPor:ponerPor, reponerPauta:reponerPauta, soloLoQueCuenta:soloLoQueCuenta, limpiar:limpiar, rige:rige, cuenta:cuenta, noVino:noVino, serieCuenta:serieCuenta,
   serieHecha:serieHecha, ejHecho:ejHecho, hechos:hechos,
   ejSemana:ejSemana, semanas:semanas, comparar:comparar, rindeMenos:rindeMenos, proxima:proxima,
   porSemana:porSemana, pasoMancuerna:pasoMancuerna, lunOp:lunOp, leerPeso:leerPeso, leerReps:leerReps, textoPeso:textoPeso,
