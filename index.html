@@ -1872,7 +1872,7 @@ function cgMet(S){return S.map(function(s){var ser=0,ton=0,dias=0,rs=[];
  return {sem:s.sem,hoy:!!s.hoy,dias:dias,series:ser,ton:Math.round(ton),rir:rs.length?rs.reduce(function(a,b){return a+b;},0)/rs.length:null};});}
 /* claveEj (un ejercicio escrito de dos maneras es el mismo) */
 var CG_VAC=['con','en','de','del','a','al','el','la','los','las','un','una','unos','unas','y','por','para','sobre'],
- CG_CSIN={'curl femoral camilla':'curl femoral acostado','extension rodilla':'extension cuadricep','pantorrilla pie':'pantorrilla','gemelo pie':'pantorrilla'},
+ CG_CSIN={'curl femoral camilla':'curl femoral acostado','extension rodilla':'extension cuadricep','pantorrilla pie':'pantorrilla','gemelo pie':'pantorrilla','patada gluteo cuatro apoyo':'patada gluteo tobillera','patada gluteo cuatro apoyo tobillera':'patada gluteo tobillera','patada gluteo tobillera cuatro apoyo':'patada gluteo tobillera'},   /* = CLAVE_SIN_EJ del Monitor (21 dic 2026: la patada sin polea) */
  CG_SINON=[{claves:['apertura','aperturas'],canon:'Apertura'},{claves:['camilla femoral','curl femoral'],canon:'Curl femoral'}],CG_KM={};
 function cgSing(p){if(p.length<=3)return p;if(/[^aeiou]es$/.test(p)&&p.length>=5)return p.slice(0,-2);if(/s$/.test(p))return p.slice(0,-1);return p;}
 function cgClave(nm){var t=String(nm||'');if(CG_KM[t]!=null)return CG_KM[t];var li=t.replace(/\([^)]*\)?/g,' ').replace(/\s+/g,' ').trim()||t,n0=cgN(li),can=li.trim();
