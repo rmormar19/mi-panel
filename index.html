@@ -1696,13 +1696,13 @@ var PG_IC={buscar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 var PG_MOTIV={descarga:['Semana de descarga','ac'],viaje:['De viaje','ac'],ausencia:['No entrenó esa semana',''],reentrada:['Reentrada','ac'],falta:['Faltó a la sesión','no'],enfermedad:['Falta por enfermedad','wa'],lesion:['Lesión','no'],molestia:['Molestia al hacer el ejercicio','wa']};
 function pgL(c){if(!U.pgL||U.pgL.id!==c.id)U.pgL={id:c.id,gab:{},q:''};return U.pgL;}
 /* = motivosSem de la app: las claves de los motivos de esa semana (c.motivos, los del Monitor) */
-function pgMotK(c,m,nom){var k=ymd(new Date(m)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&(x.t!=='molestia'||(nom&&PROGCLI.nrm(x.ej)===PROGCLI.nrm(nom)));}),ya={},out=[];
+function pgMotK(c,m,nom){var k=ymd(new Date(m)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&(x.t!=='molestia'||(nom&&PROGCLI.clave(x.ej)===PROGCLI.clave(nom)));}),ya={},out=[];
  L.forEach(function(x){if(nom==null&&x.t==='molestia')return;var t=x.t==='falta'&&L.some(function(z){return z.t==='enfermedad';})?null:x.t;if(!t||ya[t])return;ya[t]=1;out.push(t);});
  if(ya.falta){var nf=L.filter(function(x){return x.t==='falta';}).length;if(nf>1)out[out.indexOf('falta')]='falta:'+nf;}return out;}
 function pgChips(ts){return ts.map(function(t){var p=String(t).split(':'),m=PG_MOTIV[p[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+(p[1]?'Faltó a '+p[1]+' sesiones':m[0])+'</span>';}).join('');}
 function pgGrupo(x){return PROGCLI.grupoEj({grupo:x.g,nombre:x.n})||'Otros';}
 function pgOrdG(a,b){var i=PG_ORDG.indexOf(a),j=PG_ORDG.indexOf(b);if(i<0)i=a==='Otros'?999:500;if(j<0)j=b==='Otros'?999:500;return i-j||(a<b?-1:a>b?1:0);}
-function pgTieneEj(d,nom){var k=PROGCLI.nrm(nom);return (d.ejercicios||[]).some(function(e){return e&&PROGCLI.nrm(e.nombre)===k&&PROGCLI.series(e).some(function(q){return q&&(q.peso||q.reps);});});}
+function pgTieneEj(d,nom){var k=PROGCLI.clave(nom);return (d.ejercicios||[]).some(function(e){return e&&PROGCLI.clave(e.nombre)===k&&PROGCLI.series(e).some(function(q){return q&&(q.peso||q.reps);});});}
 /* «de ahora»: hecho en las últimas 2 semanas con algún entrenamiento hecho (= ppAhora) */
 function pgAhora(S,nom){var W=S.filter(function(w){return w.he>0;}).slice(-2);
  return W.some(function(w){return w.r.some(function(d){return PROGCLI.hecho(d,w)&&pgTieneEj(d,nom);});});}
@@ -2134,11 +2134,11 @@ function pgcCzLink(P){var n=0;P.S.forEach(function(w){n+=w.car.length;});
 /* 7 dic 2026 · Progreso igual que la app: debajo de los gráficos de un ejercicio, «Por qué bajó» y «Semana a semana» del detalle de la app
    (progreso_real.js), con la misma cuenta (PROGCLI.fuerzaEj sobre las semanas de su Progreso, pgcDatos) y el mismo período, en tercera
    persona. Lo de arriba (serie más pesada, última serie con RIR, gráficos con las molestias de las observaciones) queda como estaba. */
-function pgEjMas(c,nom,per){var P;try{P=pgcDatos(c);}catch(e){return '';}var F=PROGCLI.fuerzaEj(P.S,nom),un=F.u==='pl'?'placas':F.u,det=F.det.map(function(x){return {lab:x.lab,t:x.t,mot:pgMotK(c,x.m,nom).filter(function(t){return /^(lesion|enfermedad|descarga|molestia)\b|^(Lesión|Falta por enfermedad|Semana de descarga|Molestia)/.test(t);}),p:x.p,r:x.r};}).slice(-per);
+function pgEjMas(c,nom,per){var P;try{P=pgcDatos(c);}catch(e){return '';}var F=PROGCLI.fuerzaEj(P.S,nom),un=F.u==='pl'?'placas':F.u,det=F.det.map(function(x){return {lab:x.lab,t:x.t,tu:x.tu,mot:pgMotK(c,x.m,nom).filter(function(t){return /^(lesion|enfermedad|descarga|molestia)\b|^(Lesión|Falta por enfermedad|Semana de descarga|Molestia)/.test(t);}),p:x.p,r:x.r};}).slice(-per);
  var b=[],prev=null;det.forEach(function(x){if(x.p!=null&&prev&&prev.p!=null&&(x.p<prev.p||(x.p===prev.p&&x.r<prev.r))&&x.mot.length)b.push(x);if(x.p!=null)prev=x;});
  var sem=det.some(function(x){return x.t;})?det.slice().reverse().filter(function(x){return x.t||x.mot.length;}):[];   /* nunca hecho en el período: sin «Semana a semana» (sólo lo hecho) */
  return (b.length?'<div class="card pgej" style="margin-top:10px"><div class="ch"><b>Por qué bajó</b></div>'+b.slice().reverse().slice(0,4).map(function(x){return '<div class="pgejr"><b>'+esc(x.lab)+'</b><span class="motc">'+pgChips(x.mot)+'</span></div>';}).join('')+'</div>':'')+
-  (sem.length?'<div class="card pgej" style="margin-top:10px"><div class="ch"><b>Semana a semana</b></div>'+sem.map(function(x){return '<div class="pgejr"><b>'+esc(x.lab)+'</b><small>'+(x.t?esc(x.t)+' '+un:'No lo hizo')+'</small>'+(x.mot.length?'<span class="motc">'+pgChips(x.mot)+'</span>':'')+'</div>';}).join('')+'</div>':'');}
+  (sem.length?'<div class="card pgej" style="margin-top:10px"><div class="ch"><b>Semana a semana</b></div>'+sem.map(function(x){return '<div class="pgejr"><b>'+esc(x.lab)+'</b><small>'+(x.t?esc(x.t)+(x.tu===''?'':' '+un):'No lo hizo')+'</small>'+(x.mot.length?'<span class="motc">'+pgChips(x.mot)+'</span>':'')+'</div>';}).join('')+'</div>':'');}
 /* 7 dic 2026 · Progreso igual que la app · sólo lo hecho (decisión de la coordinación, con el pedido de Ricky «deben aparecer solamente
    los ejercicios que el cliente realizo»): el gráfico de un ejercicio (V.ej) y sus tarjetas «Serie más pesada» / «Última serie» cuentan
    SÓLO lo hecho y salen de LA MISMA cuenta que «Semana a semana» y la app: PROGCLI.fuerzaEj sobre las semanas de su Progreso (pgcDatos →
@@ -2147,11 +2147,10 @@ function pgEjMas(c,nom,per){var P;try{P=pgcDatos(c);}catch(e){return '';}var F=P
    día hecho (PROGCLI.hecho) que tiene esa serie, y «Última serie» de la última serie del último día hecho. La sesión de hoy sin hacer y
    los días que vienen no cuentan. Período: las últimas per semanas de calendario, igual que «Semana a semana».
    semanasEj (anterior, ultimoDe: el día de la ficha, Turno, sugeridos) queda como estaba. */
-function semanasEjH(c,nombre,per){var P=pgcDatos(c),k=PROGCLI.nrm(nombre),S=P.S,F=PROGCLI.fuerzaEj(S,nombre),u=F.u==='pl'?'placas':F.u,i0=Math.max(0,S.length-(per||S.length)),ult=null,W=[];
- var pv=function(q,e){return PROGCLI.pesoV?PROGCLI.pesoV(q.peso,e):PROGCLI.num(q.peso);},txt=function(v){return v==null?'':PROGCLI.co(v)+' '+u;};
- S.forEach(function(w,i){var dq=null;w.r.forEach(function(d){if(!PROGCLI.hecho(d,w))return;(d.ejercicios||[]).forEach(function(e){if(!e||PROGCLI.nrm(e.nombre)!==k)return;var ss=PROGCLI.series(e);
-   if(ss.length){var q0=ss[ss.length-1];ult={peso:pv(q0,e)!=null?txt(pv(q0,e)):q0.peso,reps:q0.reps,rir:q0.rir};}
-   if(F.W[i]!=null&&!dq)ss.forEach(function(q){if(!dq&&pv(q,e)===F.W[i]&&PROGCLI.num(q.reps)===F.R[i])dq={q:q,d:d};});});});
+function semanasEjH(c,nombre,per){var P=pgcDatos(c),k=PROGCLI.clave(nombre),S=P.S,F=PROGCLI.fuerzaEj(S,nombre),u=F.u==='pl'?'placas':F.u,i0=Math.max(0,S.length-(per||S.length)),ult=null,W=[];
+ var txt=function(v,un){return v==null?'':PROGCLI.co(v)+' '+(un||u);};
+ S.forEach(function(w,i){var dq=F.det[i].s;w.r.forEach(function(d){if(!PROGCLI.hecho(d,w))return;(d.ejercicios||[]).forEach(function(e){if(!e||PROGCLI.clave(e.nombre)!==k)return;var ss=PROGCLI.series(e);
+   if(ss.length){var q0=ss[ss.length-1],x0=PROGCLI.leeP(q0.peso,e);ult={peso:x0?txt(x0.v,x0.u==='pl'?'placas':x0.u):q0.peso,reps:q0.reps,rir:q0.rir};}});});   /* 22 dic 2026 · la última serie, en la unidad en que la anotó */
   if(i<i0||F.W[i]==null)return;
   W.push({l:+w.m,act:!!w.hoy,hecho:!!(dq&&dq.d.estado==='verde'),v:F.W[i],u:u,peso:txt(F.W[i]),reps:F.R[i]==null?'':String(F.R[i]),rir:dq?dq.q.rir:''});});
  return {W:W,ult:ult};}
@@ -3639,8 +3638,12 @@ function unidad(t){var n=nrm(t);if(/plac|palc|plca|plaa/.test(n))return 'placas'
 var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
+/* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
+   además algo de las tablas («Extensión de tríceps copa en polea», «Copa con cuerda en polea») */
+var RE_SOLO_PL=/\bcopa\b|\bpullover\b|\b(?:press (?:de )?)?pallof(?: press)?\b/g;
+function soloPlacas(n){var m=n.replace(RE_SOLO_PL,' ');return m!==n&&!RE_POLEA_GR.test(m)&&!/cuerda|trasnuca/.test(m);}
 function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n))return 'polea';
- if(/polea|cable/.test(n)){var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
+ if(/polea|cable/.test(n)){if(soloPlacas(n))return null;var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
 function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;return r1((S.base+S.paso*(p-1))*LB);}
 function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
 function esHombro(nombre,grupo){return /hombro/.test(nrm(grupo))||(!grupo&&/vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid/.test(nrm(nombre)));}
@@ -4236,8 +4239,12 @@ function unidad(t){ var n=nrm(t); if(/plac|palc|plca|plaa/.test(n)) return 'plac
 var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
+/* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
+   además algo de las tablas («Extensión de tríceps copa en polea», «Copa con cuerda en polea») */
+var RE_SOLO_PL=/\bcopa\b|\bpullover\b|\b(?:press (?:de )?)?pallof(?: press)?\b/g;
+function soloPlacas(n){ var m=n.replace(RE_SOLO_PL,' ');return m!==n&&!RE_POLEA_GR.test(m)&&!/cuerda|trasnuca/.test(m);}
 function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea'; if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n)) return 'polea';
-  if(/polea|cable/.test(n)){ var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
+  if(/polea|cable/.test(n)){ if(soloPlacas(n)) return null; var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
   return null; }
 function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; return r1((S.base+S.paso*(p-1))*LB); }
 function placasDeKg(kg,fam){ var S=STK[fam]; if(!S||!(kg>0)) return null; var p=Math.floor((kg/LB-S.base)/S.paso+0.5)+1;
@@ -4583,6 +4590,7 @@ if(typeof module!=='undefined')module.exports=PROGRESO;
                 · vista(cx, dia, lun) · semana(cx, rutina, lun) · rige(cx, lun) · hecho(dia, w) · series(e) (sin aprox)
                 · resumen(S) {cer, pl, he, sm, conDatos}
    · nombres:   nombreEj(n) (EL nombre visible de un ejercicio: un solo lugar) · grupoEj(e) · canonG(g) · musculo(n) · CANON_G
+                · 22 dic 2026: clave(n) (= claveEj del Monitor: «con barra» y «en barra» son el mismo ejercicio) · grupoMon(n) (= grupoDe)
    · Constancia: diaDeFecha(cx, d) · diaInfo(cx, d) · lvRir(r) · lvDia(dia) · diasAnio(cx, Y) · semanasAnio(cx, Y, D?)
                 · rachasAnio(cx, Y, S?) · resumenAnio(cx, Y, D?) · constancia(cx, Y, K?) · constanciaHTML(cx, Y, K?)
                 · minDia(dia) · horasAnio(cx, Y, D?, o?) (12 dic 2026: horas del año con los minutos guardados; null si no hay)
@@ -4596,6 +4604,7 @@ if(typeof module!=='undefined')module.exports=PROGRESO;
    · Cardio:    ZCAR · COL_PICO · edad(c) · beta(c) · zonas(c) · zonaFC(Z, fc) · zIdx(zona) · cardio(c, S, lab) (indicadores)
                 · cardioHTML(c, S, lab)
    · fechas:    kd(d) · lunes(d) · lun0(d) · semDias(lunes) · lunFoto(cx, fecha) · movsDe(cx)
+   · pesos:     22 dic 2026: leeP(t, e) {v, u, kg} (como lo lee el Monitor) · num(v) (el primer número escrito) · pesoV(t, e)
    · placas:    unidadV(x) (la unidad del último peso de una fila de fuerzaLista: ' placa', ' placas', ' kg', ' lb')
                 · placasT(t) ('+1 pl' → '+1 placa', '3 pl' → '3 placas'; lo demás igual) · miles(n) ('12.450')
 
@@ -4612,7 +4621,7 @@ if(typeof module!=='undefined')module.exports=PROGRESO;
    · Récords:   records(cx, S?) {ev:[{n, v, r, u, f}], mejor:[{n, v, r, u, f, rec, nuevo}], nuevos, ult} · ultimoRecord(cx, S?)
                 · recordsHTML(cx, S, o?) (o.todos: la lista entera). El criterio es el de «Último récord» de «Tu día»: por
                 ejercicio y por día hecho, la serie más pesada (con el mismo peso, la de más reps); récord = más peso que la mejor
-                marca anterior en la misma unidad (cambiar de unidad empieza de nuevo).
+                marca anterior. 22 dic 2026: si cambió de unidad se compara en kilos (en placas sin tabla, sólo la última unidad).
    Con la regla «hecho» las dos cosas salen de semanas(cx), que ya deja sólo lo que contó. */
 var PROGCLI=(function(){
 var MESC=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
@@ -4622,14 +4631,25 @@ var DIAS_C=['dom','lun','mar','mié','jue','vie','sáb'];
 function esObj(x){ return !!x&&typeof x==='object'&&!Array.isArray(x); }
 function co(v){ return String(v).replace('.',','); }
 function nrm(s){ return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
-function num(v){ if(v==null||v==='') return null; var n=parseFloat(String(v).replace(',','.').replace(/[^0-9.\-]/g,'')); return isFinite(n)?n:null; }
-function uni(p){ p=String(p||'').toLowerCase(); return /placa/.test(p)?'pl':/lb|libra/.test(p)?'lb':'kg'; }
+/* 22 dic 2026 · el primer número escrito, como parseNumero del Monitor («40/42,5 kg» = 40, «8 a 10» = 8). Antes se borraba lo que no era
+   número y quedaban pegados: 4042,5 kg y 810 repeticiones */
+function num(v){ if(v==null||v==='') return null; var m=String(v).match(/-?\d+(?:[.,]\d+)?/),n=m?parseFloat(m[0].replace(',','.')):NaN; return isFinite(n)?n:null; }
+function uni(p){ p=String(p||'').toLowerCase(); return /plac|palc|plca|plaa/.test(p)?'pl':/lb|libra/.test(p)?'lb':'kg'; }
 /* 7 dic 2026 · barra 20/15 elegible: la barra del ejercicio sale de PESOS.barra (comun/pesos.js: campo barra o las frases «incluyen /
    sin contar la barra (X kg)»). Todo lo que muestra o compara pesos usa el TOTAL. pesoV(t, e): el número escrito con la barra sumada,
    en la unidad en que está escrito (kg: + la barra; lb: + la barra en libras; placas: nada); null si no hay número. */
 function barEj(e){ var P=typeof PESOS!=='undefined'?PESOS:null; try{ return P&&P.barra?P.barra(e):{kg:0,conv:0,suma:0}; }catch(er){ return {kg:0,conv:0,suma:0}; } }
-function pesoV(t,e){ var v=num(t), b=e?barEj(e).suma:0; if(v==null) return null;
-  var u=uni(t); if(!(b>0)||!(v>=0)||u==='pl') return v;   /* 7 dic 2026 (revisión) · «0 kg» con la barra = la barra sola (PESOS.conBarra); el vacío sigue sin peso (2.ª revisión) */
+function pesoV(t,e){ var x=leeP(t,e); return x?x.v:null; }
+/* 22 dic 2026 · un peso escrito como lo lee el Monitor (registroPeso): {v: el número, con la barra, en su unidad; u: 'kg' | 'lb' | 'pl'
+   (también «palcas» y un «4» suelto en una polea con tabla); kg: el total en kilos, null en placas sin tabla}; null sin número. La tabla sale
+   del grupo del Monitor: si para él es «Otros», no hay tabla. masP(a, b): cuál pesa más; con distinta unidad, en kilos. */
+function leeP(t,e){ var v=num(t); if(v==null) return null; var u=uni(t),P=typeof PESOS!=='undefined'?PESOS:null,l=null,g;
+  if(P&&P.leer&&e&&e.nombre){ g=grupoMon(e.nombre); try{ l=P.leer(t,e.nombre,g==='Otros'?'-':g); }catch(er){ l=null; } if(l&&l.uni==='placas') u='pl'; }
+  if(u==='pl') return {v:v,u:u,kg:l?l.kg:null};
+  var b=e?barEj(e).suma:0,kg=u==='lb'?Math.round(v*0.45359237*10)/10:v; return {v:conBar(v,u,b),u:u,kg:b>0&&v>=0?Math.round((kg+b)*10)/10:kg}; }
+function compP(x){ return x.kg!=null?x.kg:x.v; }
+function masP(a,b){ return a.u===b.u?a.v-b.v:compP(a)-compP(b); }
+function conBar(v,u,b){ if(!(b>0)||!(v>=0)||u==='pl') return v;   /* 7 dic 2026 (revisión) · «0 kg» con la barra = la barra sola (PESOS.conBarra); el vacío sigue sin peso (2.ª revisión) */
   return u==='lb'?Math.round((v+b/0.45359237)*10)/10:Math.round((v+b)*10)/10; }
 function iDia(n){ var x=nrm(n); for(var i=0;i<7;i++) if(nrm(DSEM[i])===x) return i; return -1; }
 function iso(d){ d=new Date(d); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -4677,10 +4697,30 @@ function semana(cx,r,lun){ if(!Array.isArray(r)||!rige(cx,lun)) return r; return
    las búsquedas y las claves siguen con el nombre guardado (nrm ya ignora las tildes). */
 function tildesEj(n){ if(n==null) return n; return String(n).replace(/(^|[^A-Za-z\u00C0-\u017F])([Mm])aquina(s?)(?![A-Za-z\u00C0-\u017F])/g,function(x,a,m,s){ return a+m+'\u00e1quina'+s; }); }
 function nombreEj(n){ return tildesEj(n); }
+/* 22 dic 2026 · la clave de un ejercicio = claveEj del Monitor (mismas tablas; unit/fuerza_monitor.test.js las compara): sin lo que va entre
+   paréntesis, sin «con, en, de…» y en singular. Sólo junta; el nombre que se ve es el más nuevo (nomJ: si las dos formas se leen igual, queda). */
+var CLV_VAC=['con','en','de','del','a','al','el','la','los','las','un','una','unos','unas','y','por','para','sobre'],
+ CLV_IG={'curl femoral camilla':'curl femoral acostado','extension rodilla':'extension cuadricep','pantorrilla pie':'pantorrilla','gemelo pie':'pantorrilla','patada gluteo cuatro apoyo':'patada gluteo tobillera','patada gluteo cuatro apoyo tobillera':'patada gluteo tobillera','patada gluteo tobillera cuatro apoyo':'patada gluteo tobillera'},
+ CLV_SIN={'aperturas':'apertura','camilla femoral':'curl femoral'},CLV_M={},GMON_M={};
+function nrmM(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase(); }
+function clave(n){ var t=String(n||''),c=CLV_M['$'+t]; if(c!=null) return c; var b=nrmM(t.replace(/\([^)]*\)?/g,' ').replace(/\s+/g,' ').trim()||t); b=CLV_SIN[b]||b;
+  var p=b.split(/[^a-z0-9]+/).filter(function(x){ return x&&CLV_VAC.indexOf(x)<0; }).map(function(x){ return x.length<=3?x:/[^aeiou]es$/.test(x)&&x.length>=5?x.slice(0,-2):/s$/.test(x)?x.slice(0,-1):x; }),k=p.length?p.join(' '):b;
+  return CLV_M['$'+t]=CLV_IG[k]||k; }
+function nomJ(ant,nue){ return nrm(ant)===nrm(nue)?ant:nue; }
+/* 22 dic 2026 · el grupo que da el Monitor por el nombre (OVERRIDE_GRUPO y REGLAS_GRUPO, en su orden) */
+var G_MON=[['Espalda',['jalon']],['Glúteo',['patada de gluteo','patada gluteo']],['Hombro',['face pull','facepull','rotacion externa']],
+ ['Femoral',['femoral','isquio','curl de pierna','peso muerto','buenos dias']],['Tríceps',['triceps','press frances','frances','fondos','extension de codo','patada','trasnuca','cuerda']],
+ ['Bíceps',['biceps','curl','martillo','predicador']],['Hombro',['militar','vuelo','elevacion','elvacion','deltoide','arnold','pajaro','remo al menton','press de hombro','press hombro','hombro']],
+ ['Pecho',['press plano','press inclinado','press inlcinado','press declinado','press de banca','apertura','pectoral','cruce','peck','pull over','pecho']],
+ ['Espalda',['dorsal','drosal','remo','jalon','trapecio','encogimiento','pull down','dominada','pull up','espalda','serrato','traccion']],
+ ['Cuádriceps',['cuadriceps','prensa','sentadilla','extension de rodilla','zancada','estocada','hack','bulgara']],['Glúteo',['gluteo','puente','hip thrust','extension de cadera','patada de cadera','abductor']],
+ ['Aductor',['aductor']],['Pantorrilla',['pantorrilla','gemelo','soleo','talones']],['Core',['abdominal','crunch','plancha','oblicuo','elevacion de piernas','rueda','core','abs']]];
+function grupoMon(n){ var t='$'+String(n||''),g=GMON_M[t],x,i,j; if(g) return g; x=nrmM(n);
+  for(i=0;i<G_MON.length;i++) for(j=0;j<G_MON[i][1].length;j++) if(x.indexOf(G_MON[i][1][j])>=0) return GMON_M[t]=G_MON[i][0]; return GMON_M[t]='Otros'; }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
-function musculo(n){ n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
-  for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; return 'Otros'; }
+function musculo(n){ var n0=n; n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
+  for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; return grupoMon(n0); }   /* 22 dic 2026 · lo que acá era «Otros», el grupo del Monitor (sillón de cuádriceps, rotación externa…) */
 function grupoEj(e){ e=esObj(e)?e:{}; return canonG(e.grupo||musculo(e.nombre)); }
 /* las series que cuentan para el progreso: sin las de aproximación. 8 dic 2026 · un ejercicio null (o sin lista de series) da [] en
    vez de romper Progreso */
@@ -4712,12 +4752,21 @@ function resumen(S,cx){ var cer=S.filter(function(w){ return !w.hoy; }),pl=0,he=
 function hecho(d,w){ return esObj(d)&&(d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado'))); }
 
 /* ---------- Fuerza: la mejor serie de cada semana y la comparación con la anterior (mismo criterio que el Monitor) ---------- */
-function mejorSem(w,nom){ var o=null; (w.r||[]).forEach(function(d){ if(!hecho(d,w)) return; (d.ejercicios||[]).forEach(function(e){ if(!e||nrm(e.nombre)!==nrm(nom)) return;
-  series(e).forEach(function(q){ var v=pesoV(q.peso,e),r=num(q.reps); if(v==null||!(v>0)||r==null||!(r>0)) return; var rt=String(q.rir==null?'':q.rir).trim(),rv=rt===''?null:num(rt),hr=rv!=null&&rv>=0,es=v*(1+r/30),er=v*(1+(r+(hr?Math.min(rv,4):0))/30);
-   if(!o) o={p:v,r:r,u:uni(q.peso),s:0,sr:0,e:0,hr:false,rir:null};
-   if(v>o.p||(v===o.p&&r>o.r)){ o.p=v; o.r=r; o.u=uni(q.peso); }
-   if(es>o.s){ o.s=es; o.sr=r; }
-   if(er>o.e||(er===o.e&&hr&&!o.hr)){ o.e=er; o.hr=hr; o.rir=hr?rv:null; } }); }); }); return o; }
+/* 22 dic 2026 · la serie más pesada se elige en kilos si hay dos unidades. kg: ese peso en kilos (null: placas sin tabla); mix: esa semana tiene
+   dos unidades; K: el mejor 1RM con los pesos en kilos, para cuando el ejercicio cambió de unidad (enLectura) */
+function mejorSem(w,nom){ var L=[],b=null,m=false,ck=clave(nom),o; (w.r||[]).forEach(function(d){ if(!hecho(d,w)) return; (d.ejercicios||[]).forEach(function(e){ if(!e||clave(e.nombre)!==ck) return;
+  series(e).forEach(function(q){ var x=leeP(q.peso,e),r=num(q.reps),z,c; if(!x||!(x.v>0)||r==null||!(r>0)) return; var rt=String(q.rir==null?'':q.rir).trim(),rv=rt===''?null:num(rt);
+   L.push(z={x:x,r:r,rv:rv,hr:rv!=null&&rv>=0}); c=b?masP(x,b.x):1; if(c>0||(c===0&&r>b.r)) b=z; if(x.u!==L[0].x.u) m=true; }); }); });
+  if(!b) return null; o=e1De(L,function(x){ return m?compP(x):x.v; }); o.p=b.x.v; o.r=b.r; o.u=b.x.u; o.kg=b.x.kg; o.mix=m; o.K=e1De(L,compP); return o; }
+function e1De(L,peso){ var o={s:0,sr:0,e:0,hr:false,rir:null}; L.forEach(function(z){ var v=peso(z.x),r=z.r,hr=z.hr,es=v*(1+r/30),er=v*(1+(r+(hr?Math.min(z.rv,4):0))/30);
+  if(es>o.s){ o.s=es; o.sr=r; } if(er>o.e||(er===o.e&&hr&&!o.hr)){ o.e=er; o.hr=hr; o.rir=hr?z.rv:null; } }); return o; }
+/* 22 dic 2026 · en qué unidad se lee un ejercicio (la regla de progresionCargas del Monitor). B = la marca de cada semana ({u, kg, p…} o null).
+   Siempre en la misma unidad: tal cual. Con dos unidades: en kilos si todas se pueden pasar; si no (placas sin tabla), en la última, y las
+   semanas en la otra quedan afuera (null): 8 placas y 40 kg no van en la misma línea. */
+function lectura(B){ var D=B.filter(Boolean),u=D.length?D[D.length-1].u:'kg',dos=D.some(function(b){ return b.u!==u; }),kg=dos&&!D.some(function(b){ return b.kg==null; });
+  return {u:kg?'kg':u,kg:kg,dos:dos,va:function(b){ return !!b&&(kg||b.u===u); }}; }
+function enLectura(B){ var R=lectura(B); if(!R.dos&&!B.some(function(b){ return b&&b.mix; })) return {u:R.u,L:B};
+  return {u:R.u,L:B.map(function(b){ return R.va(b)?{p:R.kg?b.kg:b.p,r:b.r,u:R.u,kg:b.kg,s:b.K.s,sr:b.K.sr,e:b.K.e,hr:b.K.hr,rir:b.K.rir}:null; })}; }
 function cmp(a,b,un){ var dp=Math.round((a.p-b.p)*10)/10,dr=a.r-b.r,c,pct=null;
   if(a.sr>15||b.sr>15) c=dp>0?1:dp<0?-1:(dr>0?1:0);
   else{ var con=a.hr&&b.hr; pct=(con?a.e/b.e:a.s/b.s)-1; c=pct>.02?1:pct<-.02?-1:0; }
@@ -4731,8 +4780,13 @@ function topS(x){ var t=null,reps=0,s0=null; ((x&&x.series)||[]).forEach(functio
   if(t==null||k>t){ t=k; reps=0; s0=s; } if(k===t) reps+=s.done; }); return t==null?null:{kg:t,reps:reps,s:s0}; }
 function fmtN(v){ v=Math.round(v*10)/10; return String(v).replace('.',','); }
 /* {c: 1 progresó | 0 igual | -1 menos, t: texto corto, que: 'carga'|'reps'|'igual'|'menos'} o null (sin la regla, o menos de 2 semanas con dato) */
-function chip(cx,nombre,h){ if(!rige(cx)) return null; var P=cx.PROGRESO; h=h||histFuerza(cx); var L=h[P.nrm(nombre)]; if(!L) return null;
-  var S=P.porSemana(L); if(S.length<2) return null; var a=S[S.length-2], b=S[S.length-1], q=P.comparar(a,b); if(!q) return null;
+/* 22 dic 2026 · con todas las formas de escribir el ejercicio (clave), en el orden de los días; si pasó de placas sin tabla a kilos (o al revés),
+   sólo compara las semanas en la última unidad, como el gráfico */
+function chip(cx,nombre,h){ if(!rige(cx)) return null; var P=cx.PROGRESO; h=h||histFuerza(cx); var ck=clave(nombre),L=[],nf=0;
+  Object.keys(h).forEach(function(k){ if(h[k]&&h[k].length&&clave(h[k][0].nombre)===ck){ L=L.concat(h[k]); nf++; } }); if(!L.length) return null;
+  if(nf>1) L=L.map(function(x,i){ return {x:x,i:i}; }).sort(function(a,b){ return a.x.lun<b.x.lun?-1:a.x.lun>b.x.lun?1:(a.x.pos-b.x.pos)||(a.i-b.i); }).map(function(z){ return z.x; });
+  var S=P.porSemana(L),X=S.map(function(s){ var t=topS(s); return t?leeP(t.s.peso,{nombre:s.nombre||nombre}):null; }),Q=lectura(X); if(Q.dos&&!Q.kg) S=S.filter(function(s,i){ return !X[i]||Q.va(X[i]); });
+  if(S.length<2) return null; var a=S[S.length-2], b=S[S.length-1], q=P.comparar(a,b); if(!q) return null;
   var A=topS(a), B=topS(b); if(!A||!B) return null;
   var dif=function(){ var pa=P.leerPeso(A.s.peso,nombre), pb=P.leerPeso(B.s.peso,nombre);
     /* con la misma barra (o en placas) la diferencia de lo escrito es la del total; si la barra cambió, en kilos totales */
@@ -4744,24 +4798,30 @@ function chip(cx,nombre,h){ if(!rige(cx)) return null; var P=cx.PROGRESO; h=h||h
   if(q==='igual') return {c:0,que:q,t:'igual'};
   if(B.kg<A.kg){ var y=dif(); return {c:-1,que:q,t:y.d<0?'−'+fmtN(-y.d)+y.u:'menos carga'}; }
   return {c:-1,que:q,t:'−'+rp(A.reps-B.reps)}; }
-/* 7 dic 2026 · sólo lo hecho (Ricky: en Progreso sólo los ejercicios que el cliente realizó): {nrm(nombre): true} de los ejercicios con
+/* 7 dic 2026 · sólo lo hecho (Ricky: en Progreso sólo los ejercicios que el cliente realizó): {clave(nombre): true} de los ejercicios con
    alguna serie hecha. La regla es PROGRESO.hechos (comun/progreso.js), la misma que usa el Monitor, sobre las semanas GUARDADAS
    (semanasCrudas: PROGRESO decide solo qué cuenta; la vista ya le sacó las series que no cuentan y un ejercicio sin series se lee como
    hecho). Sin el motor (no debería pasar: la app y Mi panel lo tienen cargado): con las semanas S, día hecho con alguna serie con peso,
    reps o tildada. */
 function hechosEj(cx,S){ var P=cx&&cx.PROGRESO, L=S||[];
-  if(P&&P.hechos) return P.hechos(semanasCrudas(cx).map(function(w){ return {lun:iso(w.m),rutina:w.r||[],cerrada:!w.hoy}; }),{reglaHecho:cx.reglaHecho},nrm);
+  if(P&&P.hechos) return P.hechos(semanasCrudas(cx).map(function(w){ return {lun:iso(w.m),rutina:w.r||[],cerrada:!w.hoy}; }),{reglaHecho:cx.reglaHecho},clave);
   var o={}; L.forEach(function(w){ (w.r||[]).forEach(function(d){ if(!d||d.estado==='rojo'||!hecho(d,w)) return;
-    (d.ejercicios||[]).forEach(function(e){ if(e&&e.nombre&&(!(e.series||[]).length||series(e).some(function(q){ return q&&(q.hc||q.peso||q.reps); }))) o[nrm(e.nombre)]=true; }); }); });
+    (d.ejercicios||[]).forEach(function(e){ if(e&&e.nombre&&(!(e.series||[]).length||series(e).some(function(q){ return q&&(q.hc||q.peso||q.reps); }))) o[clave(e.nombre)]=true; }); }); });
   return o; }
 /* la lista de Fuerza: cada ejercicio HECHO (del más nuevo al más viejo; hechosEj), su mejor serie por semana y el chip */
-function fuerzaLista(cx,S,h){ var lista=[], H=hechosEj(cx,S); S.slice().reverse().forEach(function(w){ w.r.forEach(function(d){ if(!esObj(d)) return; (d.ejercicios||[]).forEach(function(e){ if(e&&e.nombre&&H[nrm(e.nombre)]&&!lista.some(function(x){ return nrm(x.n)===nrm(e.nombre); })) lista.push({n:e.nombre,g:e.grupo||''}); }); }); });
+function fuerzaLista(cx,S,h){ var lista=[], ya={}, H=hechosEj(cx,S); S.slice().reverse().forEach(function(w){ w.r.forEach(function(d){ if(!esObj(d)) return; (d.ejercicios||[]).forEach(function(e){ var k=e&&e.nombre?clave(e.nombre):''; if(k&&H[k]&&!ya[k]){ ya[k]=1; lista.push({n:e.nombre,g:e.grupo||''}); } }); }); });
   var on=rige(cx); if(on&&!h) h=histFuerza(cx);
-  return lista.map(function(x){ var B=S.map(function(sw){ return mejorSem(sw,x.n); }).filter(Boolean),w=B.map(function(b){ return b.p; }),u=B.length?B[B.length-1].u:'kg',un=u==='pl'?' pl':' '+u;
+  return lista.map(function(x){ var R=enLectura(S.map(function(sw){ return mejorSem(sw,x.n); })),B=R.L.filter(Boolean),w=B.map(function(b){ return b.p; }),u=R.u,un=u==='pl'?' pl':' '+u;
    var k=B.length>1?cmp(B[B.length-1],B[B.length-2],un):null; if(on) k=chip(cx,x.n,h);
    return {n:x.n,g:x.g,B:B,w:w,u:u,un:un,k:k}; }); }
 /* un ejercicio semana a semana: la serie más pesada (con el mismo peso, la de más reps) y lo que hizo */
-function fuerzaEj(S,nom){ var u='kg',W=[],R=[],det=[]; S.forEach(function(w){ var best=null,reps=null,txt=[]; w.r.forEach(function(d){ if(!hecho(d,w)) return; (d.ejercicios||[]).forEach(function(e){ if(!e||nrm(e.nombre)!==nrm(nom)) return; series(e).forEach(function(q){ var v=pesoV(q.peso,e),rp=num(q.reps); if(v!=null){ u=uni(q.peso); if(best==null||v>best||(v===best&&rp>reps)){ best=v; reps=rp; } } if(q.peso||q.reps) txt.push((q.peso?co(pesoV(q.peso,e)):'—')+'×'+(q.reps||'—')); }); }); }); W.push(best); R.push(reps); det.push({lab:w.hoy?'Esta semana':'Semana del '+w.lab,t:txt.join(' · '),p:best,r:reps,m:w.m}); });
+/* 22 dic 2026 · en una sola unidad (lectura). Una semana que quedó afuera (placas sin tabla) va con p null y su unidad escrita en t (tu: ''; si no,
+   tu = la unidad de t). s = {q, d}: la serie más pesada y su día, para quien necesita algo más (el RIR en Mi panel) */
+function fuerzaEj(S,nom){ var ck=clave(nom),B=[],T=[],W=[],R=[],det=[]; S.forEach(function(w){ var b=null,txt=[]; w.r.forEach(function(d){ if(!hecho(d,w)) return; (d.ejercicios||[]).forEach(function(e){ if(!e||clave(e.nombre)!==ck) return; series(e).forEach(function(q){ var x=leeP(q.peso,e),rp=num(q.reps),c; if(x){ c=b?masP(x,b.x):1; if(c>0||(c===0&&rp>b.r)) b={x:x,u:x.u,kg:x.kg,r:rp,q:q,d:d}; } if(q.peso||q.reps) txt.push({x:x,r:q.reps||'—'}); }); }); }); B.push(b); T.push(txt); });
+  var Q=lectura(B),u=Q.u,un=function(x){ return x.u==='pl'?(x.v===1?' placa':' placas'):' '+x.u; };
+  S.forEach(function(w,i){ var b=B[i],va=Q.va(b),p=va?(Q.kg?b.x.kg:b.x.v):null,r=va?b.r:null,solo=!T[i].some(function(z){ return z.x&&z.x.u!==u&&!(u==='kg'&&z.x.kg!=null); });
+   var t=T[i].map(function(z){ var x=z.x; return (!x?'—':!solo?co(x.v)+un(x):co(x.u===u?x.v:x.kg))+'×'+z.r; }).join(' · ');
+   W.push(p); R.push(r); det.push({lab:w.hoy?'Esta semana':'Semana del '+w.lab,t:t,tu:solo?(u==='pl'?'placas':u):'',p:p,r:r,m:w.m,s:va?{q:b.q,d:b.d}:null}); });
   return {u:u,W:W,R:R,det:det}; }
 
 /* 17 dic 2026 · Ricky (regla del Monitor, recordsEjercicio): marcas de subida en el gráfico de un ejercicio; la misma función para la app
@@ -4792,12 +4852,12 @@ function musculos(S){ var cer=S.filter(function(w){ return !w.hoy; }),cerr=cer.s
 function musculoEjSem(w,g){ var o={}; (w.r||[]).forEach(function(d){ if(!esObj(d)||d.libre) return; if(!(d.ejercicios||[]).some(function(e){ return e&&e.nombre; })) return;
    if(d.estado==='rojo') return; var hecho=d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado')); if(!hecho) return;
    (d.ejercicios||[]).forEach(function(e){ if(!esObj(e)||grupoEj(e)!==g) return; var ss=series(e).filter(function(s){ return s.reps||s.peso; }); if(!ss.length) return;
-    var k=nrm(e.nombre)||'?'; if(!o[k]) o[k]={n:nombreEj(e.nombre)||'Ejercicio',s:0}; o[k].s+=ss.length; }); });
+    var k=clave(e.nombre)||'?',nv=nombreEj(e.nombre)||'Ejercicio'; if(!o[k]) o[k]={n:nv,s:0}; o[k].n=nomJ(o[k].n,nv); o[k].s+=ss.length; }); });   /* 22 dic 2026 · por clave, con el nombre más nuevo */
   return o; }
 /* los ejercicios de un músculo en las semanas de la fila (musculos(S).cerr): {g, ej:[{n, s}] de más a menos series, tot (= M.G[g]),
    n semanas, prom (= la cifra de la fila)} */
 function musculoEj(S,g){ var M=musculos(S),E={},tot=0;
-  M.cerr.forEach(function(w){ var o=musculoEjSem(w,g); Object.keys(o).forEach(function(k){ if(!E[k]) E[k]={n:o[k].n,s:0}; E[k].s+=o[k].s; tot+=o[k].s; }); });
+  M.cerr.forEach(function(w){ var o=musculoEjSem(w,g); Object.keys(o).forEach(function(k){ if(!E[k]) E[k]={n:o[k].n,s:0}; E[k].n=nomJ(E[k].n,o[k].n); E[k].s+=o[k].s; tot+=o[k].s; }); });
   var ej=Object.keys(E).map(function(k){ return E[k]; }).sort(function(a,b){ return b.s-a.s||String(a.n).localeCompare(String(b.n)); }),fila=M.filas.filter(function(f){ return f.g===g; })[0];
   return {g:g,ej:ej,tot:tot,n:M.cerr.length,prom:fila?fila.v:(M.cerr.length?Math.round(tot/M.cerr.length*10)/10:0)}; }
 /* el HTML que se despliega: un rótulo que une la lista (totales) con la fila (promedio por semana) y la lista; nombres enteros */
@@ -5134,7 +5194,7 @@ function kilosHTML(cx,S,lab,K){ K=K||kilosSemanas(cx,S); lab=lab||K.map(function
    (xp?'':'<p class="mu" style="font-size:12px;margin:4px 0 0">'+karr+'</p>')+notaSin+'</section>'; }
 
 /* ---------- Récords: el criterio de «Último récord» (Tu día), para todos los ejercicios ---------- */
-/* 20 dic 2026 · idea de la revisión (Ricky: «Las dos»): «la vez pasada». vezPasada(cx, S?, hasta?) → {nrm(nombre): {p, r, u, b, f}}
+/* 20 dic 2026 · idea de la revisión (Ricky: «Las dos»): «la vez pasada». vezPasada(cx, S?, hasta?) → {clave(nombre): {p, r, u, b, f}}
    de cada ejercicio hecho antes de hasta (por omisión cx.hoy; el día de hasta no cuenta): de su última sesión hecha, la serie más
    pesada y con el mismo peso la de más reps (como fuerzaEj). p = el total con la barra (pesoV) o null si fue sin peso; r = reps o null;
    u = kg | lb | pl; b = true si el ejercicio lleva barra (kg o lb); f = la fecha. S = semanas(cx) si no viene. */
@@ -5142,21 +5202,25 @@ function vezPasada(cx,S,hasta){ S=S||semanas(cx); var h=new Date(hasta||cx.hoy),
   S.slice().sort(function(a,b){ return +b.m-+a.m; }).forEach(function(w){ var m=new Date(w.m);
    (w.r||[]).map(function(d){ var i=esObj(d)?iDia(d.dia):-1; return i<0?null:{d:d,f:new Date(m.getFullYear(),m.getMonth(),m.getDate()+(i+6)%7)}; })
     .filter(function(x){ return x&&+x.f<+h&&!x.d.libre&&hecho(x.d,w); }).sort(function(a,b){ return +b.f-+a.f; })
-    .forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!esObj(e)||!e.nombre) return; var k=nrm(e.nombre),o=null; if(!k||out[k]||!H[k]) return;
-     series(e).forEach(function(q){ var v=pesoV(q.peso,e),r=num(q.reps); if(v!=null&&!(v>0)) v=null; if(r!=null&&!(r>0)) r=null; if(v==null&&r==null) return;
-      if(!o||(v||0)>(o.p||0)||((v||0)===(o.p||0)&&(r||0)>(o.r||0))) o={p:v,r:r,u:v!=null?uni(q.peso):null}; });
-     if(o){ var B=barEj(e); o.b=o.p!=null&&o.u!=='pl'&&B.kg>0; o.f=x.f; out[k]=o; } }); }); });
+    .forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!esObj(e)||!e.nombre) return; var k=clave(e.nombre),o=null; if(!k||out[k]||!H[k]) return;
+     series(e).forEach(function(q){ var y=leeP(q.peso,e),r=num(q.reps),c; if(y&&!(y.v>0)) y=null; if(r!=null&&!(r>0)) r=null; if(!y&&r==null) return;
+      c=!o?1:y&&o.y?masP(y,o.y):y?1:o.y?-1:0; if(c>0||(c===0&&(r||0)>(o.r||0))) o={p:y?y.v:null,r:r,u:y?y.u:null,y:y}; });
+     if(o){ delete o.y; var B=barEj(e); o.b=o.p!=null&&o.u!=='pl'&&B.kg>0; o.f=x.f; out[k]=o; } }); }); });
   return out; }
 /* el texto: «la vez pasada: 50 kg × 10», «… 6 placas × 12», «… 40 kg con barra × 8» (el total, como la lista del día), «… 8 reps» */
 function vezPasadaTxt(o){ if(!o) return ''; var t=o.p!=null?co(o.p)+' '+(o.u==='pl'?(o.p===1?'placa':'placas'):o.u)+(o.b?' con barra':'')+(o.r?' × '+o.r:''):(o.r?o.r+(o.r===1?' rep':' reps'):'');
   return t?'la vez pasada: '+t:''; }
-function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],hoy=+cx.hoy,lun=+cx.lun,ord=0,H=hechosEj(cx,S);   /* 7 dic 2026 · sólo lo hecho */
+/* 22 dic 2026 · primero las marcas de cada día (M) y después, por ejercicio (clave), en qué unidad se leen (lectura): 60 kg y 130 lb se comparan
+   en kilos (antes, cambiar de unidad borraba la mejor marca anterior) */
+function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],M=[],U={},hoy=+cx.hoy,lun=+cx.lun,ord=0,H=hechosEj(cx,S);   /* 7 dic 2026 · sólo lo hecho */
   S.forEach(function(w){ var ds=(w.r||[]).filter(function(d){ return hecho(d,w); }).map(function(d){ return {d:d,f:fechaEnSem(w,d)}; }).filter(function(x){ return x.f&&+x.f<=hoy; }).sort(function(a,b){ return +a.f-+b.f; });
-   ds.forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre||!H[nrm(e.nombre)]) return; var k=nrm(e.nombre),v=null,r=null,u='kg';
-     series(e).forEach(function(q){ var p=pesoV(q.peso,e),rp=num(q.reps); if(p==null||!(p>0)) return; if(v==null||p>v||(p===v&&rp>r)){ v=p; r=rp; u=uni(q.peso); } });
-     if(v==null) return; var b=best[k],esRec=!!(b&&b.u===u&&v>b.v);
-     if(esRec) ev.push({n:e.nombre,v:v,r:r,u:u,f:x.f});
-     if(!b||b.u!==u||v>b.v) best[k]={n:e.nombre,v:v,r:r,u:u,f:x.f,rec:esRec,i:ord++}; }); }); });
+   ds.forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre||!H[clave(e.nombre)]) return; var k=clave(e.nombre),a=null,r=null;
+     series(e).forEach(function(q){ var y=leeP(q.peso,e),rp=num(q.reps),c; if(!y||!(y.v>0)) return; c=a?masP(y,a):1; if(c>0||(c===0&&rp>r)){ a=y; r=rp; } });
+     if(a){ M.push({k:k,n:e.nombre,a:a,r:r,f:x.f}); (U[k]=U[k]||[]).push(a); } }); }); });
+  Object.keys(U).forEach(function(k){ U[k]=lectura(U[k]); });
+  M.forEach(function(x){ var Q=U[x.k]; if(!Q.va(x.a)) return; var u=Q.u,v=Q.kg?x.a.kg:x.a.v,b=best[x.k],esRec=!!(b&&v>b.v); if(b) b.n=nomJ(b.n,x.n);
+     if(esRec) ev.push({n:x.n,v:v,r:x.r,u:u,f:x.f});
+     if(!b||v>b.v) best[x.k]={n:x.n,v:v,r:x.r,u:u,f:x.f,rec:esRec,i:ord++}; });
   /* 19 dic 2026 · revisión diaria (error 3): «Esta semana hiciste 1» con tres marcas de esta semana en la lista, y dos del mismo día sin
      «Nuevo». La etiqueta pedía b.rec (superó una marca anterior en la misma unidad) y el contador contaba eventos por ejercicio: un
      ejercicio nuevo o con otra unidad quedaba con fecha de esta semana, sin etiqueta y sin contar. Regla única: récord (mejor marca de
@@ -5181,7 +5245,7 @@ function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; i
   return '<section class="card prec"><div class="ct"><div>'+cab+'</div><span class="tdtro prtro" aria-hidden="true">'+TROFEO+'</span></div><div class="prl">'+filas+'</div>'+pie+'</section>'; }
 
 return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCrudas:semanasCrudas, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
-  nombreEj:nombreEj, tildesEj:tildesEj, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
+  nombreEj:nombreEj, tildesEj:tildesEj, clave:clave, grupoMon:grupoMon, leeP:leeP, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
