@@ -1698,11 +1698,12 @@ var PG_IC={buscar:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 var PG_MOTIV={descarga:['Semana de descarga','ac'],viaje:['De viaje','ac'],ausencia:['No entrenó esa semana',''],reentrada:['Reentrada','ac'],falta:['Faltó a la sesión','no'],enfermedad:['Falta por enfermedad','wa'],lesion:['Lesión','no'],molestia:['Molestia al hacer el ejercicio','wa']};
 function pgL(c){if(!U.pgL||U.pgL.id!==c.id)U.pgL={id:c.id,gab:{},q:''};return U.pgL;}
 /* = motivosSem de la app: las claves de los motivos de esa semana (c.motivos, los del Monitor) */
-function pgMotK(c,m,nom,cx){var k=ymd(new Date(m)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&(x.t!=='molestia'||(nom&&PROGCLI.clave(x.ej)===PROGCLI.clave(nom)));}),ya={},out=[];
- L.forEach(function(x){if(x.t==='falta'||(nom==null&&x.t==='molestia')||ya[x.t])return;ya[x.t]=1;out.push(x.t);});
+function pgMotK(c,m,nom,cx){var k=ymd(new Date(m)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&((x.t!=='molestia'&&!(x.t==='lesion'&&x.ej))||(nom&&PROGCLI.clave(x.ej)===PROGCLI.clave(nom)));}).sort(function(a,b){return (b.ej?1:0)-(a.ej?1:0);}),ya={},out=[];
+ L.forEach(function(x){if(x.t==='falta'||(nom==null&&x.t==='molestia')||ya[x.t])return;ya[x.t]=1;out.push(x.t==='lesion'&&x.ej&&x.z?'lesion:'+x.z:x.t);});
  /* 22 dic 2026 · = la app: las faltas, de los días del calendario (PROGCLI.faltasSem), no de c.motivos */
  if(nom==null&&cx&&!ya.enfermedad){var nf=PROGCLI.faltasSem(cx,m).length;if(nf)out.push(nf>1?'falta:'+nf:'falta');}return out;}
-function pgChips(ts){return ts.map(function(t){var p=String(t).split(':'),m=PG_MOTIV[p[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+(p[1]?'Faltó a '+p[1]+' sesiones':m[0])+'</span>';}).join('');}
+function pgMotTx(t){var p=String(t).split(':'),m=PG_MOTIV[p[0]];return !m?'':!p[1]?m[0]:p[0]==='falta'?'Faltó a '+p[1]+' sesiones':m[0]+PROGCLI.motZona(p[1]);}   /* 23 dic 2026 · = motTxtT de la app */
+function pgChips(ts){return ts.map(function(t){var m=PG_MOTIV[String(t).split(':')[0]];if(!m)return '';return '<span class="chip mot '+m[1]+'">'+pgMotTx(t)+'</span>';}).join('');}
 function pgGrupo(x){return PROGCLI.grupoEj({grupo:x.g,nombre:x.n})||'Otros';}
 function pgOrdG(a,b){var i=PG_ORDG.indexOf(a),j=PG_ORDG.indexOf(b);if(i<0)i=a==='Otros'?999:500;if(j<0)j=b==='Otros'?999:500;return i-j||(a<b?-1:a>b?1:0);}
 function pgTieneEj(d,nom){var k=PROGCLI.clave(nom);return (d.ejercicios||[]).some(function(e){return e&&PROGCLI.clave(e.nombre)===k&&PROGCLI.series(e).some(function(q){return q&&(q.peso||q.reps);});});}
@@ -1774,7 +1775,7 @@ function gbF(v){return (Math.round(v*10)/10).toFixed(1).replace(/\.0$/,'');}
 function gbMejor(V){var m=-1,n=0;V.forEach(function(v,i){if(v>0){n++;if(m<0||v>V[m])m=i;}});return n>=3?m:-1;}   /* con menos de 3 semanas con datos no hay «mejor» que marcar */
 /* las semanas que se ven (desde i0), con su nombre y sus motivos (los de «Por qué faltó») */
 function gbItems(P,i0){var c=P.cx.c;return P.S.slice(i0).map(function(w){var K=[];try{K=pgMotK(c,w.m,null,P.cx);}catch(e){}
- var mt=K.map(function(t){var p=String(t).split(':'),m=PG_MOTIV[p[0]];return m?(p[1]?'Faltó a '+p[1]+' sesiones':m[0]):'';}).filter(Boolean);
+ var mt=K.map(pgMotTx).filter(Boolean);
  return {t:w.hoy?'Esta semana':'Semana del '+fFecha(w.m,{day:'numeric',month:'long'}),hoy:!!w.hoy,des:K.some(function(t){return /^descarga/.test(t);}),m:mt.join(' · ')};});}
 /* 16 dic 2026 · CARGA DE TRABAJO: se borraron gbArmar, gbEn, pgcSeries, pgcKg, pgcSeries0, pgcKg0 y pgBar (sin uso) */
 /* entrada: una sola vez por gráfico mientras siga en pantalla (GBX.hecho por cliente y gráfico; se olvida cuando el gráfico deja de
@@ -1989,8 +1990,8 @@ function cgMotivos(c,M,base,sa){var nPlan=cgPlanRef(c).length,out={},obs=c.obser
    m=CG_MOT.filter(function(x){return CG_MAN.indexOf(x.k)!==-1&&n.indexOf(cgN(x.et))===0;})[0],det=re;
    if(m)det=re.slice(m.et.length);else m=CG_MOT.filter(function(x){return x.re&&x.re.test(n);})[0]||cgMotDe('otro');r={k:m.k,det:det.replace(/^\s*[\u2014\u2013\-:\u00b7]\s*/,'').trim()};});return r;}
  function nota(sem){var r=null;obs.forEach(function(o){var t=String(o.texto||'');if(CG_RE_MAN.test(t))return;if(CG_RE_OBSEJ.test(t)&&/desde la app\W*$/i.test(t))return;if(cgSemObs(o,base)!==sem)return;
-   var m=CG_MOT.filter(function(x){return x.re&&x.re.test(cgN(t));})[0];if(m&&!r)r={k:m.k,det:cgObsLeg(t)};});return r;}
- M.forEach(function(m,i){var a=man(m.sem);if(a){out[m.sem]=cgArmar(a.k,a.det,true);return;}var b=nota(m.sem);if(b){out[m.sem]=cgArmar(b.k,b.det,false,'nota');return;}
+   var m=CG_MOT.filter(function(x){return x.re&&x.re.test(cgN(t));})[0];if(m&&!r)r={k:m.k,det:cgObsLeg(t),ej:CG_RE_OBSEJ.test(t)};});return r;}
+ M.forEach(function(m,i){var a=man(m.sem);if(a){out[m.sem]=cgArmar(a.k,a.det,true);return;}var b=nota(m.sem);if(b){out[m.sem]=cgArmar(b.k,b.det,false,'nota');if(b.ej)out[m.sem].ej=1;return;}
   if(!m.series)return;var p=null;for(var j=i-1;j>=0;j--)if(M[j].series>0){p=M[j];break;}if(!p)return;
   var dS=cgPct(m.series,p.series),dT=cgPct(m.ton,p.ton),dR=(m.rir!=null&&p.rir!=null)?m.rir-p.rir:null;
   if(nPlan&&m.dias<nPlan&&m.dias<p.dias){out[m.sem]=cgArmar('falta','Entrenó '+m.dias+' de '+nPlan+' días planificados ('+p.dias+' la semana anterior). Con menos sesiones, el peso de varios ejercicios no llega a subir.',false);return;}
@@ -2149,8 +2150,8 @@ function cgZMP(c){var h=(c&&c.historial||[]).length,t=Date.now();if(CGZMP&&CGZMP
 function cgNoSemMP(c,m){var Z=c?cgZMP(c):null;if(!Z||!Z.por)return null;var r=Z.por[Math.floor((cgLunOp(+new Date(m))-Z.base)/CG_SEM)+1];return r&&r.no||null;}
 function cgPausa(no){return /^En pausa|· en pausa$/.test(String(no&&no.et||''));}
 function ejMotMP(c,l,nom){var a=motivosSemMP(c,l,nom).filter(function(t){return /^(lesion|enfermedad|descarga|molestia)\b|^(Lesión|Falta por enfermedad|Semana de descarga|Molestia)/.test(t);}),no=cgNoSemMP(c,l);
- if(no&&no.k!=='falta'&&no.k!=='viaje'&&!cgPausa(no)&&a.indexOf(no.et)<0){if(!EJ_MOTC[no.et])EJ_MOTC[no.et]=no.col;a.push(no.et);}
- var sb=subEjMP(c,nom)[+new Date(l)];if(sb&&!(no&&/^(descarga|lesion|enfermedad|viaje|estudio|mantenimiento|tecnica|otro|unidad)$/.test(no.k))){EJ_MOTC[sb.txt]=sb.k==='subepeso'?false:cgMotDe('reps').col;a.push(sb.txt);}return a;}
+ if(no&&!no.ej&&no.k!=='falta'&&no.k!=='viaje'&&!cgPausa(no)&&!a.some(function(t){return t===no.et||t.indexOf(no.et+':')===0;})){if(!EJ_MOTC[no.et])EJ_MOTC[no.et]=no.col;a.push(no.et);}
+ var sb=subEjMP(c,nom)[+new Date(l)];if(sb&&!(no&&!no.ej&&/^(descarga|lesion|enfermedad|viaje|estudio|mantenimiento|tecnica|otro|unidad)$/.test(no.k))&&!a.some(function(t){return /^Lesión/.test(t);})){EJ_MOTC[sb.txt]=sb.k==='subepeso'?false:cgMotDe('reps').col;a.push(sb.txt);}return a;}
 var SUBMP=null;function subEjMP(c,nom){var t=Date.now();if(SUBMP&&SUBMP.c===c&&SUBMP.n===nom&&t-SUBMP.t<1500)return SUBMP.o;var o={};try{var F=PROGCLI.fuerzaEj(pgcDatos(c).S,nom),sb=PROGCLI.subidas(F.det,F.u);F.det.forEach(function(x,i){if(sb[i])o[+new Date(x.m)]=sb[i];});}catch(e){o={};}SUBMP={c:c,n:nom,t:t,o:o};return o;}
 function cxMotMP(cx){var o={},k;for(k in cx)o[k]=cx[k];o.motSem=function(d){var no=cgNoSemMP(cx.c,d);return !no||no.k==='falta'?'':cgPausa(no)?'En pausa':no.et;};return o;}
 function pgcCarga(P){try{var c=P.cx.c,cid=c.id,Z=P._cg||(P._cg=cgFaltaDias(c,cgDeBase(c)||cgCalc(c))),K=P._gbK||(P._gbK=PROGCLI.kilosSemanas(P.cx,P.S)),i0=PROGCLI.kilosI0(K,P.S),it=gbItems(P,i0),
@@ -5008,6 +5009,10 @@ function diaInfo(cx,d){ var k=kd(d),m=cx.movs[k],t=+d,h=+cx.hoy,dd=diaDeFecha(cx
   return {g:g,e:e,o:e==='fa'?'Faltó':e==='sm'?'Sin registrar':'',desc:false,mov:null}; }
 /* 22 dic 2026 · revisión diaria: los días de esa semana que el calendario marca como falta. La lista de Progreso los contaba en c.motivos, que
    queda guardado de antes: un día que pasó de falta a hecho seguía contando («Faltó a 3 sesiones» con una sola en el calendario). */
+/* 23 dic 2026 · Ricky: que en el gráfico del ejercicio se entienda por qué bajó el peso. La lesión anotada en un ejercicio trae la zona (lista
+   cerrada, la arma el Monitor): «Lesión: dolor de rodilla». El texto de la nota no llega nunca */
+var MOT_ZONA={rodilla:'rodilla',hombro:'hombro',codo:'codo',muneca:'muñeca',cuello:'cuello',espalda:'espalda',cadera:'cadera',tobillo:'tobillo'};
+function motZona(z){ return Object.prototype.hasOwnProperty.call(MOT_ZONA,z)?': dolor de '+MOT_ZONA[z]:''; }
 function faltasSem(cx,m){ var DI=cx.diaInfo||function(d){ return diaInfo(cx,d); }; return semDias(lunes(new Date(m))).filter(function(d){ var x=DI(d); return !!(x&&x.g&&x.e==='fa'); }); }
 /* esfuerzo en 5 tonos: del RIR que anotó (lo que le sobraba); si no anotó RIR, de cómo sintió la sesión */
 var LV5=['','muy liviano','liviano','moderado','fuerte','muy fuerte'],ESF5={liviano:2,moderado:3,duro:4};
@@ -5336,7 +5341,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
-  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
+  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, motZona:motZona, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML,
   kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso, barEj:barEj, pesoV:pesoV,
@@ -5885,9 +5890,9 @@ function grafLinea(vals,etq,col,uni,marcas,det,tit,ex){ex=ex||{};if(vals.length<
  return '<div class="gw" data-g="'+id+'">'+s+'</svg><div class="gtt" role="status" aria-live="polite" hidden></div><p class="ghint">'+(ex.hint||'Tocá o deslizá el dedo sobre el gráfico para ver cada semana')+'</p></div>';}
 /* tocar / deslizar sobre el gráfico: el punto más cercano, con su cartel */
 var MOTIV_MP={descarga:'Semana de descarga',viaje:'De viaje',ausencia:'No entrenó esa semana',reentrada:'Reentrada',falta:'Faltó a la sesión',enfermedad:'Falta por enfermedad',lesion:'Lesión',molestia:'Molestia en este ejercicio'};
-function motivosSemMP(c,lun,nom){var k=ymd(new Date(lun)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&(x.t!=='molestia'||(nom&&N(x.ej||'')===N(nom)));}),ya={},o=[],nf=0;
+function motivosSemMP(c,lun,nom){var k=ymd(new Date(lun)),L=(c.motivos||[]).filter(function(x){return x&&x.l===k&&((x.t!=='molestia'&&!(x.t==='lesion'&&x.ej))||(nom&&PROGCLI.clave(x.ej||'')===PROGCLI.clave(nom)));}).sort(function(a,b){return (b.ej?1:0)-(a.ej?1:0);}),ya={},o=[],nf=0;
  L.forEach(function(x){if(x.t==='falta')nf++;});
- L.forEach(function(x){var t=x.t;if(t==='falta'&&L.some(function(z){return z.t==='enfermedad';}))return;if(ya[t]||!MOTIV_MP[t])return;ya[t]=1;o.push(t==='falta'&&nf>1?'Faltó a '+nf+' sesiones':MOTIV_MP[t]);});return o;}
+ L.forEach(function(x){var t=x.t;if(t==='falta'&&L.some(function(z){return z.t==='enfermedad';}))return;if(ya[t]||!MOTIV_MP[t])return;ya[t]=1;var tz=t==='lesion'&&x.ej&&x.z?MOTIV_MP[t]+PROGCLI.motZona(x.z):'';if(tz)EJ_MOTC[tz]=EJ_MOTC[MOTIV_MP[t]];o.push(tz||(t==='falta'&&nf>1?'Faltó a '+nf+' sesiones':MOTIV_MP[t]));});return o;}
 function grafMostrar(w,clientX){var g=GRAF[w.getAttribute('data-g')];if(!g)return;var r=w.querySelector('svg').getBoundingClientRect(),sx=(clientX-r.left)/r.width*g.W,i=0,dm2=1e9;
  g.x.forEach(function(x,k){var d=Math.abs(x-sx);if(d<dm2){dm2=d;i=k;}});if(w._i===i&&!w.querySelector('.gtt').hidden)return;w._i=i;
  var gu=w.querySelector('.gguia'),pt=w.querySelector('.gsel'),tt=w.querySelector('.gtt');
@@ -5922,7 +5927,7 @@ function ejLinea(vals,labs,col,uni,marcas,det,tit,ex){ex=ex||{};var n=vals.lengt
   key='ej|'+location.hash+'|'+col+'|'+n,paso=Math.min(0.045,0.5/n),fondo='',g='',tx='',pts=[];
  for(var k=0;k<=nt;k++){var v0=lo+st*k,y0=Y(v0);if(nt>4&&k%2)continue;fondo+='<line x1="'+L+'" x2="'+(W-Rm)+'" y1="'+gbF(y0)+'" y2="'+gbF(y0)+'" stroke-width="1" stroke-dasharray="2 5" style="stroke:var(--line2)"/>';
   tx+='<text class="gblab" x="'+(L-7)+'" y="'+gbF(y0+3.5)+'" text-anchor="end" font-size="9.5" style="fill:var(--tx4)">'+esc(nf1.format(Math.round(v0*100)/100))+'</text>';}
- var mts=vals.map(function(v,i){var m=(mot[i]||[]).filter(Boolean).slice();if(mol.indexOf(i)>=0&&m.indexOf('Molestia anotada')<0)m.push('Molestia anotada');return m;});
+ var mts=vals.map(function(v,i){var m=(mot[i]||[]).filter(Boolean).slice();if(mol.indexOf(i)>=0&&m.indexOf('Molestia anotada')<0&&!m.some(function(t){return /^Lesión/.test(t);}))m.push('Molestia anotada');return m;});
  vals.forEach(function(v,i){var m=mts[i].filter(function(t){return EJ_MOTC[t]!==false;});if(!m.length)return;fondo+=ejSomb(X(i)-dx/2+0.5,dx-1,T-8,ph+10,EJ_MOTC[m[0]]||(m[0]==='Molestia anotada'?'#ffc069':'#8d96ab'));});
  vals.forEach(function(v,i){pts.push(gbF(X(i))+' '+gbF(Y(v)));});
  var dl='M'+pts.join('L'),df='<linearGradient id="'+id+'-e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:'+col+'" stop-opacity=".22"/><stop offset="1" style="stop-color:'+col+'" stop-opacity="0"/></linearGradient>'+
