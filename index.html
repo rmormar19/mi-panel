@@ -3650,6 +3650,7 @@ function pagoLocal(nid,mes){var r=buscaK('pago|'+nid+'|'+mes);if(!r||r.x.d.borra
    Mi negocio no esté abierto. Destildado: se borra, pero sólo el que puso esto (el puente no toca lo cargado a mano). */
 function sincPagosMon(){var n=NEG();if(!n||!D||!D.mesPagos)return;var mes=D.mesPagos;
  n.cli.forEach(function(x){if(x.tipo==='gimnasio'||x.cobra===false)return;var p=panelDe(x);if(!p||deshecho(x.id,mes))return;
+  if(p.pago&&x.bajaFecha&&String(x.bajaFecha).slice(0,7)<mes)return;   /* 23 dic 2026 · se dio de baja en un mes anterior: ese «Pagó» es viejo, no de este mes */
   var doc=n.pagos.filter(function(z){return z.cliente===x.id&&z.mes===mes;})[0],k='pagoMon|'+x.id+'|'+mes,r=buscaK(k),quiere=p.pago?(doc||pagoLocal(x.id,mes)?null:'crear'):(doc&&doc.origen==='monitor'?'borrar':null);
   if(!quiere){if(r&&r.pend){COLA=COLA.filter(function(q){return q.k!==k;});guarda(K_COLA,COLA);}return;}
   if(r&&(!!r.x.d.borrar)===(quiere==='borrar'))return;
