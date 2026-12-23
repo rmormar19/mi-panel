@@ -1654,7 +1654,9 @@ var PGT=[['cst','Constancia'],['fza','Fuerza'],['mus','Músculos'],['car','Cardi
 function pgcFijarAlto(){var pb=document.querySelector('.pgc .pgb');if(!pb){U.pgMin=null;return;}var resto=document.documentElement.scrollHeight-pb.offsetHeight,req=Math.ceil((window.scrollY||0)+window.innerHeight-resto);U.pgMin={id:pb.parentNode.getAttribute('data-pgc'),h:Math.max(0,req)};}
 window.addEventListener('hashchange',function(){U.pgMin=null;if(U.pgRec&&location.hash.split('/').indexOf(U.pgRec)<0)U.pgRec=null;if(U.pgL&&location.hash.split('/').indexOf(U.pgL.id)<0)U.pgL=null;});   /* 7 dic 2026 · también los grupos abiertos y lo buscado en Fuerza (U.pgL) */   /* el alto guardado vale sólo mientras no se sale de la ficha */
 function pgTab(){var t=null;try{t=localStorage.getItem('mp-progtab');}catch(e){}return PGT.some(function(x){return x[0]===t;})?t:'cst';}
-function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,ixId:c&&c.id,lun:l,lunCal:l,hoy:hoy0(),reglaHecho:rhMP(),PROGRESO:typeof PROGRESO!=='undefined'?PROGRESO:null});}   /* explicaciones-plegadas-mp 7 dic 2026: ixId = id del cliente (las (i) de comun no pasan de una ficha a otra) */
+/* 23 dic 2026 · cuenta única, igual que la app (motU): viaje, lesión, enfermedad o pausa no suman ni cortan la racha; la lesión de un solo ejercicio no saca la semana */
+function motMPU(c){return function(m){var no=null;try{no=cgNoSemMP(c,m);}catch(e){}if(!no||!no.k||no.ej)return null;var pa=cgPausa(no);return {k:no.k,dias:no.dias||[],total:!!no.total,pausa:pa,txt:no.k==='falta'?'':pa?'En pausa':no.et};};}
+function cxPG(c){var l=lunDatos();return PROGCLI.ctx({c:c,motivo:motMPU(c),ixId:c&&c.id,lun:l,lunCal:l,hoy:hoy0(),reglaHecho:rhMP(),PROGRESO:typeof PROGRESO!=='undefined'?PROGRESO:null});}   /* explicaciones-plegadas-mp 7 dic 2026: ixId = id del cliente (las (i) de comun no pasan de una ficha a otra) */
 /* 6 dic 2026 · una vez por render (el resumen del título y el cuerpo usan lo mismo): PGCM se borra al empezar render() */
 var PGCM=null;
 function pgcDatos(c){var k=c.id+'|'+rhMP()+'|'+(+hoy0());if(PGCM&&PGCM.k===k&&PGCM.c===c)return PGCM.v;
@@ -1668,7 +1670,7 @@ function pgcVacio(P){return !P.S.some(function(w){return w.he>0||(w.car&&w.car.l
 function pgcSmTxt(sm){return sm+' día'+(sm===1?'':'s')+' con rutina sin marcar';}
 function pgcRes0(c){var P=pgcDatos(c),RS=P.RS,cer=RS.cer;
  if(pgcVacio(P))return 'Todavía no hay entrenamientos anotados'+(RS.sm?' · '+pgcSmTxt(RS.sm):'');
- if(cer.length&&RS.pl)return RS.he+' de '+RS.pl+' entrenamientos hechos en '+cer.length+' semana'+(cer.length===1?' terminada':'s terminadas')+(RS.sm?' · '+RS.sm+' sin anotar en la app':'');
+ if(cer.length&&RS.pl)return RS.he+' de '+RS.pl+' entrenamientos hechos'+(RS.nsem?' · '+RS.cum+' de '+RS.nsem+' semana'+(RS.nsem===1?' cumplida':'s cumplidas'):'')+(RS.sm?' · '+RS.sm+' sin anotar en la app':'');
  var w=P.S.filter(function(x){return x.hoy;})[0];return w&&w.he?'Esta semana lleva '+w.he+' entrenamiento'+(w.he===1?'':'s')+' hecho'+(w.he===1?'':'s'):'Sin registros';}
 function pgcHTML0(c){var P=pgcDatos(c);if(pgcVacio(P))return '<div class="pgc" data-pgc="'+esc(c.id)+'"><p class="sub pgvac"><b>Su progreso empieza con su primer entrenamiento.</b> '+(P.RS.sm?'Tiene '+pgcSmTxt(P.RS.sm)+' de semanas ya cerradas. ':'')+'Cuando marque un entrenamiento como hecho en la app, acá vas a ver su constancia, su carga de trabajo y cómo sube de peso y de repeticiones.</p></div>';var t=pgTab(),s='<div class="pgc" data-pgc="'+esc(c.id)+'"><div class="tabs pgt" role="tablist" aria-label="Progreso">'+
   PGT.map(function(x){return '<button type="button" role="tab" data-ptab="'+x[0]+'" aria-pressed="'+(t===x[0])+'" aria-selected="'+(t===x[0])+'">'+x[1]+'</button>';}).join('')+'</div><div class="pgb" role="tabpanel" data-pgv="'+t+'"'+(U.pgMin&&U.pgMin.id===c.id?' style="min-height:'+U.pgMin.h+'px"':'')+'>';
@@ -1678,7 +1680,7 @@ function pgcHTML0(c){var P=pgcDatos(c);if(pgcVacio(P))return '<div class="pgc" d
 function pgcCst(P){var Y0=P.cx.hoy.getFullYear(),Y=U.pgY===Y0-1?Y0-1:Y0;
  return PROGCLI.constanciaHTML(cxMotMP(P.cx),Y).replace(/ data-a="cstY"/g,' data-pgy="1"')
   .replace('Tocá un día para ver qué hiciste.','Tocá un día para ver qué hizo.')
-  .replace('en las que hiciste todos los entrenamientos que te tocaban (o 3, si tenías más)','en las que hizo todos los entrenamientos que le tocaban (o 3, si tenía más)')
+  .replace('en las que hiciste todos los entrenamientos que te tocaban','en las que hizo todos los entrenamientos que le tocaban')
   .replace('marca tu mejor racha del año','marca su mejor racha del año')+pgcFaltas(P.cx.c,P)+pgcCarga(P)+pgcCzLink(P);}   /* 7 dic 2026 · Progreso igual que la app */
 /* 7 dic 2026 · Progreso igual que la app (Ricky: «quiero que los records vayan abajo de los progresos de los ejercicios, por otro lado
    quiero que los progresos en la app de entrandor se vea igual que en la app del cliente»). Fuerza = la «lista 6» de la app
@@ -4840,10 +4842,11 @@ function ctx(o){ o=o||{}; var t=new Date(), c=esObj(o.c)?o.c:null, x={};
   x.PESOS=o.PESOS||(typeof PESOS!=='undefined'?PESOS:null);
   x.ses=o.ses||{}; x.esf=o.esf; x.diaInfo=typeof o.diaInfo==='function'?o.diaInfo:null;
   x.movs=o.movs||movsDe(x);
+  x.motivo=typeof o.motivo==='function'?o.motivo:null; x.diasTxt=typeof o.diasTxt==='function'?o.diasTxt:null; if(o.motSem) x.motSem=o.motSem;   /* 18 dic 2026 · cuenta única */
   return x; }
 /* los días libres de la rutina y del historial (lo que la app marca al cargar el cliente; sin lo movido en el teléfono) */
 function movsDe(cx){ var c=cx.c||{}, M={}, lunH=cx.lun;
-  var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]=d.avisoLibre?{libre:true,av:true}:{libre:true}; }); };
+  var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]=d.avisoLibre?{libre:true,av:true}:{libre:true}; else delete M[kd(f)]; }); };   /* 23 dic 2026 · si en la última foto ya no está libre, no queda libre */
   /* 17 dic 2026 · por fecha: gana la última foto de cada semana, no la última del array */
   (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
   marcar(lunH,c.rutina); return M; }
@@ -4913,8 +4916,10 @@ function semanas(cx){ return semanasBase(cx).map(function(w){ var pl=0,he=0,fa=0
 /* 17 dic 2026 · con cx, hechos y planificados salen de cuentaDias (la misma cuenta que Constancia), desde el lunes de la primera semana
    cerrada hasta el domingo pasado; sin cx, como antes (de las fotos de cada semana) */
 function resumen(S,cx){ var cer=S.filter(function(w){ return !w.hoy; }),pl=0,he=0,sm=0; cer.forEach(function(w){ pl+=w.pl; he+=w.he; sm+=w.sm||0; });
-  if(cx&&cer.length){ var a=new Date(cer[0].m),b=corteSem(cx),y; he=0; pl=0; for(y=a.getFullYear();y<=b.getFullYear();y++){ var q=cuentaDias(diasAnio(cx,y),a,b); he+=q.he; pl+=q.pl; } }
-  return {cer:cer,pl:pl,he:he,sm:sm,conDatos:S.filter(function(w){ return w.he>0; }).length}; }
+  /* 18 dic 2026 · con cx: la cuenta única desde el lunes de la primera semana cerrada hasta hoy (cum de nsem semanas cumplidas) */
+  var cum=null,nsem=null,desde=null,U=null;
+  if(cx&&cer.length){ desde=new Date(cer[0].m); U=constanciaUnica(cx,desde,cx.hoy); he=U.he; pl=U.pl; sm=U.sm; cum=U.cumplidas; nsem=U.cerradas; }
+  return {cer:cer,pl:pl,he:he,sm:sm,conDatos:S.filter(function(w){ return w.he>0; }).length,cum:cum,nsem:nsem,desde:desde,U:U}; }
 /* un día cuenta como hecho: verde, o de una semana cerrada sin estado (registro viejo) */
 function hecho(d,w){ return esObj(d)&&(d.estado==='verde'||(!w.hoy&&!Object.prototype.hasOwnProperty.call(d,'estado'))); }
 
@@ -5070,8 +5075,13 @@ function grupoDiaCx(cx,d){ if(!esObj(d)) return grupoDia(d); var g0=String(d.gru
 function gKey(g){ var w=String(g||'').trim().split(/[\s,:;]+/)[0]||'Entreno'; if(/^(tren|full|cuerpo)$/i.test(w)) return String(g).trim();
   w=w.charAt(0).toUpperCase()+w.slice(1).toLowerCase(); if(w==='Piernas') w='Pierna'; return w; }
 /* el día de esa fecha: de la rutina en curso o de la foto del historial de esa semana */
+/* 23 dic 2026 · {lunes: rutina de la última foto}, guardado en el contexto y, mientras diasAnio arma un año, compartido (la app arma un
+   contexto por día); se rehace si cambia el historial */
+var FS_ANIO=null;
+function fotosSem(cx){ var H=cx.c.historial||[],q=cx._FS||(FS_ANIO&&FS_ANIO.q); if(q&&q.H===H&&q.n===H.length&&q.a===+cx.lunCal) return q.M; var M={};
+  H.filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).forEach(function(h){ M[+lunFoto(cx,h.fecha)]=h.rutina; }); cx._FS={H:H,n:H.length,a:+cx.lunCal,M:M}; if(FS_ANIO) FS_ANIO.q=cx._FS; return M; }
 function diaDeFecha(cx,d){ var c=cx.c,m=lunes(d),i=d.getDay(),lista=null; m=new Date(m.getFullYear(),m.getMonth(),m.getDate());
-  if(+m===+cx.lun) lista=c.rutina; else (c.historial||[]).filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).forEach(function(h){ if(+lunFoto(cx,h.fecha)===+m) lista=h.rutina; });
+  if(+m===+cx.lun) lista=c.rutina; else lista=fotosSem(cx)[+m]||null;
   return lista?(lista.filter(function(x){ return esObj(x)&&iDia(x.dia)===i; })[0]||null):null; }
 /* {g: grupo, e: 'ok' entrenó | 'fa' faltó | 'sm' sin registrar | 'pl' por venir | 'hoy' | 'cur' en curso | 'de' descanso, ...}
    OJO: cuenta los días de sólo cardio. Sin la bandera usa el estado crudo del día, como siempre.
@@ -5101,7 +5111,8 @@ function faltasSem(cx,m){ var DI=cx.diaInfo||function(d){ return diaInfo(cx,d); 
 var LV5=['','muy liviano','liviano','moderado','fuerte','muy fuerte'],ESF5={liviano:2,moderado:3,duro:4};
 function lvRir(r){ return r>=4?1:r>=3?2:r>=2?3:r>=1?4:5; }
 function lvDia(dd){ if(!dd) return null; var t=0,n=0; (dd.ejercicios||[]).forEach(function(e){ series(e).forEach(function(q){ var r=parseFloat(String(q.rir==null?'':q.rir).replace(',','.')); if(!isNaN(r)){ t+=r; n++; } }); }); return n?lvRir(t/n):null; }
-function diasAnio(cx,Y){ var out={},hoy=+cx.hoy,m0=lunes(new Date(Y,0,1)),fin=new Date(Y,11,31),S=cx.ses||{},DI=cx.diaInfo||function(d){ return diaInfo(cx,d); };
+function diasAnio(cx,Y){ var a=FS_ANIO; FS_ANIO={q:null}; try{ return diasAnio0(cx,Y); }finally{ FS_ANIO=a; } }
+function diasAnio0(cx,Y){ var out={},hoy=+cx.hoy,m0=lunes(new Date(Y,0,1)),fin=new Date(Y,11,31),S=cx.ses||{},DI=cx.diaInfo||function(d){ return diaInfo(cx,d); };
   while(+m0<=+fin){ semDias(m0).forEach(function(d){ var t=+d,x=DI(d),k=kd(d),o;
     if(t>hoy) o={e:x.g?'pl':'de',g:x.g};
     else if(t===hoy&&x.e==='fa') o={e:'fa',g:x.g};
@@ -5121,26 +5132,186 @@ function horasAnio(cx,Y,D,o){ o=o||{}; D=D||diasAnio(cx,Y); var hoy=+cx.hoy,des=
     if(t===hoy&&o.hoyMin!=null) m=minDia({min:o.hoyMin}); if(m==null) m=minDia(diaDeFecha(cx,x.d)); if(m==null) return;
     tot+=m; n++; if(pri==null||t<pri) pri=t; });
   return n?{min:tot,n:n,desde:new Date(pri),h:Math.round(tot/6)/10}:null; }
-/* semanas del año: cumplida = 3 o más sesiones (o todas las planificadas si eran menos) */
-function semanasAnio(cx,Y,D){ D=D||diasAnio(cx,Y); var m0=lunes(new Date(Y,0,1)),fin=new Date(Y,11,31),S=[],act=+lunes(cx.hoy);
-  while(+m0<=+fin){ var dd=semDias(m0),he=0,pl=0; dd.forEach(function(d){ var o=D[kd(d)]; if(!o) return; if(o.e==='ok') he++; if(o.e==='ok'||o.e==='fa') pl++; });
-   var cerrada=+m0<act; S.push({m:new Date(m0),he:he,pl:pl,cerrada:cerrada,ok:cerrada&&pl>0&&he>=Math.min(3,pl)}); m0.setDate(m0.getDate()+7); }
-  return S; }
-function rachasAnio(cx,Y,S){ S=S||semanasAnio(cx,Y); var seg=[],cur=null; S.forEach(function(s,i){ if(s.ok){ if(!cur){ cur={a:i,b:i}; seg.push(cur); } else cur.b=i; } else cur=null; });
-  var best=seg.reduce(function(m,s){ return !m||s.b-s.a>m.b-m.a?s:m; },null),ultCer=-1; S.forEach(function(s,i){ if(s.cerrada) ultCer=i; });
-  var actual=seg.filter(function(s){ return s.b===ultCer; })[0]||null; return {S:S,seg:seg,best:best,actual:actual}; }
+/* ================= 18 dic 2026 · CUENTA ÚNICA de constancia (Ricky: A1, B1, C1) =================
+   Una sola cuenta para Hoy (racha), Constancia, el calendario (tarjetas 7 · 30 · 60 días) y Progreso. Va sobre diasAnio, que ya aplica
+   la regla «hecho» (verde, «Hecho» de Ricky o series tildadas) y los días movidos y libres.
+   · Día hecho (H): 'ok'. Hoy cuenta sólo si ya está hecho (con la sesión abierta, todavía no).
+   · Día planificado (P): día pasado con rutina que es hecho, faltado ('fa', falta entera o parcial) o sin marcar ('sm') de una semana
+     cerrada (B1: el sin marcar cuenta como NO hecho). Fuera: los futuros, hoy pendiente, los días libres y los faltados o sin marcar de
+     una semana con motivo viaje, lesión, enfermedad o pausa (cx.motivo, la Carga). Un día hecho en esa semana sí suma. Los días movidos
+     cuentan donde quedaron (lo resuelve diasAnio). Un día sin marcar de la semana en curso todavía no cuenta (se puede marcar).
+   · Semana cumplida (A1): cerrada, con días planificados y TODOS hechos. Neutra: cerrada, sin nada planificado y con motivo que excluye
+     (viaje…): no suma ni corta. Vacía: cerrada, sin rutina ni motivo: corta la racha pero no es «incompleta». La semana en curso no corta;
+     suma a la racha recién cuando tiene hechos todos sus días (también los que faltan por venir).
+   · Racha: semanas cumplidas seguidas (saltando las neutras), desde la última cerrada; no depende del período. Mejor: la más larga.
+   · Adherencia: H / P del período. Semanas incompletas: las cerradas no cumplidas (ni neutras ni vacías), con sus días y el motivo.
+   Contexto extra (PROGCLI.ctx): cx.motivo(lunes) → {k, dias:['AAAA-MM-DD'], pausa, txt} (la app: CGAPP.noSem; sin función, ninguna
+   semana se excluye) · cx.diasTxt(['AAAA-MM-DD']) → «el jueves 10/12» (la app: cgDiasTxt; por omisión PROGCLI.diasTxt, el mismo texto).
+   Funciones: constanciaUnica(cx, desde, hasta) · periodo(cx, n, modo) · racha(cx) · semanaTxt(cx, w) · diasTxt(L). */
+var U_EXC={viaje:1,lesion:1,enfermedad:1,pausa:1};
+var DSEM_U=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+function dia0U(d){ d=new Date(d); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function masU(d,n){ return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n); }
+function diaTxtU(f){ var d=typeof f==='string'?new Date(+f.slice(0,4),+f.slice(5,7)-1,+f.slice(8,10)):f; return 'el '+DSEM_U[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1); }
+function diasTxt(L){ var t=(L||[]).map(diaTxtU); return t.length>1?t.slice(0,-1).join(', ')+' y '+t[t.length-1]:t[0]||''; }
+function motivoU(cx,m){ var no=null; if(!cx||typeof cx.motivo!=='function') return null; try{ no=cx.motivo(m); }catch(e){ no=null; } return esObj(no)&&no.k?no:null; }
+function excluyeU(no){ return !!no&&(!!U_EXC[no.k]||!!no.pausa); }
+/* el mapa diario de los años que hacen falta (diasAnio), guardado en el contexto mientras dure (cxP arma uno nuevo cada vez) */
+function diasRangoU(cx,a,b){ var D={},y,k,Y; cx._DU=cx._DU||{}; for(y=a.getFullYear();y<=b.getFullYear();y++){ if(!cx._DU[y]) cx._DU[y]=diasAnio(cx,y); Y=cx._DU[y]; for(k in Y) if(Object.prototype.hasOwnProperty.call(Y,k)) D[k]=Y[k]; } return D; }
+/* el estado de un día para la cuenta: ok · fa · sm · ex (no cuenta por el motivo) · pend (hoy o sin marcar de la semana en curso) · fut · de */
+function estU(o,t,hoy,cerrada,ex){ if(!o) return 'de';
+  if(t>hoy) return o.e==='pl'?'fut':'de';
+  if(t===hoy) return o.e==='ok'&&!o.cur?'ok':o.e==='fa'?(ex?'ex':'fa'):(o.g?'pend':'de');
+  if(o.e==='ok') return 'ok';
+  if(o.e==='fa') return ex?'ex':'fa';
+  if(o.e==='sm') return cerrada?(ex?'ex':'sm'):'pend';
+  return 'de'; }
+function semanaU(cx,D,m,hoy,act){ var no=motivoU(cx,m),ex=excluyeU(no),cerrada=+m<act,curso=+m===act,dias=[],he=0,pl=0,tot=0,fal=[],sm=[];
+  semDias(m).forEach(function(d){ var d0=dia0U(d),o=D[kd(d0)],e=estU(o,+d0,hoy,cerrada,ex); if((e==='sm'||e==='pend'||e==='fut')&&soloCardio(diaDeFecha(cx,d0))) e='ca'; dias.push({d:d0,k:kd(d0),e:e,g:(o&&o.g)||null});
+   if(e!=='de'&&e!=='ca') tot++; if(e==='ok'){ he++; pl++; } else if(e==='fa'){ pl++; fal.push(d0); } else if(e==='sm'){ pl++; sm.push(d0); } });
+  var w={m:new Date(m),lab:m.getDate()+' '+MESC[m.getMonth()],he:he,pl:pl,tot:tot,cerrada:cerrada,curso:curso,ex:ex,no:no,fal:fal,sm:sm,dias:dias};
+  w.ok=cerrada?(pl>0&&he===pl):(curso?(tot>0&&he===tot):false);
+  w.neutra=cerrada&&pl===0&&ex; w.vacia=cerrada&&pl===0&&!ex; w.inc=cerrada&&!w.ok&&!w.neutra&&!w.vacia;
+  return w; }
+/* el texto de una semana (incompletas, la tira del calendario): qué faltó y el motivo */
+function semanaTxt(cx,w){ var DT=function(L){ var s=L.map(function(d){ return iso(d); }); try{ if(cx&&typeof cx.diasTxt==='function') return cx.diasTxt(s); }catch(e){} return diasTxt(s); },o=[],mt=w.no&&w.no.k!=='falta'?String(w.no.txt||''):'';
+  if(w.neutra) return (mt||'Semana con motivo')+': no suma ni corta la racha.';
+  if(w.vacia) return 'Sin entrenamientos planificados.';
+  if(w.fal.length) o.push('Faltaste '+DT(w.fal));
+  if(w.sm.length) o.push((w.fal.length?'sin marcar ':'Sin marcar ')+DT(w.sm));
+  var t=o.join(' y ');
+  if(w.curso) return (w.fal.length?'Faltaste '+DT(w.fal)+'. ':'')+'En curso: llevás '+w.he+' de '+w.tot+'.';
+  if(w.ok) return 'Cumplida: hiciste '+(w.he===1?'el entrenamiento':'los '+w.he)+(w.ex&&mt?' ('+mt.toLowerCase()+': lo que no hiciste no cuenta)':'')+'.';
+  return (t?t+'. ':'')+'Hiciste '+w.he+' de '+w.pl+'.'+(mt?' Motivo: '+mt+'.':''); }
+function inicioU(cx){ var c=cx.c||{},L=[],lim=masU(dia0U(cx.hoy),-731);
+  if(/^\d{4}-\d{2}-\d{2}/.test(String(c.inicio||''))){ var p=String(c.inicio); L.push(new Date(+p.slice(0,4),+p.slice(5,7)-1,+p.slice(8,10))); }
+  (c.historial||[]).forEach(function(h){ if(esObj(h)&&h.fecha) L.push(lunFoto(cx,h.fecha)); });
+  var m=L.length?new Date(Math.min.apply(null,L.map(Number))):dia0U(cx.lun||cx.hoy); if(+m<+lim) m=lim; return lun0(m); }
+/* racha y mejor racha de toda la historia (no dependen del período) */
+function racha(cx){ if(cx._RU) return cx._RU; var hoy=dia0U(cx.hoy),act=+dia0U(cx.lun||lun0(cx.hoy)),m=inicioU(cx),D=diasRangoU(cx,m,masU(new Date(act),6)),W=[],n=0,i,cur=0,best=0;
+  for(;+m<=act;m=masU(m,7)) W.push(semanaU(cx,D,m,+hoy,act));
+  i=W.length-1; if(i>=0&&W[i].curso){ if(W[i].ok) n++; i--; }
+  for(;i>=0;i--){ if(W[i].neutra) continue; if(W[i].ok) n++; else break; }
+  W.forEach(function(w){ if(w.neutra) return; if(w.ok){ cur++; if(cur>best) best=cur; } else if(!w.curso) cur=0; });
+  return (cx._RU={n:n,mejor:Math.max(best,n),W:W}); }
+function constanciaUnica(cx,desde,hasta){ var hoy=dia0U(cx.hoy),a=dia0U(desde||cx.hoy),b=dia0U(hasta||cx.hoy),act=+dia0U(cx.lun||lun0(cx.hoy)),m0=lun0(a),mN=lun0(b),D=diasRangoU(cx,m0,masU(mN,6)),S=[],dias=[],he=0,pl=0,nf=0,ns=0;
+  for(var m=new Date(m0);+m<=+mN;m=masU(m,7)){ var w=semanaU(cx,D,m,+hoy,act); w.heP=0; w.plP=0;
+   w.dias.forEach(function(x){ if(+x.d<+a||+x.d>+b) return; dias.push(x); if(x.e==='ok'){ w.heP++; w.plP++; } else if(x.e==='fa'){ w.plP++; nf++; } else if(x.e==='sm'){ w.plP++; ns++; } });
+   he+=w.heP; pl+=w.plP; S.push(w); }
+  var cer=S.filter(function(w){ return w.cerrada&&!w.neutra&&!w.vacia; }),R=racha(cx);
+  return {desde:a,hasta:b,he:he,pl:pl,p:pl?he/pl:0,pct:pl?Math.round(he/pl*100):null,fa:nf,sm:ns,dias:dias,sem:S,cerradas:cer.length,cumplidas:cer.filter(function(w){ return w.ok; }).length,
+   incompletas:cer.filter(function(w){ return !w.ok; }),racha:R.n,mejor:R.mejor}; }
+/* las tarjetas del calendario: los últimos n días hasta hoy. modo 'dia' (Completados = días hechos) o 'sem' (semanas cumplidas de las
+   cerradas que tocan el período). Racha y adherencia, iguales en los dos modos. */
+/* 18 dic 2026 · «Series» (Ricky: cuarto recuadro): las series hechas de un día, con la MISMA regla que statsDia de la app y Mi panel:
+   sólo si el día cuenta (PROGRESO.cuenta: sin la bandera, el día verde) y, de ese día, las series que cuentan (PROGRESO.serieCuenta:
+   tildadas, o todas si lo dio por hecho el entrenador); las de aproximación nunca (series). */
+/* 18 dic 2026 · «Comparar» (Ricky): el día como statsDia de la app (panel.js): series que cuentan, tonelaje (peso total con la barra ×
+   reps; lb a kg; las placas no suman) y los RIR anotados. Un día que no cuenta da todo en cero. */
+function tonSerieU(s,e,cx){ var t=0; kgFilas(s,e,pesosDe(cx)).forEach(function(x){ if(x&&x.kg!=null&&x.r>0) t+=x.kg*x.r; }); return t; }
+function uniTonU(p){ p=String(p||'').toLowerCase(); return /placa/.test(p)?'pl':/lb|libra/.test(p)?'lb':'kg'; }
+function statsDiaU(cx,d){ var dd=diaDeFecha(cx,d),P=cx.PROGRESO,c2,o={ns:0,ton:0,rs:[],cuenta:false,g:{}}; if(!esObj(dd)) return o;
+  c2={lun:iso(lun0(d)),reglaHecho:cx.reglaHecho||''};
+  if(P){ if(!P.cuenta(dd,c2)) return o; } else if(dd.estado!=='verde') return o; o.cuenta=true;
+  (dd.ejercicios||[]).forEach(function(e){ if(!esObj(e)||!e.nombre) return; var gr=grupoEj(e); series(e).forEach(function(s){ if(P&&!P.serieCuenta(s,dd,c2)) return; o.ns++; var G=o.g[gr]||(o.g[gr]={ns:0,ton:0}); G.ns++;
+    var tn=tonSerieU(s,e,cx); o.ton+=tn; G.ton+=tn;   /* 19 dic 2026 · rebase: el tonelaje como tonSerieP de la app (sistema/): la serie + drops o pausas, PROGCLI.kgFilas */
+    var ri=parseFloat(String(s.rir==null?'':s.rir).replace(',','.')); if(isFinite(ri)&&ri>=0&&ri<=10) o.rs.push(ri); }); });
+  return o; }
+function seriesDia(cx,d){ return statsDiaU(cx,d).ns; }
+/* minutos de cardio de un día, con la regla de la pestaña Cardio (semanas): no libre, no faltado, hecho o con minutos o FC anotados */
+/* 19 dic 2026 · las sesiones de cardio de un día ({t, min, fc}) con esa misma regla; cardioDiaU es la suma de sus minutos */
+function cardioSesU(cx,d){ var dd=diaDeFecha(cx,d),L=[]; if(!esObj(dd)||dd.libre||dd.estado==='rojo') return L;
+  (dd.cardio||[]).forEach(function(z){ if(z&&z.tipo&&(z.estado==='hecho'||z.minReal||z.fc)){ var mn=num(z.minReal); if(mn==null&&z.modo!=='km') mn=num(z.cant); if(mn) L.push({t:String(z.tipo).toLowerCase(),min:mn,fc:num(z.fc)}); } });
+  return L; }
+function cardioDiaU(cx,d){ return cardioSesU(cx,d).reduce(function(m,z){ return m+z.min; },0); }
+/* los períodos para comparar, de la semana de inicio (inicioU) a hoy. u: 's' semanas · 'm' meses · 'a' años.
+   [{k, u, desde, hasta, lab, corto, cerrado}] del más viejo al más nuevo */
+var MESL_C=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function periodosCmp(cx,u){ var hoy=dia0U(cx.hoy),ini=inicioU(cx),L=[],d,a,b;
+  if(u==='s'){ for(d=lun0(ini);+d<=+hoy;d=masU(d,7)){ b=masU(d,6); L.push({k:kd(d),u:u,desde:d,hasta:b,lab:'Semana del '+d.getDate()+' '+MESC[d.getMonth()],corto:d.getDate()+'/'+(d.getMonth()+1),cerrado:+b<+hoy}); } }
+  else if(u==='a'){ for(var y=ini.getFullYear();y<=hoy.getFullYear();y++){ a=new Date(y,0,1); b=new Date(y,11,31); L.push({k:String(y),u:u,desde:a,hasta:b,lab:String(y),corto:String(y),cerrado:+b<+hoy}); } }
+  else { for(d=new Date(ini.getFullYear(),ini.getMonth(),1);+d<=+hoy;d=new Date(d.getFullYear(),d.getMonth()+1,1)){ b=new Date(d.getFullYear(),d.getMonth()+1,0);
+    L.push({k:d.getFullYear()+'-'+d.getMonth(),u:'m',desde:d,hasta:b,lab:MESL_C[d.getMonth()]+' '+d.getFullYear(),corto:MESC[d.getMonth()],cerrado:+b<+hoy}); } }
+  return L; }
+/* por omisión: Después = el último período cerrado (completo: una semana o un mes a medias no se compara con uno entero); si todavía no
+   cerró ninguno, el actual. Antes = el anterior a Después (null si no hay). Devuelve los índices en periodosCmp. */
+function cmpPorOmision(L){ var b=-1,i; for(i=L.length-1;i>=0;i--) if(L[i].cerrado){ b=i; break; } if(b<0) b=L.length-1; return {a:b>0?b-1:-1,b:b}; }
+/* un lado: entrenamientos (la cuenta del calendario: días hechos que cuentan), series, tonelaje (kg), RIR promedio de las series que
+   cuentan y minutos de cardio, de desde a hasta (sin pasar de hoy) */
+function ladoCmp(cx,desde,hasta){ var hoy=dia0U(cx.hoy),a=dia0U(desde),b=dia0U(hasta),o={desde:a,hasta:b,he:0,ns:0,ton:0,rir:null,car:0,dias:0}; if(+b>+hoy) b=hoy; if(+a>+b) return o;
+  o.he=constanciaUnica(cx,a,b).he; var rs=[];
+  for(var d=a;+d<=+b;d=masU(d,1)){ var x=statsDiaU(cx,d); o.ns+=x.ns; o.ton+=x.ton; rs=rs.concat(x.rs); o.car+=cardioDiaU(cx,d); o.dias++; }
+  o.ton=Math.round(o.ton*10)/10; o.rir=rs.length?Math.round(rs.reduce(function(p,q){ return p+q; },0)/rs.length*10)/10:null; return o; }
+function comparar(cx,A,B){ return {a:A?ladoCmp(cx,A.desde,A.hasta):null,b:B?ladoCmp(cx,B.desde,B.hasta):null}; }
+/* 19 dic 2026 · «Comparar» › la hoja de cada tarjeta (Ricky: «al tocar una tarjeta, una hoja con más información»). Lo que la tarjeta no
+   puede mostrar, siempre Antes contra Después, con la MISMA cuenta que ladoCmp (las sumas dan lo de la tarjeta):
+   · tramos: Semanas → día por día · Meses → semana a semana (lunes a domingo, recortadas al mes) · Años → mes a mes; hasta hoy y sin
+     los tramos de antes de la semana de inicio (inicioU). Cada tramo: hechos y planificados (constanciaUnica), series, tonelaje, cardio.
+   · grupos: series y tonelaje por grupo muscular, con el grupo de la app (grupoEj: el «grupo» del ejercicio o, si no tiene, el que
+     sale del nombre; los que no se reconocen van a «Otros»). Los 6 con más series y los demás juntos en «Resto» (con sus nombres).
+   · cardio: minutos por zona de FC (zonas de la ficha: edad; las sesiones sin FC van a «Sin FC») y por tipo. */
+var DSEMC_C=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+function tramosCmpU(cx,P){ var hoy=dia0U(cx.hoy),a=dia0U(P.desde),b=dia0U(P.hasta),ini=inicioU(cx),L=[],x,y,lab; if(+b>+hoy) b=hoy;
+  for(x=a;+x<=+b;x=masU(y,1)){
+   if(P.u==='s'){ y=x; lab=DSEMC_C[x.getDay()]+' '+x.getDate()+'/'+(x.getMonth()+1); }
+   else if(P.u==='a'){ y=new Date(x.getFullYear(),x.getMonth()+1,0); if(+y>+b) y=b; lab=MESC[x.getMonth()]; }
+   else { y=masU(lun0(x),6); if(+y>+b) y=b; lab=x.getDate()+(+y>+x?'–'+y.getDate():'')+' '+MESC[y.getMonth()]; }
+   if(+y<+ini) continue; L.push({a:x,b:y,lab:lab,he:0,pl:0,ns:0,ton:0,car:0}); }
+  return L; }
+function ladoDetU(cx,P){ if(!P) return null; var T=tramosCmpU(cx,P),G={},Z=zonas(cx.c),ZM=[0,0,0,0],sinFC=0,TP={},o={he:0,pl:0,pct:null,ns:0,ton:0,car:0,T:T,G:G,Z:Z,ZM:ZM,sinFC:0,TP:TP};
+  T.forEach(function(t){ var U=constanciaUnica(cx,t.a,t.b); t.he=U.he; t.pl=U.pl; o.he+=U.he; o.pl+=U.pl;
+   for(var d=t.a;+d<=+t.b;d=masU(d,1)){ var x=statsDiaU(cx,d); t.ns+=x.ns; t.ton+=x.ton;
+    for(var g in x.g) if(Object.prototype.hasOwnProperty.call(x.g,g)){ var q=G[g]||(G[g]={ns:0,ton:0}); q.ns+=x.g[g].ns; q.ton+=x.g[g].ton; }
+    cardioSesU(cx,d).forEach(function(z){ t.car+=z.min; if(z.fc&&Z) ZM[zonaFC(Z,z.fc)]+=z.min; else sinFC+=z.min; var p=TP[z.t]||(TP[z.t]={min:0,k:0}); p.min+=z.min; p.k++; }); }
+   o.ns+=t.ns; o.ton+=t.ton; o.car+=t.car; t.ton=Math.round(t.ton*10)/10; });
+  for(var g in G) if(Object.prototype.hasOwnProperty.call(G,g)) G[g].ton=Math.round(G[g].ton*10)/10;
+  o.ton=Math.round(o.ton*10)/10; o.sinFC=sinFC; o.pct=o.pl?Math.round(o.he/o.pl*100):null; return o; }
+/* {u, a, b (ladoDetU), grupos:[{g, a:{ns,ton}, b:{ns,ton}, resto}] (6 + «Resto», por series), zonas:[{k, t, c, a, b}] (con minutos de algún
+   lado), tipos:[{t, c, a, b}]} */
+function cmpDetalle(cx,A,B){ var a=ladoDetU(cx,A),b=ladoDetU(cx,B),o={u:(B||A||{}).u,a:a,b:b,grupos:[],zonas:[],tipos:[]},cero={ns:0,ton:0},K=[],g,i;
+  [a,b].forEach(function(l){ if(l) for(var k in l.G) if(Object.prototype.hasOwnProperty.call(l.G,k)&&K.indexOf(k)<0) K.push(k); });
+  var gv=function(l,k){ return l&&l.G[k]?l.G[k]:cero; },tot=function(k){ return Math.max(gv(a,k).ns,gv(b,k).ns); };
+  K.sort(function(x,y){ return (x==='Otros')-(y==='Otros')||tot(y)-tot(x)||(x<y?-1:1); });
+  var top=K.filter(function(k){ return k!=='Otros'; }).slice(0,6),otros={a:{ns:0,ton:0},b:{ns:0,ton:0}},resto=[];
+  K.forEach(function(k){ if(top.indexOf(k)>=0) o.grupos.push({g:k,a:{ns:gv(a,k).ns,ton:gv(a,k).ton},b:{ns:gv(b,k).ns,ton:gv(b,k).ton}});
+   else { resto.push(k); otros.a.ns+=gv(a,k).ns; otros.a.ton+=gv(a,k).ton; otros.b.ns+=gv(b,k).ns; otros.b.ton+=gv(b,k).ton; } });
+  if(resto.length){ otros.a.ton=Math.round(otros.a.ton*10)/10; otros.b.ton=Math.round(otros.b.ton*10)/10; o.grupos.push({g:'Resto',a:otros.a,b:otros.b,resto:resto.sort()}); }
+  var Z=(a&&a.Z)||(b&&b.Z);
+  if(Z) for(i=0;i<4;i++){ var za=a?a.ZM[i]:0,zb=b?b.ZM[i]:0; if(za||zb) o.zonas.push({k:Z.z[i].k,t:Z.z[i].t,c:Z.z[i].c,a:za,b:zb}); }
+  if((a&&a.sinFC)||(b&&b.sinFC)) o.zonas.push({k:'Sin FC',t:Z?'sin FC anotada':'falta la edad en la ficha',c:'',a:a?a.sinFC:0,b:b?b.sinFC:0});
+  var TT=[]; [a,b].forEach(function(l){ if(l) for(var t in l.TP) if(Object.prototype.hasOwnProperty.call(l.TP,t)&&TT.indexOf(t)<0) TT.push(t); });
+  var tm=function(l,t){ return l&&l.TP[t]?l.TP[t].min:0; };
+  TT.sort(function(x,y){ return Math.max(tm(a,y),tm(b,y))-Math.max(tm(a,x),tm(b,x))||(x<y?-1:1); });
+  o.tipos=TT.map(function(t,ti){ return {t:t,c:colT(t,ti),a:tm(a,t),b:tm(b,t),ka:a&&a.TP[t]?a.TP[t].k:0,kb:b&&b.TP[t]?b.TP[t].k:0}; });
+  return o; }
+/* 18 dic 2026 · Ricky: «remarcá las semanas que van de entrenamiento con la fecha de inicio»: de la semana del primer entrenamiento que
+   usa la cuenta (desde, un lunes) a la semana en curso, las dos incluidas. */
+function semanasEntrenando(cx,desde){ if(!desde) return 0; var a=lun0(desde),b=lun0(cx.hoy); return Math.max(0,Math.round((+b-+a)/(7*86400000)))+1; }
+function seriesRango(cx,a,b){ var n=0; for(var d=dia0U(a);+d<=+dia0U(b);d=masU(d,1)) n+=seriesDia(cx,d); return n; }
+function periodo(cx,n,modo,hasta){ n=Math.max(1,parseInt(n,10)||30); var b=dia0U(hasta||cx.hoy),a=masU(b,-(n-1)),U=constanciaUnica(cx,a,b),sem=modo==='sem';
+  return {n:n,modo:sem?'sem':'dia',desde:a,hasta:b,he:U.he,pl:U.pl,p:U.p,pct:U.pct,fa:U.fa,sm:U.sm,dias:U.dias,sem:U.sem,cer:U.cerradas,cum:U.cumplidas,incompletas:U.incompletas,
+   completados:sem?{v:U.cumplidas,de:U.cerradas}:{v:U.he,de:U.pl},racha:U.racha,mejor:U.mejor,ser:seriesRango(cx,a,b)}; }
+/* semanas del año (18 dic 2026: de la cuenta única; cumplida = cerrada con todo lo planificado hecho, A1). D queda por compatibilidad. */
+function semanasAnio(cx,Y,D){ return constanciaUnica(cx,new Date(Y,0,1),new Date(Y,11,31)).sem; }
+/* tramos de semanas cumplidas (una neutra no corta el tramo; n = semanas cumplidas del tramo). actual: el tramo de la última semana que
+   cuenta (cerrada no neutra, o la en curso si ya está cumplida). */
+function rachasAnio(cx,Y,S){ S=S||semanasAnio(cx,Y); var seg=[],cur=null; S.forEach(function(s,i){ if(s.ok){ if(!cur){ cur={a:i,b:i,n:0}; seg.push(cur); } cur.b=i; cur.n++; }
+   else if(s.neutra||!s.cerrada) return; else cur=null; });
+  var best=seg.reduce(function(m,s){ return !m||s.n>m.n?s:m; },null),j=-1; S.forEach(function(s,i){ if((s.cerrada&&!s.neutra)||(s.curso&&s.ok)) j=i; });
+  var actual=j>=0&&S[j].ok?seg.filter(function(s){ return s.a<=j&&s.b>=j; })[0]||null:null; return {S:S,seg:seg,best:best,actual:actual}; }
 /* 17 dic 2026 · Ricky: arriba decía «de 19 entrenamientos» y abajo «de 20 planificados». UNA sola cuenta para el encabezado de Progreso
    (resumen con cx) y la tarjeta Constancia (resumenAnio): los días 'ok' y 'fa' del mapa diario, con el mismo corte, hasta el domingo de la
    semana pasada (cx.lun, la semana operativa; sin cx.lun, el lunes de hoy). La semana en curso no entra en los números (sí en el mapa). */
 function corteSem(cx){ var L=cx.lun?new Date(cx.lun):lun0(cx.hoy); return new Date(L.getFullYear(),L.getMonth(),L.getDate()-1,23,59,59,999); }
 function cuentaDias(D,desde,hasta){ var he=0,pl=0; Object.keys(D).forEach(function(k){ var o=D[k]; if(!o||!o.d||(desde&&+o.d<+desde)||+o.d>+hasta) return; if(o.e==='ok') he++; if(o.e==='ok'||o.e==='fa') pl++; }); return {he:he,pl:pl,p:pl?he/pl:0}; }
-function resumenAnio(cx,Y,D){ D=D||diasAnio(cx,Y); var lim=new Date(cx.hoy),cs=corteSem(cx); lim.setFullYear(Y); if(+cs<+lim) lim=cs;
-  return cuentaDias(D,new Date(Y,0,1),lim); }
+/* 18 dic 2026 · de la cuenta única: del 1/1 hasta hoy (el año de hoy) o hasta el 31/12 (los anteriores). D queda por compatibilidad. */
+function resumenAnio(cx,Y,D){ var hoy=dia0U(cx.hoy),fin=new Date(Y,11,31); if(Y>hoy.getFullYear()) return {he:0,pl:0,p:0}; var U=constanciaUnica(cx,new Date(Y,0,1),+fin<+hoy?fin:hoy);
+  return {he:U.he,pl:U.pl,p:U.p,U:U}; }
 /* los números de la tarjeta Constancia del año Y (K: {D, R, A, B} si ya están calculados) */
 function constancia(cx,Y,K){ K=K||{}; var D=K.D||diasAnio(cx,Y),R=K.R||rachasAnio(cx,Y,semanasAnio(cx,Y,D)),A=K.A||resumenAnio(cx,Y,D),B=K.B||resumenAnio(cx,Y-1),S=R.S;
   var i0=-1; for(var q=0;q<S.length;q++) if(S[q].pl>0){ i0=q; break; }
   var cerr=S.filter(function(s,i){ return s.cerrada&&s.m.getFullYear()<=Y&&i0>=0&&i>=i0; }),prom=cerr.length?cerr.reduce(function(a,s){ return a+s.he; },0)/cerr.length:0;
-  return {Y:Y,D:D,R:R,A:A,B:B,S:S,i0:i0,cerr:cerr,prom:prom,ptos:Math.round((A.p-B.p)*100),racha:R.actual?R.actual.b-R.actual.a+1:0,mejor:R.best?R.best.b-R.best.a+1:0}; }
+  return {Y:Y,D:D,R:R,A:A,B:B,S:S,i0:i0,cerr:cerr,prom:prom,ptos:Math.round((A.p-B.p)*100),racha:Y===cx.hoy.getFullYear()&&cx.c?racha(cx).n:(R.actual?R.actual.n:0),mejor:Math.max(R.best?R.best.n:0,Y===cx.hoy.getFullYear()&&cx.c?racha(cx).n:0)}; }
 var CST_YA=0; /* 20 dic 2026 · último año mostrado en Constancia (para saber de qué lado desliza) */
 function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K),D=Q.D,R=Q.R,A=Q.A,B=Q.B,S=Q.S,prom=Q.prom,ptos=Q.ptos,r1C=function(v){ return Math.round(v*10)/10; };
   /* 5 dic 2026 (vista): sólo los semestres con algún día anotado o planificado (no descanso); en el año de hoy, el semestre de hoy siempre */
@@ -5148,7 +5319,7 @@ function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K
    if(Y===Y0&&cx.hoy.getMonth()>=r[0]&&cx.hoy.getMonth()<=r[1]) return true;
    for(var d=new Date(Y,r[0],1);+d<=+fin;d.setDate(d.getDate()+1)){ var o=D[kd(d)]; if(o&&ALGO[o.e]) return true; } return false; });
   /* 7 dic 2026 · sin datos en el año, sin botón (i) ni racha plegada (como antes) */
-  var xp=xpOn()&&SEMS.length>0,kc=xpK('cst',cx),hqn='Racha = semanas seguidas en las que hiciste todos los entrenamientos que te tocaban (o 3, si tenías más). La línea <b class="be">amarilla</b> marca tu mejor racha del año y la <b class="ra">celeste</b>, la actual.';
+  var xp=xpOn()&&SEMS.length>0,kc=xpK('cst',cx),hqn='Racha = semanas seguidas en las que hiciste todos los entrenamientos que te tocaban. Un día sin marcar cuenta como no hecho; una semana de viaje, lesión, enfermedad o pausa no suma ni corta la racha. La línea <b class="be">amarilla</b> marca tu mejor racha del año y la <b class="ra">celeste</b>, la actual.';
   var s='<section class="card hm"><div class="ct">'+(xp?xpTit('<h3>Constancia</h3>',kc,'Constancia'):'<h3>Constancia</h3>')+'<div class="hmy hmy2" role="group" aria-label="Año">'+(function(){ /* 20 dic 2026 · año con flechas al costado, deslizante */ var ant=Y>Y0-1?Y-1:0,sig=Y<Y0?Y+1:0,dir=(CST_YA&&CST_YA!==Y)?(Y<CST_YA?'iz':'de'):''; CST_YA=Y; function fl(v,lado,txt){ return v?'<button type="button" class="hmyf" data-a="cstY" data-v="'+v+'" aria-label="Ver '+v+'">'+txt+'</button>':'<button type="button" class="hmyf" disabled aria-hidden="true" tabindex="-1">'+txt+'</button>'; } var iz='<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',de='<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>'; return fl(ant,'iz',iz)+'<span class="hmyv" aria-live="polite"><b'+(dir?' class="hmy-'+dir+'"':'')+'>'+Y+'</b></span>'+fl(sig,'de',de); })()+'</div></div>'+(xp?infoTxt(kc,'<p class="hqn">'+hqn+'</p>'):'');
   s+='<div class="hmt arr"><span class="lbl">Días entrenados en '+Y+'</span><div class="hmn"><b data-cu="'+A.he+'">'+A.he+'</b><span>de '+A.pl+'<small>planificados</small></span><em>'+Math.round(A.p*100)+' %<small>'+(B.pl?(ptos>=0?'+':'')+ptos+' vs '+(Y-1):'')+'</small></em></div></div>';
   if(!SEMS.length){ s+='<p class="sub">No hay entrenamientos anotados en '+Y+'.</p></section>'; return s; }
@@ -5157,7 +5328,8 @@ function constanciaHTML(cx,Y,K){ var Y0=cx.hoy.getFullYear(),Q=constancia(cx,Y,K
    for(var mm=r[0];mm<=r[1];mm++){ var f1=new Date(Y,mm,1),c=Math.floor((+lunes(f1)-+m0)/(7*864e5)); if(mm!==r[0]&&[0,5,6].indexOf(f1.getDay())>=0) c++; meses+='<span style="grid-column:'+(c+1)+' / span 4">'+MESES_L[mm].slice(0,3)+'</span>'; }
    for(var fila=0;fila<7;fila++) cols.forEach(function(cm,ci){ var d=new Date(cm); d.setDate(cm.getDate()+fila); var dentro=+d>=+ini&&+d<=+fin,o=D[kd(d)];
     if(!dentro||!o){ celdas+='<i class="hq nx"></i>'; return; }
-    var cl=o.e==='ok'?'l'+o.lv:o.e==='fa'?'fa':o.e==='au'?'au':o.e==='pl'?'pl':o.e==='sm'?'sm':o.e==='hoy'?'hoy':'de';
+    var cl=o.e==='ok'?'l'+o.lv:o.e==='fa'?'fa':o.e==='au'?'au':o.e==='pl'?'pl':o.e==='sm'?'sm':o.e==='hoy'?'hoy':'de',nx=(o.e==='fa'||o.e==='sm')&&+d<+lun0(cx.lun||cx.hoy)?motivoU(cx,lun0(d)):null;   /* 18 dic 2026 · cuenta única */
+    if(nx&&excluyeU(nx)){ cl='au'; }
     var txt=DIAS_C[d.getDay()]+' '+d.getDate()+' '+MESES_L[d.getMonth()].slice(0,3)+' · '+(o.e==='ok'?(o.cur?'en curso · ':'')+o.g+(o.ser?' · '+o.ser+' series':'')+' · '+LV5[o.lv]:o.e==='fa'?'faltó a '+o.g.toLowerCase():o.e==='au'?'viaje'+(o.o?' · '+o.o:''):o.e==='pl'?'planificado: '+o.g:o.e==='sm'?o.g+' · sin registrar':o.e==='hoy'?'hoy toca '+o.g:'descanso');
     if(cx.motSem){ var msd=''; try{ msd=String(cx.motSem(d)||''); }catch(e){ msd=''; } if(msd&&o.e!=='de') txt+=' · '+msd.replace(/"/g,''); }   /* 17 dic 2026 · el motivo de la semana (Carga) */
     celdas+='<i class="hq '+cl+(+d===+cx.hoy?' hy':'')+'" data-t="'+txt+'" style="grid-row:'+(fila+1)+';grid-column:'+(ci+1)+';--d:'+(ci*14)+'ms"></i>'; });
@@ -5240,6 +5412,107 @@ function cardioHTML(c,S,lab,cx){ var K=cardio(c,S,lab),all=K.all,tipos=K.tipos;
  s+='<section class="card" style="margin-top:12px"><h3>Cada sesión</h3><div class="lista">'+all.slice(-10).reverse().map(function(x){ var zi=Z&&x.z.fc?zonaFC(Z,x.z.fc):null; return '<div class="fila" style="padding:8px 0"><span class="ico" style="color:'+(zi!=null?Z.z[zi].c:'var(--cya)')+'">♥</span><span><b>'+esc(cap1(x.z.t))+' · '+(x.z.min!=null?x.z.min+' min':'—')+'</b><span class="s">'+(x.lab==='Esta'?'Esta semana':'Semana del '+x.lab)+' · '+String(x.z.dia||'').toLowerCase().replace(/^sabado$/,'sábado').replace(/^miercoles$/,'miércoles')+(x.z.fc?' · '+x.z.fc+' lpm':'')+'</span></span>'+(zi!=null?'<span class="chip" style="color:'+Z.z[zi].c+';border-color:'+Z.z[zi].c+'55">'+Z.z[zi].k+'</span>':'<span></span>')+'</div>'; }).join('')+'</div></section>';
  return s; }
 
+/* ================= 18 dic 2026 · Cardio de la app, interactivo (Ricky: «cada sesión que tenga un deslizante», gráficos con efecto y que
+   den información al presionar, y «Esta semana», «Últimas 4 semanas» y «Tu zona» que abran un panel). Sólo la app: Mi panel sigue con
+   cardioHTML. Los números son los de cardio(c, S, lab), los mismos de la pestaña. Las partes tocables llevan data-czi y aria-label; los
+   gráficos van en .czg con data-czg (la app los anima una vez al verse: czAnimar en progreso_real.js). ================= */
+function diaIdxC(d){ var t=String(d||'').toLowerCase().replace(/[áàä]/g,'a').replace(/[éè]/g,'e').replace(/í/g,'i').replace(/ó/g,'o').replace(/ú/g,'u');
+  var M={lunes:0,martes:1,miercoles:2,jueves:3,viernes:4,sabado:5,domingo:6}; return M[t]!=null?M[t]:-1; }
+var DL_C=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+function minW(w){ return w.car.reduce(function(a,z){ return a+(z.min||0); },0); }
+function labW(w){ return w.hoy?'Esta semana':'Semana del '+w.lab; }
+function sesTxt(n){ return n+' sesi'+(n===1?'ón':'ones'); }
+function cardioDet(c,S,lab){ var K=cardio(c,S,lab); if(!K.all.length) return K; var Z=K.Z,n=S.length,est=K.est,prev=n>1?S[n-2]:null;
+  var dias=DL_C.map(function(d){ return {d:d,min:0,ses:[]}; }); est.car.forEach(function(z){ var i=diaIdxC(z.dia); if(i<0) return; dias[i].min+=z.min||0; dias[i].ses.push(z); });
+  K.sem={lab:'Semana del '+est.lab,dias:dias,min:K.minE,ses:est.car.length,hoy:!!est.hoy,car:est.car,prev:prev?{lab:labW(prev),min:minW(prev),ses:prev.car.length}:null};
+  var W4=K.ult4.map(function(w){ return {lab:labW(w),corto:w.hoy?'Esta':w.lab,min:minW(w),ses:w.car.length,hoy:!!w.hoy}; }),best=0;
+  W4.forEach(function(x,i){ if(x.min>W4[best].min) best=i; });
+  var cer=W4.filter(function(x){ return !x.hoy; }),tend=cer.length>1?cer[cer.length-1].min-cer[0].min:null;
+  K.cuatro={W:W4,prom:K.prom4,tot:K.min4,ses:K.n4,mejor:best,tend:tend,tendTxt:tend==null?'':tend>0?'Sube':tend<0?'Baja':'Estable',a:cer.length?cer[0]:null,b:cer.length?cer[cer.length-1]:null};
+  var porZ=function(L){ var m=[0,0,0,0],k=[0,0,0,0]; L.forEach(function(z){ if(!z.fc||!Z) return; var i=zonaFC(Z,z.fc); m[i]+=z.min||0; k[i]++; }); return {m:m,k:k,tot:m[0]+m[1]+m[2]+m[3]}; };
+  var all4=[]; K.ult4.forEach(function(w){ all4=all4.concat(w.car); });
+  K.zTodo=porZ(K.all.map(function(x){ return x.z; }));
+  var Z4=porZ(all4),den=0,sd=0,sc=0; all4.forEach(function(z){ if(!z.fc||!Z) return; sc++; if(zonaFC(Z,z.fc)===zIdx(z.zona)){ den+=z.min||0; sd++; } });
+  K.zona={Z:Z,obj:K.obj,m:Z4.m,k:Z4.k,tot:Z4.tot,dentro:den,pct:Z4.tot?Math.round(den/Z4.tot*100):null,sesDentro:sd,sesFC:sc,beta:K.beta,enz:K.enz,conFC:K.conFC.length};
+  return K; }
+function zonaTxtC(Z,i){ var z=Z.z[i]; return z.hi?(z.lo?z.lo+'–'+z.hi:'menos de '+z.hi)+' lpm':'más de '+z.lo+' lpm'; }
+function cardioAppHTML(c,S,lab,cx){ var K=cardioDet(c,S,lab),all=K.all,tipos=K.tipos;
+ if(!all.length) return cardioHTML(c,S,lab,cx);
+ var Z=K.Z,s='',xp=xpOn(),k1=xpK('czmin',cx),k2=xpK('cztip',cx),k3=xpK('czzon',cx),conFC=K.conFC,obj=K.obj,enz=K.enz,ch=function(){ return '<i class="czkch" aria-hidden="true">›</i>'; };
+ /* resumen: cada recuadro abre su hoja */
+ s+='<div class="czk">'+
+  '<button type="button" class="czkb" data-czh="sem" aria-haspopup="dialog" aria-label="Esta semana: '+K.minE+' minutos, '+sesTxt(K.est.car.length)+'. Ver el detalle"><small>Esta semana</small><b>'+K.minE+'<em> min</em></b><span>'+sesTxt(K.est.car.length)+'</span>'+ch()+'</button>'+
+  '<button type="button" class="czkb" data-czh="cuatro" aria-haspopup="dialog" aria-label="Últimas 4 semanas: promedio '+K.prom4+' minutos por semana, '+sesTxt(K.n4)+'. Ver el detalle"><small>Últimas 4 semanas</small><b>'+K.prom4+'<em> min</em></b><span>promedio por semana · '+sesTxt(K.n4)+'</span>'+ch()+'</button>'+
+  '<button type="button" class="czkb" data-czh="zona" aria-haspopup="dialog" aria-label="En tu zona: '+(enz==null||!conFC.length?'sin dato':enz+' de '+conFC.length+' sesiones')+'. Ver el detalle"><small>En tu zona</small><b>'+(enz==null||!conFC.length?'—':enz+'<em> de '+conFC.length+'</em>')+'</b><span>'+(Z?'sesiones con FC dentro de la zona pedida':(conFC.length?'falta tu edad en la ficha':'anotá la FC al terminar'))+'</span>'+ch()+'</button></div>';
+ /* minutos por semana: cada semana es un botón */
+ var W=330,H=170,L=8,R=8,T=20,B=26,n=S.length,tot=K.tot,mx=Math.max.apply(null,tot.concat([30])),dx=(W-L-R)/Math.max(1,n),bw=Math.min(24,dx*.62),g='',tx='';
+ S.forEach(function(w,i){ var x=L+i*dx+dx/2,y0=H-B,br=''; tipos.forEach(function(t,ti){ var m=w.car.filter(function(z){ return z.t===t; }).reduce(function(a,z){ return a+(z.min||0); },0); if(!m) return; var h=(H-T-B)*m/mx;
+    br+='<rect class="czgy" style="--czd:'+(i*35)+'ms" x="'+(x-bw/2).toFixed(1)+'" y="'+(y0-h).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" rx="4" fill="'+colT(t,ti)+'"/>'; y0-=h; });
+  g+='<g class="czw" data-czi="w:'+i+'" tabindex="0" role="button" aria-label="'+esc(labW(w)+' · '+tot[i]+' min · '+sesTxt(w.car.length))+'"><rect x="'+(x-dx/2).toFixed(1)+'" y="'+T+'" width="'+dx.toFixed(1)+'" height="'+(H-T-B+20)+'" fill="transparent"/>'+br+
+   (tot[i]?'<text x="'+x.toFixed(1)+'" y="'+(y0-5).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="700" fill="var(--tx2)">'+tot[i]+'</text>':'')+'</g>';
+  if(n<=8||i%Math.ceil(n/8)===0||i===n-1) tx+='<text x="'+x.toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="10" fill="'+(w.hoy?'var(--cya)':'var(--tx4)')+'">'+lab[i]+'</text>'; });
+ s+='<section class="card czg" data-czg="cz:min" style="margin-top:12px"><div class="ct">'+(xp?xpTit('<h3>Minutos por semana</h3>',k1,'Minutos por semana')+'</div>'+infoTxt(k1,'<p class="sub">Cuánto cardio hiciste cada semana, por tipo.</p>'):'<h3>Minutos por semana</h3></div><p class="sub">Cuánto cardio hiciste cada semana, por tipo.</p>')+
+  '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="group" aria-label="Minutos de cardio por semana">'+g+tx+'</svg><div class="czleg">'+tipos.map(function(t,ti){ return '<span><i style="background:'+colT(t,ti)+'"></i>'+esc(cap1(t))+'</span>'; }).join('')+'</div>'+
+  '<p class="czdet" aria-live="polite">Tocá una semana para ver sus minutos.</p></section>';
+ /* tipos: cada tipo es un botón */
+ var porT=K.porT,mt=Math.max.apply(null,porT.map(function(x){ return x.m; }).concat([1]));
+ s+='<section class="card czg" data-czg="cz:tip" style="margin-top:12px"><div class="ct">'+(xp?xpTit('<h3>Tipo de cardio</h3>',k2,'Tipo de cardio')+'</div>'+infoTxt(k2,'<p class="sub">Minutos totales de cada uno.</p>'):'<h3>Tipo de cardio</h3></div><p class="sub">Minutos totales de cada uno.</p>')+
+  '<div class="gbar">'+porT.map(function(x,i){ return '<button type="button" class="gb czgb czt" data-czi="t:'+i+'" aria-label="'+esc(cap1(x.t)+' · '+sesTxt(x.k)+' · '+x.m+' min')+'"><span>'+esc(cap1(x.t))+'</span><div class="gt"><i class="czgx" style="--czd:'+(i*60)+'ms;width:'+Math.max(4,x.m/mt*100)+'%;background:'+x.c+'"></i></div><em>'+x.m+' min</em></button>'; }).join('')+'</div>'+
+  '<p class="czdet" aria-live="polite">Tocá un tipo para ver sesiones y minutos.</p></section>';
+ /* zonas: minutos por zona (cada tramo, un botón) y la FC de cada sesión (cada punto, un botón) */
+ var xz=xp&&conFC.length&&Z,zexp=Z?'Tu FC máx estimada es '+Z.mx+' lpm (a los '+Z.edad+' años). La franja más marcada es la zona que te pidió tu entrenador.':'',ZT=K.zTodo;
+ s+='<section class="card czg" data-czg="cz:zon" style="margin-top:12px"><div class="ct">'+(xz?xpTit('<h3>Zonas de frecuencia cardíaca</h3>',k3,'Zonas de frecuencia cardíaca')+'</div>'+infoTxt(k3,'<p class="sub">'+zexp+'</p>'):'<h3>Zonas de frecuencia cardíaca</h3></div>');
+ if(!conFC.length) s+='<p class="sub">Para ver tus zonas, anotá la FC promedio (lpm) al terminar el cardio: la ves en el reloj o en la máquina.</p>';
+ else{ if(!xz) s+='<p class="sub">'+(Z?zexp:'Falta tu edad en la ficha para calcular tus zonas: pedísela a tu entrenador.')+'</p>';
+  if(Z&&ZT.tot){ s+='<span class="lbl" style="display:block;margin-top:8px">Minutos en cada zona</span><div class="czzb" role="group" aria-label="Minutos de cardio en cada zona">'+Z.z.map(function(z,i){ var m=ZT.m[i]; if(!m) return ''; var p=Math.round(m/ZT.tot*100);
+     return '<button type="button" class="czzs czgx" data-czi="z:'+i+'" style="--czd:'+(i*70)+'ms;flex:'+m+' 1 0;background:'+z.c+'" aria-label="'+esc(z.k+' · '+z.t+' · '+m+' min · '+p+' % del total')+'"><span>'+(p>=12?z.k:'')+'</span></button>'; }).join('')+'</div>'; }
+  var P=conFC.slice(-12),fcs=P.map(function(x){ return x.z.fc; }),lo,hi;
+  if(Z){ lo=Math.min(Math.round(Z.mx*.45),Math.min.apply(null,fcs)-6); hi=Math.max(Math.round(Z.mx*.92),Math.max.apply(null,fcs)+8); } else{ lo=Math.min.apply(null,fcs)-15; hi=Math.max.apply(null,fcs)+15; }
+  var W2=330,H2=210,L2=34,R2=30,T2=14,B2=30,X=function(i){ return L2+14+(P.length===1?(W2-L2-R2-28)/2:i*(W2-L2-R2-28)/(P.length-1)); },Y=function(v){ return T2+(H2-T2-B2)*(1-(v-lo)/(hi-lo)); },q='';
+  if(Z){ Z.z.forEach(function(z,zi){ var a=Math.max(lo,zi===0?lo:z.lo),b=Math.min(hi,z.hi==null?hi:z.hi); if(b<=a) return; var on=zi===obj;
+    q+='<rect x="'+L2+'" y="'+Y(b).toFixed(1)+'" width="'+(W2-L2-R2)+'" height="'+(Y(a)-Y(b)).toFixed(1)+'" fill="'+z.c+'" opacity="'+(on?.20:.07)+'"/><text x="'+(W2-R2+4)+'" y="'+((Y(a)+Y(b))/2+3.5).toFixed(1)+'" font-size="10" font-weight="800" fill="'+z.c+'">'+z.k+'</text>';
+    if(zi>0&&z.lo>lo&&z.lo<hi) q+='<line x1="'+L2+'" x2="'+(W2-R2)+'" y1="'+Y(z.lo).toFixed(1)+'" y2="'+Y(z.lo).toFixed(1)+'" stroke="'+z.c+'" stroke-opacity=".35" stroke-dasharray="3 4"/><text x="'+(L2-5)+'" y="'+(Y(z.lo)+3.5).toFixed(1)+'" text-anchor="end" font-size="9.5" fill="var(--tx4)">'+z.lo+'</text>'; }); }
+  var pts=P.map(function(x,i){ return X(i).toFixed(1)+','+Y(x.z.fc).toFixed(1); }).join(' ');
+  if(P.length>1) q+='<polyline class="czgl" pathLength="1" points="'+pts+'" fill="none" stroke="#6e9bff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>';
+  P.forEach(function(x,i){ var zi=Z?zonaFC(Z,x.z.fc):null,col=Z?Z.z[zi].c:'#6e9bff',last=i===P.length-1,cxs=X(i).toFixed(1),cy=Y(x.z.fc).toFixed(1),lb=x.lab==='Esta'?'Esta semana':'Semana del '+x.lab;
+   q+='<g class="czfp czgo" data-czi="f:'+i+'" style="--czd:'+(120+i*40)+'ms" tabindex="0" role="button" aria-label="'+esc(lb+' · '+String(x.z.dia||'').toLowerCase()+' · '+cap1(x.z.t)+' · '+x.z.fc+' lpm'+(Z?' · '+Z.z[zi].k:''))+'"><circle cx="'+cxs+'" cy="'+cy+'" r="13" fill="transparent"/>'+
+    '<circle cx="'+cxs+'" cy="'+cy+'" r="'+(last?5.5:4)+'" fill="'+(last?'#e8eef7':col)+'" stroke="'+(last?col:'var(--bg)')+'" stroke-width="'+(last?3:1.5)+'"/>'+
+    (last||P.length<=6?'<text x="'+cxs+'" y="'+(Y(x.z.fc)-11).toFixed(1)+'" text-anchor="middle" font-size="10.5" font-weight="800" fill="var(--tx)">'+x.z.fc+'</text>':'')+'</g>';
+   if(i===0||i===Math.floor((P.length-1)/2)||last) q+='<text x="'+cxs+'" y="'+(H2-8)+'" text-anchor="'+(i===0?'start':last?'end':'middle')+'" font-size="9.5" fill="var(--tx4)">'+(x.lab==='Esta'?'Esta semana':x.lab)+'</text>'; });   /* sólo la primera, la del medio y la última, sin el tipo (se ve al tocar el punto) */
+  s+='<span class="lbl" style="display:block;margin-top:10px">FC de cada sesión</span><svg viewBox="0 0 '+W2+' '+H2+'" width="100%" role="group" aria-label="Frecuencia cardíaca de cada sesión de cardio sobre las zonas">'+q+'</svg>';
+  if(Z) s+='<div class="czleg">'+Z.z.map(function(z){ return '<span><i style="background:'+z.c+'"></i>'+z.k+' '+(z.hi?(z.lo?z.lo+'–':'<')+z.hi:z.lo+'+')+'</span>'; }).join('')+'</div>';
+  s+='<p class="czdet" aria-live="polite">Tocá una zona o una sesión para ver el detalle.</p>'; }
+ s+='</section>';
+ /* cada sesión: carrusel (de la más nueva a la más vieja) */
+ var SS=all.slice(-12).reverse(),N=SS.length;
+ s+='<section class="card czses" style="margin-top:12px"><div class="czsh"><h3 id="czsT">Cada sesión</h3><span class="czcnt" aria-hidden="true">1 de '+N+'</span></div>'+
+  '<div class="czcar" role="region" aria-roledescription="carrusel" aria-labelledby="czsT" tabindex="0">'+SS.map(function(x,i){ var zi=Z&&x.z.fc?zonaFC(Z,x.z.fc):null,col=zi!=null?Z.z[zi].c:'var(--cya)',wl=x.lab==='Esta'?'Esta semana':'Semana del '+x.lab,dia=String(x.z.dia||'').toLowerCase();
+   return '<article class="czsc" tabindex="0" aria-roledescription="sesión" aria-label="'+esc((i+1)+' de '+N+': '+cap1(x.z.t)+' · '+(x.z.min!=null?x.z.min+' min':'sin minutos')+' · '+wl+' · '+dia+(x.z.fc?' · '+x.z.fc+' lpm':'')+(zi!=null?' · '+Z.z[zi].k:''))+'">'+
+    '<div class="czsct"><span class="ico" style="color:'+col+'">♥</span><b>'+esc(cap1(x.z.t))+'</b>'+(zi!=null?'<span class="chip" style="color:'+col+';border-color:'+col+'55">'+Z.z[zi].k+'</span>':'')+'</div>'+
+    '<p class="czscm">'+(x.z.min!=null?x.z.min+'<em> min</em>':'—')+'</p><p class="czscs">'+wl+' · '+dia+(x.z.fc?'<br>'+x.z.fc+' lpm'+(zi!=null?' · '+Z.z[zi].t.toLowerCase():''):'')+'</p></article>'; }).join('')+'</div>'+
+  '<div class="czdots" aria-hidden="true">'+SS.map(function(x,i){ return '<i'+(i?'':' class="on"')+'></i>'; }).join('')+'</div></section>';
+ return s; }
+/* las hojas de «Esta semana», «Últimas 4 semanas» y «Tu zona» (k = 'sem' | 'cuatro' | 'zona') */
+function cardioHojaHTML(c,S,lab,k){ var K=cardioDet(c,S,lab); if(!K.all.length) return '<h2>Cardio</h2><p class="sub">Todavía no anotaste cardio.</p>';
+ var Z=K.Z,dif=function(d,u){ return '<span class="cmpd '+(d>0?'up':d<0?'down':'eq')+'">'+(d>0?'+':d<0?'−':'')+Math.abs(d)+(u?' '+u:'')+'</span>'; },
+  fila=function(z){ var zi=Z&&z.fc?zonaFC(Z,z.fc):null,col=zi!=null?Z.z[zi].c:'var(--cya)';
+   return '<div class="fila" style="padding:8px 0"><span class="ico" style="color:'+col+'">♥</span><span><b>'+esc(cap1(z.t))+' · '+(z.min!=null?z.min+' min':'—')+'</b><span class="s">'+String(z.dia||'').toLowerCase()+(z.fc?' · '+z.fc+' lpm':'')+(zi!=null?' · '+Z.z[zi].t.toLowerCase():'')+'</span></span>'+(zi!=null?'<span class="chip" style="color:'+col+';border-color:'+col+'55">'+Z.z[zi].k+'</span>':'<span></span>')+'</div>'; };
+ if(k==='sem'){ var D=K.sem,mx=Math.max.apply(null,D.dias.map(function(x){ return x.min; }).concat([1]));
+  return '<h2>Esta semana</h2><p class="sub">'+D.lab+' · <b>'+D.min+' min</b> · '+sesTxt(D.ses)+'</p>'+
+   '<div class="czd7 czg" data-czg="czh:sem" role="list" aria-label="Minutos de cardio de cada día">'+D.dias.map(function(x,i){ return '<div role="listitem" class="'+(x.min?'on':'')+'" aria-label="'+x.d+': '+(x.min?x.min+' min · '+x.ses.map(function(z){ return cap1(z.t); }).join(', '):'sin cardio')+'"><b>'+(x.min||'')+'</b><span><i class="czgy" style="--czd:'+(i*40)+'ms;height:'+(x.min?Math.max(6,x.min/mx*100):0)+'%"></i></span><small>'+x.d.slice(0,2)+'</small></div>'; }).join('')+'</div>'+
+   (D.car.length?'<span class="lbl" style="display:block;margin-top:12px">Sesiones</span><div class="lista">'+D.car.map(fila).join('')+'</div>':'<p class="sub">Todavía no anotaste cardio esta semana.</p>')+
+   (D.prev?'<p class="czcmp">'+dif(D.min-D.prev.min,'min')+' <span>contra la '+D.prev.lab.toLowerCase()+' ('+D.prev.min+' min · '+sesTxt(D.prev.ses)+')'+(D.hoy?'. La semana todavía no terminó.':'.')+'</span></p>':''); }
+ if(k==='cuatro'){ var C=K.cuatro,m4=Math.max.apply(null,C.W.map(function(x){ return x.min; }).concat([C.prom,1]));
+  return '<h2>Últimas 4 semanas</h2><p class="sub">'+C.tot+' min · '+sesTxt(C.ses)+'</p><p class="cz4l"><i aria-hidden="true"></i>Promedio '+C.prom+' min por semana</p>'+
+   '<div class="cz4 czg" data-czg="czh:cuatro" role="list" aria-label="Minutos de cardio de las últimas 4 semanas"><i class="cz4p" style="bottom:'+(C.prom/m4*100).toFixed(1)+'%" aria-hidden="true"></i>'+C.W.map(function(x,i){ return '<div role="listitem" class="'+(i===C.mejor?'best':'')+(x.hoy?' hoy':'')+'" aria-label="'+esc(x.lab+': '+x.min+' min, '+sesTxt(x.ses)+(i===C.mejor?', la mejor':'')+(x.hoy?', en curso':''))+'"><b>'+x.min+'</b><span><i class="czgy" style="--czd:'+(i*60)+'ms;height:'+Math.max(3,x.min/m4*100).toFixed(1)+'%"></i></span><small>'+(x.hoy?'Esta':x.corto)+'</small></div>'; }).join('')+'</div>'+
+   '<div class="czk czk3"><div><small>Promedio</small><b>'+C.prom+'<em> min</em></b><span>por semana</span></div><div><small>Mejor semana</small><b>'+C.W[C.mejor].min+'<em> min</em></b><span>'+C.W[C.mejor].lab+'</span></div><div><small>Tendencia</small><b>'+(C.tendTxt||'—')+'</b><span>'+(C.a&&C.b&&C.a!==C.b?C.a.min+' → '+C.b.min+' min (semanas cerradas)':'hace falta otra semana cerrada')+'</span></div></div>'; }
+ var Q=K.zona;
+ if(!Q.Z) return '<h2>Tu zona</h2><p class="sub">'+(Q.conFC?'Falta tu edad en la ficha para calcular tus zonas: pedísela a tu entrenador.':'Anotá la FC promedio (lpm) al terminar el cardio para ver en qué zona trabajaste.')+'</p>';
+ var O=Q.Z.z[Q.obj],mz=Math.max.apply(null,Q.m.concat([1]));
+ return '<h2>Tu zona</h2><p class="czzo" style="border-color:'+O.c+'"><b style="color:'+O.c+'">'+O.k+' · '+O.t+'</b><span>'+zonaTxtC(Q.Z,Q.obj)+' · '+ZCAR[Q.obj].f+'</span></p>'+
+  '<p class="sub">Es la zona que te pidió tu entrenador. Tu FC máx estimada es '+Q.Z.mx+' lpm (208 − 0,7 × '+Q.Z.edad+' años).'+(Q.beta?' Con tu medicación la FC queda más baja de lo normal: guiate también por cómo respirás.':'')+'</p>'+
+  '<span class="lbl" style="display:block;margin-top:12px">Minutos en cada zona · últimas 4 semanas</span><div class="gbar czg" data-czg="czh:zona">'+Q.Z.z.map(function(z,i){ return '<div class="gb czgb" aria-label="'+esc(z.k+' · '+z.t+': '+Q.m[i]+' min, '+sesTxt(Q.k[i]))+'"><span>'+z.k+(i===Q.obj?' · la tuya':'')+'</span><div class="gt"><i class="czgx" style="--czd:'+(i*60)+'ms;width:'+(Q.m[i]?Math.max(4,Q.m[i]/mz*100):0)+'%;background:'+z.c+'"></i></div><em>'+Q.m[i]+' min</em></div>'; }).join('')+'</div>'+
+  '<div class="czk czk2"><div><small>Dentro de tu zona</small><b>'+(Q.pct==null?'—':Q.pct+'<em> %</em>')+'</b><span>'+Q.dentro+' de '+Q.tot+' min con FC · '+Q.sesDentro+' de '+sesTxt(Q.sesFC)+'</span></div><div><small>Desde el principio</small><b>'+(Q.enz==null?'—':Q.enz+'<em> de '+Q.conFC+'</em>')+'</b><span>sesiones con FC dentro de la zona pedida</span></div></div>'; }
 /* ---------- placas: cómo se muestra la unidad en la lista de Fuerza (antes repetido en la app, Mi panel y la prueba) ---------- */
 function unidadV(x){ var w=x.w||[]; return x.u==='pl'?(w.length&&w[w.length-1]===1?' placa':' placas'):x.un; }
 function placasT(t){ return String(t).replace(/^([+−-]?)(\d+(?:,\d+)?) pl$/,function(m,sg,n){ return sg+n+(n==='1'?' placa':' placas'); }); }
@@ -5426,7 +5699,8 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
   LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, motZona:motZona, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
-  ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML,
+  constanciaUnica:constanciaUnica, periodo:periodo, seriesDia:seriesDia, seriesRango:seriesRango, statsDia:statsDiaU, cardioDia:cardioDiaU, cardioSes:cardioSesU, periodosCmp:periodosCmp, cmpPorOmision:cmpPorOmision, comparar:comparar, tramosCmp:tramosCmpU, cmpDetalle:cmpDetalle, semanasEntrenando:semanasEntrenando, racha:racha, semanaTxt:semanaTxt, diasTxt:diasTxt,
+  ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML, cardioDet:cardioDet, cardioAppHTML:cardioAppHTML, cardioHojaHTML:cardioHojaHTML,
   kd:kd, lunes:lunes, lun0:lun0, semDias:semDias, lunFoto:lunFoto, nrm:nrm, num:num, uni:uni, co:co, iso:iso, barEj:barEj, pesoV:pesoV,
   unidadV:unidadV, placasT:placasT, miles:miles,
   kgSerie:kgSerie, kgFilas:kgFilas, kgDia:kgDia, kilosSemanas:kilosSemanas, kilosAltura:kilosAltura, kilosAlturaVs:kilosAlturaVs, kilosHTML:kilosHTML,
