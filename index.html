@@ -1426,12 +1426,14 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=semVieja()?[]:sesionesD
   /* 7 dic 2026 · Inicio: «Para atender», entre las cifras y «Más» (Ricky: «esos 6 items deben ir siempre abajo y no dejar espacios
     vacios»). Lo pendiente, por importancia: sin rutina → cobros → sesiones sin marcar → para medir; cada renglón lleva a su lugar.
     A los de viaje o en pausa no se les pide rutina ni medidas, y no se reclaman los días que caen dentro del viaje. */
- var AT=[];
+ /* 24 dic 2026 · ATENDER SOLO COBROS · Ricky: «ningun cliente va a ir hasta la semana que viene… solo poner pendiente para cobrar a mis clientes lo de este mes».
+    Hasta el domingo 10/1/2027 no se pide armar, marcar ni medir; el lunes 11/1 vuelve solo. «Un cambio tuyo no entró» sigue. */
+ var AT=[],hF=ymd(new Date()),fiestas=hF>='2026-12-24'&&hF<='2027-01-10';
  if(RECH.length)AT.push('<button type="button" class="row" data-act="rech"><span class="ini" style="background:var(--surf3);color:var(--red)" aria-hidden="true">!</span><span class="tx"><b>'+(RECH.length===1?'Un cambio tuyo no entró':RECH.length+' cambios tuyos no entraron')+'</b><small>'+(RECH.length===1?'No llegó':'No llegaron')+' al Monitor</small></span><span class="chip no">Ver</span>'+I.fl+'</button>');   /* 22 dic 2026 */
- if(!semVieja())L.forEach(function(c){if(!ausente(c)&&!rutinaLocal(c).some(tiene))AT.push(filaL(c,'armar/'+c.id,'no tiene rutina esta semana','<span class="chip no">Armar</span>'));});
+ if(!fiestas&&!semVieja())L.forEach(function(c){if(!ausente(c)&&!rutinaLocal(c).some(tiene))AT.push(filaL(c,'armar/'+c.id,'no tiene rutina esta semana','<span class="chip no">Armar</span>'));});
  pend.forEach(function(x){AT.push(filaL(x.c||{id:'',nombre:x.nombre},'cobros','debe '+MES[new Date().getMonth()]+' · '+usd(x.cuota),'<span class="chip wa">Cobrar</span>'));});
- if(!semVieja())L.forEach(function(c){var sm=semana(c).filter(function(x){return x.e==='sm'&&!enViaje(c,x.f);});if(sm.length)AT.push(filaL(c,'c/'+c.id,'sin marcar: '+sm.map(function(x){return D3[x.i].toLowerCase();}).join(', '),'<span class="chip">Marcar</span>'));});
- L.forEach(function(c){if(ausente(c))return;var T=tomasMed(c);if(!T.length)T=tomas(c);if(!T.length)return;var sw=Math.floor((Date.now()-new Date(c.medidas.fechas[T[T.length-1]]))/(7*864e5));if(sw>=8)AT.push(filaL(c,'c/'+c.id+'/medidas','última medida hace '+sw+' semanas','<span class="chip bl">Medir</span>'));});
+ if(!fiestas&&!semVieja())L.forEach(function(c){var sm=semana(c).filter(function(x){return x.e==='sm'&&!enViaje(c,x.f);});if(sm.length)AT.push(filaL(c,'c/'+c.id,'sin marcar: '+sm.map(function(x){return D3[x.i].toLowerCase();}).join(', '),'<span class="chip">Marcar</span>'));});
+ if(!fiestas)L.forEach(function(c){if(ausente(c))return;var T=tomasMed(c);if(!T.length)T=tomas(c);if(!T.length)return;var sw=Math.floor((Date.now()-new Date(c.medidas.fechas[T[T.length-1]]))/(7*864e5));if(sw>=8)AT.push(filaL(c,'c/'+c.id+'/medidas','última medida hace '+sw+' semanas','<span class="chip bl">Medir</span>'));});
  s+='<div class="llw"><div class="sh"><h2>Para atender'+(AT.length?' · '+AT.length:'')+'</h2></div><div class="card"><div class="lll">'+(AT.length?AT.join(''):'<div class="vacio">Todo al día: no hay nada para atender.</div>')+'</div></div></div>';
  s+='<div class="sh"><h2>Más</h2></div><div class="mas">'+
   tile('agenda','age','Agenda',hoyS.length?hoyS.length+' hoy':'hoy nadie')+
