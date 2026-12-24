@@ -5847,8 +5847,10 @@ function frase(e){ var f=efectivo(e), p=[]; if(f.tipo) p.push(f.tipo); if(f.anch
    fijo(nombre): el que vale. fijoPaq(d): el paquete con los nombres NUEVOS que trae (d.nuevo, d.dias) ya corregidos, en una copia; el
    nombre con que se busca uno que ya está (d.ejercicio) no se toca: de eso se ocupan los renombres. Si un día trae los dos, queda como vino.
    La misma lista está en rutinas-semanales/cargar.py (RENOMBRES_FIJOS). */
-var FIJOS={'extension de triceps en polea con barrita':'Extensión de tríceps en polea con barra'};
-function fijo(n){ var k=clave(espacios(n)); return Object.prototype.hasOwnProperty.call(FIJOS,k)?FIJOS[k]:n; }
+var FW='Curl de bíceps en barra W', FP='Press francés con barra W';   /* 24 dic 2026 · «quiero que a partir de ahora siempre sea barra W»: la barra Z no se usa más; los dos curls son el mismo */
+var FIJOS={'extension de triceps en polea con barrita':'Extensión de tríceps en polea con barra',
+  'press frances con barra z':FP, 'press frances en barra z':FP, 'curl con barra z':FW, 'curl en barra z':FW, 'curl de biceps con barra z':FW, 'curl de biceps en barra z':FW, 'curl con barra w':FW, 'curl de biceps con barra w':FW};
+function fijo(n){ var k=clave(espacios(n)); return Object.prototype.hasOwnProperty.call(FIJOS,k)?FIJOS[k]:(typeof n==='string'&&/\bbarra z\b/i.test(n)?n.replace(/\bbarra z\b/gi,'barra W'):n); }
 function fijoEj(e){ var n=e.nombre, f=typeof n==='string'?fijo(n):n, o, k; if(f===n) return e; o={}; for(k in e) if(Object.prototype.hasOwnProperty.call(e,k)) o[k]=e[k]; o.nombre=f; return o; }
 function fijoLista(L){ var ya={}, i, hubo=false, S; for(i=0;i<L.length;i++) if(esObj(L[i])) ya[clave(espacios(L[i].nombre))]=1;
   S=L.map(function(e){ if(!esObj(e)) return e; var f=fijoEj(e); if(f===e||ya[clave(f.nombre)]) return e; ya[clave(f.nombre)]=1; hubo=true; return f; }); return hubo?S:L; }
