@@ -2052,7 +2052,7 @@ function cgFaltaDias(c,Z){if(!Z||!Z.por)return Z;var S=null;try{S=cgSemanas(c,Z.
 function cgCalc(c,regla){var base=cgBase(c),S0=cgSemanas(c,base);CX={c:c,base:base,sa:S0[S0.length-1].sem,regla:regla||'',vj:[],viajes:[],pausas:[]};
  try{var R=cgRangos(c,base);CX.vj=cgDiasViaje(c,R);CX.viajes=cgViajes(R,base);CX.pausas=cgPausasDe(c);return cgCuenta(c,base,S0);}finally{CX=null;}}
 function cgCuenta(c,base,S0){var S=cgRegla(S0,base),M=cgMet(S),I=cgInt(S),sa=CX.sa,aus=cgAusencias(c,S0,base,sa),ms=cgMotivos(c,M,base,sa),tope=cgTope(c),raw={},por={};
- S0.forEach(function(s){raw[s.sem]=s;});
+ S.forEach(function(s){raw[s.sem]=s;});   /* 26 dic 2026 · el reparto de Esfuerzo cuenta las mismas series que «Series efectivas» (con la regla «hecho»); antes miraba la semana sin la regla */
  M.forEach(function(m,i){var no=cgNota(ms,aus,m.sem),b=m.series>0?cgBanda(c,m.sem,no,tope):null;
   por[m.sem]={sem:m.sem,aus:false,s:m.series,ton:m.ton,rir:m.rir,hoy:m.hoy,dias:m.dias,int:I[i]!=null?Math.round(I[i]*10)/10:null,no:no,b:b,est:cgEstado(m.rir,b,tope),d:m.series>0?cgDist(raw[m.sem]):null};});
  if(M.length)for(var s=M[0].sem;s<=sa;s++)if(!por[s]&&aus[s]&&aus[s].total)por[s]={sem:s,aus:true,s:0,ton:null,rir:null,hoy:false,dias:0,int:null,no:cgNota(ms,aus,s),b:null,est:null,d:null};
@@ -3643,7 +3643,7 @@ function serLocal(cid,iso,e,n){var r=buscaK(serK(cid,iso,e,n));return r&&!r.x.d.
    la tocaste en el Monitor, queda lo del Monitor. Misma clave que la serie, así tildar y destildar sin mandar se reemplazan */
 function desmarcarSerie(c,xs,e,n){var iso=ymd(xs.f),r0=buscaK(serK(c.id,iso,e,n));if(r0&&!r0.pend&&!r0.x.d.des&&!r0.x.d.fechaDia&&!mpHecho(r0.x)){desVuelo(r0.x,n);return;}   /* revision-envio-mp 12 dic 2026 · marcada enviada y sin procesar: el desmarcar va después (ver desVuelo) */
  encolar(c.id,{tipo:'serie',dia:xs.d.dia,ejercicio:{nombre:e.nombre,lg:lgV(e)},n:nReal(e,n),des:1,corr:true,ts:Date.now(),fechaDia:iso},[nom1(c.nombre)+' · '+e.nombre,'Serie '+n+' sin marcar · vuelve la pauta'],serK(c.id,iso,e,n));}
-function pasoPeso(p,dir,nom,gr){return PESOS.paso(p,dir,nom,gr);}
+function pasoPeso(p,dir,nom,gr,ej){return PESOS.paso(p,dir,nom,gr,ej);}   /* 26 dic 2026 · ej: el ejercicio (o los kilos de su barra): con barra, de a 5 kg */
 /* 13 nov 2026 · grupo del ejercicio (lo calcula el Monitor) y n real de la serie: el Monitor cuenta todas las series, también las vacías */
 /* 14 nov 2026 · los drops de una serie, como los muestra el Monitor: «↘ 7 placas × 8» (Ricky: «8 pesadas + 8 livianas») */
 function dropTx(z,corto){return ((z&&z.drops)||[]).filter(Boolean).map(function(d){var p=String(d.peso||'—');if(corto)p=p.replace(/\s*placas?\b/i,' pl');return ' ↘ '+p+(d.reps&&!corto?' × '+d.reps:'');}).join('');}
@@ -3813,11 +3813,12 @@ function pasoUno(v,u,fam,dir,nombre,barraKg){
  if(deLibras(v))return Math.max(0,Math.round((Math.round(v/4.536)+dir)*45.36)/10);
  var tm=nombre?material(nombre,+barraKg||0,v):null;if(tm){var q2=otroPeso(v,tm,dir);return q2==null?v:q2;}
  return Math.max(0,r1(v+dir*(v<10?1:2.5)));}
-/* sube o baja TODOS los números del texto (un rango «42-45 kg» sube entero) y deja el resto como está («+», «c/u», la unidad) */
-function paso(txt,dir,nombre,grupo){var s=String(txt==null?'':txt),N=nums(s),fam=familia(nombre,grupo);
+/* sube o baja TODOS los números del texto (un rango «42-45 kg» sube entero) y deja el resto como está («+», «c/u», la unidad).
+   26 dic 2026 · ej (opcional): el ejercicio ({barra, indicacion}) o los kilos de su barra. Con barra, de a 5 kg aunque el nombre no lo diga */
+function paso(txt,dir,nombre,grupo,ej){var s=String(txt==null?'':txt),N=nums(s),fam=familia(nombre,grupo),bk=ej&&typeof ej==='object'?barra(ej).kg:+ej||0;
  if(!N.length){if(dir<0||s.trim())return s;return fam?'1 placa':'1 kg';}
  var l=leer(s,nombre,grupo),u=l?l.uni:'kg',out='',k=0;
- N.forEach(function(n){out+=s.slice(k,n.i)+fmt(pasoUno(n.v,u,fam,dir,nombre));k=n.i+n.l;});out+=s.slice(k);
+ N.forEach(function(n){out+=s.slice(k,n.i)+fmt(pasoUno(n.v,u,fam,dir,nombre,bk));k=n.i+n.l;});out+=s.slice(k);
  if(!unidad(s))out=out.trim()+(u==='placas'?(r1(pasoUno(N[0].v,u,fam,dir))===1&&N.length===1?' placa':' placas'):u==='lb'?' lb':' kg');
  if(u==='placas'&&N.length===1)out=out.replace(/(\d)\s*placas?\b/i,function(m,d){return d+(r1(pasoUno(N[0].v,u,fam,dir))===1?' placa':' placas');});
  return out;}
@@ -4841,6 +4842,15 @@ function semDias(mon){ var o=[]; for(var i=0;i<7;i++){ var x=new Date(mon); x.se
 function lunMvd(f){ var o=new Date(+new Date(f)-108e5),w=o.getUTCDay(); return new Date(o.getUTCFullYear(),o.getUTCMonth(),o.getUTCDate()-(w+6)%7+(w===0&&o.getUTCHours()>=22?7:0)); }
 /* semana de una foto del historial; una foto del domingo a la tarde no abre una semana futura: es de la semana en curso */
 function lunFoto(cx,f){ var m=lunMvd(f), a=cx.lunCal; return +m>+a?a:m; }
+/* 26 dic 2026 · domingo después del cierre (Google lo corre 21:40–22:10): la rutina ya es la de la semana que viene (vacía o nueva) y lo hecho quedó
+   en la foto. Hasta el lunes, esta semana sale de esa foto; si no, la racha y los días bajaban esa noche. Se sabe por c.cerrSem (el lunes de la
+   semana que cerró) o por la foto sellada domingo 05:59 (la pone sólo el cierre).
+   fotoCierre: esa foto o null · rutLun: la rutina de la semana de cx.lun · fotosCx: el historial, sin las fotos que ya son de la que viene */
+function fotoCierre(cx){ var c=cx.c||{},L=cx.lun,ya=!!c.cerrSem&&c.cerrSem===iso(L),t=Date.UTC(L.getFullYear(),L.getMonth(),L.getDate()+6,8,59),f=null;
+  (c.historial||[]).forEach(function(h){ if(!esObj(h)||!h.fecha||!Array.isArray(h.rutina)||+lunMvd(h.fecha)!==+L) return; if(+new Date(h.fecha)===t) ya=true; if(!f||String(h.fecha)>=String(f.fecha)) f=h; });
+  return ya?f:null; }
+function rutLun(cx){ var f=fotoCierre(cx); return f?f.rutina:(cx.c||{}).rutina; }
+function fotosCx(cx){ var H=(cx.c||{}).historial||[]; return fotoCierre(cx)?H.filter(function(h){ return !(esObj(h)&&h.fecha&&+lunMvd(h.fecha)>+cx.lun); }):H; }
 function bandera(f){ f=f!=null?String(f).slice(0,10):''; return /^\d{4}-\d{2}-\d{2}$/.test(f)?f:''; }
 
 /* ---------- contexto ---------- */
@@ -4858,11 +4868,11 @@ function ctx(o){ o=o||{}; var t=new Date(), c=esObj(o.c)?o.c:null, x={};
   x.motivo=typeof o.motivo==='function'?o.motivo:null; x.diasTxt=typeof o.diasTxt==='function'?o.diasTxt:null; if(o.motSem) x.motSem=o.motSem;   /* 18 dic 2026 · cuenta única */
   return x; }
 /* los días libres de la rutina y del historial (lo que la app marca al cargar el cliente; sin lo movido en el teléfono) */
-function movsDe(cx){ var c=cx.c||{}, M={}, lunH=cx.lun;
+function movsDe(cx){ var M={}, lunH=cx.lun;
   var marcar=function(mon,lista){ (lista||[]).forEach(function(d){ if(!esObj(d)) return; var i=iDia(d.dia); if(i<0) return; var f=new Date(mon); f.setDate(mon.getDate()+((i+6)%7)); if(d.libre) M[kd(f)]=d.avisoLibre?{libre:true,av:true}:{libre:true}; else delete M[kd(f)]; }); };   /* 23 dic 2026 · si en la última foto ya no está libre, no queda libre */
   /* 17 dic 2026 · por fecha: gana la última foto de cada semana, no la última del array */
-  (c.historial||[]).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
-  marcar(lunH,c.rutina); return M; }
+  fotosCx(cx).slice().sort(function(a,b){return String(a&&a.fecha).localeCompare(String(b&&b.fecha));}).forEach(function(h){ if(!esObj(h)) return; var m=lunFoto(cx,h.fecha); if(+m!==+lunH) marcar(m,h.rutina); });
+  marcar(lunH,rutLun(cx)); return M; }
 
 /* ---------- regla «hecho»: el día como lo ven las pantallas de progreso (PROGRESO decide qué cuenta) ---------- */
 function rige(cx,lun){ var f=cx.reglaHecho; if(!f||!cx.PROGRESO) return false; return cx.PROGRESO.rige({lun:iso(lun||cx.lun), reglaHecho:f}); }
@@ -4911,9 +4921,9 @@ function series(e){ return (esObj(e)&&Array.isArray(e.series)?e.series:[]).filte
 
 /* ---------- semanas base: historial (una foto por semana) + la rutina en curso, cada una con sólo lo que cuenta ---------- */
 /* 7 dic 2026 · las semanas tal como están guardadas (sin pasar por la regla «hecho»): semanasBase y hechosEj salen de acá */
-function semanasCrudas(cx){ var c=cx.c, L=(c.historial||[]).filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).map(function(h){ return {m:lunFoto(cx,h.fecha),r:h.rutina||[]}; });
+function semanasCrudas(cx){ var L=fotosCx(cx).filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).map(function(h){ return {m:lunFoto(cx,h.fecha),r:h.rutina||[]}; });
   var vis={},out=[]; L.forEach(function(w){ vis[+w.m]=w; }); Object.keys(vis).sort(function(a,b){ return a-b; }).forEach(function(k){ out.push(vis[k]); });
-  var lh=cx.lun; out=out.filter(function(w){ return +w.m!==+lh; }); out.push({m:lh,r:c.rutina||[],hoy:true});
+  var lh=cx.lun; out=out.filter(function(w){ return +w.m!==+lh; }); out.push({m:lh,r:rutLun(cx)||[],hoy:true});
   return out; }
 function semanasBase(cx){ return semanasCrudas(cx).map(function(w){ return {m:w.m,hoy:w.hoy,r:semana(cx,w.r,w.m)}; }); }
 function semanas(cx){ return semanasBase(cx).map(function(w){ var pl=0,he=0,fa=0,sm=0,ser=0,rirS=0,rirN=0,esf=[],grp={},car=[];
@@ -4961,7 +4971,7 @@ function cmp(a,b,un){ var dp=Math.round((a.p-b.p)*10)/10,dr=a.r-b.r,c,pct=null;
   if(c===0&&(dp||dr)) t='igual'; return {c:c,t:t,pct:pct}; }
 /* con la regla «hecho»: qué progresó, por carga o por repeticiones (PROGRESO.semanas + porSemana + comparar) */
 function histFuerza(cx){ var c=cx.c; if(!c||!cx.PROGRESO) return {};
-  var cc={historial:c.historial||[], rutina:c.rutina||[], rutSem:iso(cx.lun), regionesEj:c.regionesEj||{}};
+  var cc={historial:fotosCx(cx), rutina:rutLun(cx)||[], rutSem:iso(cx.lun), regionesEj:c.regionesEj||{}};
   var h={}; try{ h=cx.PROGRESO.semanas(cc,{reglaHecho:cx.reglaHecho}); }catch(e){ h={}; } return h; }
 function topS(x){ var t=null,reps=0,s0=null; ((x&&x.series)||[]).forEach(function(s){ if(s.kg==null||s.done==null) return; var k=Math.round(s.kg*10)/10;
   if(t==null||k>t){ t=k; reps=0; s0=s; } if(k===t) reps+=s.done; }); return t==null?null:{kg:t,reps:reps,s:s0}; }
@@ -5097,9 +5107,9 @@ function gKey(g){ var w=String(g||'').trim().split(/[\s,:;]+/)[0]||'Entreno'; if
    contexto por día); se rehace si cambia el historial */
 var FS_ANIO=null;
 function fotosSem(cx){ var H=cx.c.historial||[],q=cx._FS||(FS_ANIO&&FS_ANIO.q); if(q&&q.H===H&&q.n===H.length&&q.a===+cx.lunCal) return q.M; var M={};
-  H.filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).forEach(function(h){ M[+lunFoto(cx,h.fecha)]=h.rutina; }); cx._FS={H:H,n:H.length,a:+cx.lunCal,M:M}; if(FS_ANIO) FS_ANIO.q=cx._FS; return M; }
-function diaDeFecha(cx,d){ var c=cx.c,m=lunes(d),i=d.getDay(),lista=null; m=new Date(m.getFullYear(),m.getMonth(),m.getDate());
-  if(+m===+cx.lun) lista=c.rutina; else lista=fotosSem(cx)[+m]||null;
+  fotosCx(cx).filter(esObj).sort(function(a,b){ return String(a.fecha).localeCompare(String(b.fecha)); }).forEach(function(h){ M[+lunFoto(cx,h.fecha)]=h.rutina; }); cx._FS={H:H,n:H.length,a:+cx.lunCal,M:M}; if(FS_ANIO) FS_ANIO.q=cx._FS; return M; }
+function diaDeFecha(cx,d){ var m=lunes(d),i=d.getDay(),lista=null; m=new Date(m.getFullYear(),m.getMonth(),m.getDate());
+  if(+m===+cx.lun) lista=rutLun(cx); else lista=fotosSem(cx)[+m]||null;
   return lista?(lista.filter(function(x){ return esObj(x)&&iDia(x.dia)===i; })[0]||null):null; }
 /* {g: grupo, e: 'ok' entrenó | 'fa' faltó | 'sm' sin registrar | 'pl' por venir | 'hoy' | 'cur' en curso | 'de' descanso, ...}
    OJO: cuenta los días de sólo cardio. Sin la bandera usa el estado crudo del día, como siempre.
@@ -5742,7 +5752,7 @@ function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; i
    :'<h3>Tus récords</h3><p class="sub">Tu mejor marca en cada ejercicio.'+(K.nuevos?' Esta semana hiciste '+K.nuevos+'.':'')+'</p>';
   return '<section class="card prec"><div class="ct"><div>'+cab+'</div><span class="tdtro prtro" aria-hidden="true">'+TROFEO+'</span></div><div class="prl">'+filas+'</div>'+pie+'</section>'; }
 
-return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCrudas:semanasCrudas, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
+return {ctx:ctx, movsDe:movsDe, rutLun:rutLun, rige:rige, vista:vista, semana:semana, semanasCrudas:semanasCrudas, semanasBase:semanasBase, semanas:semanas, resumen:resumen, hecho:hecho, series:series,
   nombreEj:nombreEj, tildesEj:tildesEj, clave:clave, grupoMon:grupoMon, leeP:leeP, grupoEj:grupoEj, canonG:canonG, musculo:musculo, CANON_G:CANON_G,
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
@@ -5883,7 +5893,8 @@ function frase(e){ var f=efectivo(e), p=[]; if(f.tipo) p.push(f.tipo); if(f.anch
 var FW='Curl de bíceps en barra W', FP='Press francés con barra W';   /* 24 dic 2026 · «quiero que a partir de ahora siempre sea barra W»: la barra Z no se usa más; los dos curls son el mismo */
 var FIJOS={'extension de triceps en polea con barrita':'Extensión de tríceps en polea con barra',
   'press frances con barra z':FP, 'press frances en barra z':FP, 'curl con barra z':FW, 'curl en barra z':FW, 'curl de biceps con barra z':FW, 'curl de biceps en barra z':FW, 'curl con barra w':FW, 'curl de biceps con barra w':FW,
-  'remo bajo en polea agarre prono abierto':'Remo bajo agarre prono abierto'};   /* 25 dic 2026 · Ricky: son el mismo */
+  'remo bajo en polea agarre prono abierto':'Remo bajo agarre prono abierto',   /* 25 dic 2026 · Ricky: son el mismo */
+  'curl de biceps con mancuerna en banco inclinado':'Curl de bíceps en banco inclinado', 'curl de biceps con mancuernas en banco inclinado':'Curl de bíceps en banco inclinado'};   /* 26 dic 2026 · Ricky: son el mismo */
 function fijo(n){ var k=clave(espacios(n)); return Object.prototype.hasOwnProperty.call(FIJOS,k)?FIJOS[k]:(typeof n==='string'&&/\bbarra z\b/i.test(n)?n.replace(/\bbarra z\b/gi,'barra W'):n); }
 function fijoEj(e){ var n=e.nombre, f=typeof n==='string'?fijo(n):n, o, k; if(f===n) return e; o={}; for(k in e) if(Object.prototype.hasOwnProperty.call(e,k)) o[k]=e[k]; o.nombre=f; return o; }
 function fijoLista(L){ var ya={}, i, hubo=false, S; for(i=0;i<L.length;i++) if(esObj(L[i])) ya[clave(espacios(L[i].nombre))]=1;
@@ -6105,10 +6116,10 @@ function ajCambio(z){return z.peso!==z.p0||z.reps!==z.r0||z.t!==z.t0;}
 function ajLeer(H){var f=$('#jpv');if(!f)return;var O=ajObj(H);if(!O.length)return;var v=f.value.trim(),v0=String(ajVal(H,O[0].n).peso||'');if(v!==v0){v=PESOS.prolijo(v,PESOS.uniDe(v0,H.e.nombre,grEj(H.cid,H.e.nombre)));O.forEach(function(x){ajVal(H,x.n).peso=v;});}
  var r=$('#jrv');if(r){var rv=r.value.trim(),r0=String(ajVal(H,O[0].n).reps||'');if(rv!==r0)O.forEach(function(x){ajVal(H,x.n).reps=rv;});}}
 function ajPaso(H,campo,dir){var gr=grEj(H.cid,H.e.nombre);ajObj(H).forEach(function(x){var v=ajVal(H,x.n);
- if(campo==='peso')v.peso=pasoPeso(v.peso,dir,H.e.nombre,gr);
+ if(campo==='peso')v.peso=pasoPeso(v.peso,dir,H.e.nombre,gr,H.e);
  else if(campo==='reps')v.reps=PESOS.pasoReps(v.reps,dir);
  else if(campo==='nd'){v.nd=Math.max(1,Math.min(4,v.nd+dir));ajDrops(v,H.e.nombre,gr);}
- else if(/^dp\d$/.test(campo)){ajDrops(v,H.e.nombre,gr);var k=+campo.slice(2);if(v.dr[k])v.dr[k].peso=pasoPeso(v.dr[k].peso,dir,H.e.nombre,gr);}
+ else if(/^dp\d$/.test(campo)){ajDrops(v,H.e.nombre,gr);var k=+campo.slice(2);if(v.dr[k])v.dr[k].peso=pasoPeso(v.dr[k].peso,dir,H.e.nombre,gr,H.e);}
  else if(/^dr\d$/.test(campo)){ajDrops(v,H.e.nombre,gr);var k2=+campo.slice(2);if(v.dr[k2])v.dr[k2].reps=PESOS.pasoReps(v.dr[k2].reps,dir);}else if(campo==='np')v.np=Math.max(1,Math.min(4,v.np+dir));
  else if(campo==='bj')v.bj=Math.max(2,Math.min(8,v.bj+dir));else if(campo==='nb')v.nb=Math.max(2,Math.min(6,v.nb+dir));else if(campo==='pz')v.pz=Math.max(5,Math.min(60,v.pz+5*dir));});}
 /* el tipo elegido para las series marcadas */
@@ -6118,7 +6129,7 @@ function ajUnidad(H,u){var gr=grEj(H.cid,H.e.nombre),no=0;ajFaltan(H).forEach(fu
  if(no)toast(u==='placas'?'No sé de qué máquina es: no lo puedo pasar a placas':'Hay pesos que no se pueden convertir');}
 /* pirámide: cada serie que falta sube (o baja) un escalón de peso y baja (o sube) 2 reps */
 function ajPiramide(H,dir){var gr=grEj(H.cid,H.e.nombre),F=ajFaltan(H);if(F.length<2){toast('Hacen falta 2 series o más');return;}var b=ajVal(H,F[0].n);
- F.forEach(function(x,k){if(!k)return;var v=ajVal(H,x.n),p=b.peso;for(var q=0;q<k;q++)p=pasoPeso(p,dir,H.e.nombre,gr);v.peso=p;v.reps=/\d/.test(b.reps)?String(b.reps).replace(/\d+/g,function(m){return String(Math.max(1,+m-2*k*dir));}):b.reps;});}
+ F.forEach(function(x,k){if(!k)return;var v=ajVal(H,x.n),p=b.peso;for(var q=0;q<k;q++)p=pasoPeso(p,dir,H.e.nombre,gr,H.e);v.peso=p;v.reps=/\d/.test(b.reps)?String(b.reps).replace(/\d+/g,function(m){return String(Math.max(1,+m-2*k*dir));}):b.reps;});}
 /* cómo se manda el tipo al Monitor */
 function dropPeso(p,nom,gr){var l=PESOS.leer(p,nom,gr);if(!l)return '';if(l.uni==='placas')return PESOS.texto(Math.max(1,Math.round(l.val*0.75)),'placas');
  if(l.uni==='lb')return PESOS.texto(Math.max(5,Math.round(l.val*0.75/5)*5),'lb');var kg=l.val*0.75;
@@ -6792,14 +6803,14 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
  var pv=$('#apv'),rv=$('#arv');if(pv)O.forEach(function(s){s.peso=pv.value;});if(rv)O.forEach(function(s){s.reps=rv.value;});
  if(o!=='qej')h.quitar=false;
  if(o==='sel')h.sel=+p[1];
- if(o==='pp')O.forEach(function(s){s.peso=PESOS.paso(s.peso||'',+p[1],e.n,gr);});
+ if(o==='pp')O.forEach(function(s){s.peso=PESOS.paso(s.peso||'',+p[1],e.n,gr,armBarOk(e)?e.b:0);});
  if(o==='rp')O.forEach(function(s){s.reps=PESOS.pasoReps(s.reps,+p[1]);});
  if(o==='un'){var cn=0;e.u=p[1];O.forEach(function(s){if(!PESOS.num(s.peso))return;var cv=PESOS.convertir(s.peso,p[1],e.n,gr);if(cv==null)cn++;else s.peso=cv;});if(cn)toast(p[1]==='placas'?'No sé de qué máquina es: no lo puedo pasar a placas':'Ese peso no se puede convertir');}
  if(o==='ns'){var nn=Math.max(1,Math.min(12,e.S.length+(+p[1])));while(e.S.length<nn)e.S.push(JSON.parse(JSON.stringify(e.S[e.S.length-1])));e.S.length=nn;if(h.sel>nn)h.sel=0;}
  if(o==='rir'){var ya1=O.every(function(s){return s.rir===p[1];});O.forEach(function(s){s.rir=ya1?'':p[1];});}
  if(o==='tp')O.forEach(function(s){s.t=p[1];if(p[1]==='drop'&&!s.dr.length)s.dr=[{peso:dropPeso(s.peso,e.n,gr)||'',reps:String(s.reps||'')}];});
  if(o==='nd')O.forEach(function(s){if(s.t!=='drop')return;var m=Math.max(1,Math.min(6,s.dr.length+(+p[1])));while(s.dr.length<m){var ult=s.dr[s.dr.length-1]||{peso:s.peso,reps:s.reps};s.dr.push({peso:dropPeso(ult.peso,e.n,gr)||'',reps:String(ult.reps||'')});}s.dr.length=m;});
- if(o==='dp'||o==='dr')O.forEach(function(s){var q=s.t==='drop'&&s.dr[+p[1]];if(!q)return;if(o==='dp')q.peso=PESOS.paso(q.peso||'',+p[2],e.n,gr);else q.reps=PESOS.pasoReps(q.reps,+p[2]);});
+ if(o==='dp'||o==='dr')O.forEach(function(s){var q=s.t==='drop'&&s.dr[+p[1]];if(!q)return;if(o==='dp')q.peso=PESOS.paso(q.peso||'',+p[2],e.n,gr,armBarOk(e)?e.b:0);else q.reps=PESOS.pasoReps(q.reps,+p[2]);});
  if(o==='np')O.forEach(function(s){s.np=Math.max(1,Math.min(6,s.np+(+p[1])));});
  if(o==='bj')O.forEach(function(s){s.bj=Math.max(2,Math.min(10,s.bj+(+p[1])));});
  if(o==='nb')O.forEach(function(s){s.nb=Math.max(2,Math.min(6,s.nb+(+p[1])));});
@@ -6965,8 +6976,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
   if(ph[0]==='as')H.ns=Math.max(1,Math.min(10,H.ns+(+ph[1])));if(ph[0]==='ar')H.nr=Math.max(1,Math.min(50,H.nr+(+ph[1])));
   if(ph[0]==='camb'){H.camb=!H.camb;H.quitar=false;}
   if(ph[0]==='ns'){var nS=Math.max(1,Math.min(10,seriesDe(H.e).length+(+ph[1])));editarEj(H.cid,H.i,H.dia,'series',H.e.nombre,{n:nS});refrescarHoja(H,H.e.nombre);if(H.n>nS)H.n=nS;toast(nS+' series · guardado en el celular');}
-  if(ph[0]==='n'){H.n=+ph[1];hojaSerie(H);}if(ph[0]==='pp')H.pv=pasoPeso(H.pv||'',+ph[1],H.e.nombre,grEj(H.cid,H.e.nombre));if(ph[0]==='rp')H.rv=PESOS.pasoReps(H.rv,+ph[1]);if(ph[0]==='rir')H.rir=H.rir===ph[1]?null:ph[1];if(ph[0]==='tag'){var ix=H.tags.indexOf(ph[1]);if(ix>=0)H.tags.splice(ix,1);else H.tags.push(ph[1]);}
-  if(H.t==='cor'){corLeer(H);var XH=corDatos(H);if(ph[0]==='cp'&&XH)H.pv=pasoPeso(H.pv||'',+ph[1],XH.e.nombre,grEj(H.cid,XH.e.nombre));if(ph[0]==='cr')H.rv=PESOS.pasoReps(H.rv,+ph[1]);if(ph[0]==='cir')H.rir=H.rir===ph[1]?null:ph[1];}
+  if(ph[0]==='n'){H.n=+ph[1];hojaSerie(H);}if(ph[0]==='pp')H.pv=pasoPeso(H.pv||'',+ph[1],H.e.nombre,grEj(H.cid,H.e.nombre),H.e);if(ph[0]==='rp')H.rv=PESOS.pasoReps(H.rv,+ph[1]);if(ph[0]==='rir')H.rir=H.rir===ph[1]?null:ph[1];if(ph[0]==='tag'){var ix=H.tags.indexOf(ph[1]);if(ix>=0)H.tags.splice(ix,1);else H.tags.push(ph[1]);}
+  if(H.t==='cor'){corLeer(H);var XH=corDatos(H);if(ph[0]==='cp'&&XH)H.pv=pasoPeso(H.pv||'',+ph[1],XH.e.nombre,grEj(H.cid,XH.e.nombre),XH.e);if(ph[0]==='cr')H.rv=PESOS.pasoReps(H.rv,+ph[1]);if(ph[0]==='cir')H.rir=H.rir===ph[1]?null:ph[1];}
   if(H.t==='aj'){ajLeer(H);var hc3=$('#hej');if(hc3)H.nn=hc3.value;
    if(ph[0]==='jp')ajPaso(H,'peso',+ph[1]);
    if(ph[0]==='jr')ajPaso(H,'reps',+ph[1]);
@@ -6980,7 +6991,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
     toast(txtReemp(H.cid,H.i,H.e.nombre,nS2),COLA.slice(n1).map(function(q){return q.uid;}));return;}}
   if(H.t==='nuevoCli'){leerNuevoCli(H);if(ph[0]==='nt')H.tipo=ph[1];if(ph[0]==='nd'){var iD=H.dias.indexOf(ph[1]);if(iD>=0)H.dias.splice(iD,1);else H.dias.push(ph[1]);}H.err='';}
   if(H.t==='agregar'&&(ph[0]==='ap'||ph[0]==='au')){var grQ=grEj(H.cid,H.nn||'');
-   if(ph[0]==='ap')H.np=pasoPeso(H.np||'',+ph[1],H.nn||'',grQ);
+   if(ph[0]==='ap')H.np=pasoPeso(H.np||'',+ph[1],H.nn||'',grQ,agBarVa(H,H.nn||'',H.np||'')?agBar(H,H.nn||''):0);
    else if(!PESOS.num(H.np))H.nu=ph[1];
    else{var cq=PESOS.convertir(H.np,ph[1],H.nn||'',grQ);if(cq==null)toast(ph[1]==='placas'?'No sé de qué máquina es: no lo puedo pasar a placas':'Ese peso no se puede convertir');else H.np=cq;}}
   if(H.t==='agregar'&&ph[0]==='abr'){var bA=+ph[1];if(bA===20||bA===15||bA===0){H.br=bA;/* 18 dic 2026 · el peso es el total: cambiar la barra no lo toca */H.brN=N(H.nn||'');}}   /* 7 dic 2026 · barra: el total queda igual */
