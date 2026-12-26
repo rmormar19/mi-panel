@@ -1,6 +1,6 @@
 {
-  "name": "Mi panel",
-  "short_name": "Mi panel",
+  "name": "Panel de entrenador",
+  "short_name": "Panel de entrenador",
   "description": "Clientes, rutinas, cobros y dietas en el celular, sin gastar datos.",
   "start_url": "./#/",
   "scope": "./",
