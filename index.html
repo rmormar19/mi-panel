@@ -1893,6 +1893,8 @@ function cgVacia(s){return (s.reps==null||s.reps==='')&&(s.peso==null||s.peso===
 function cgAprox(s){return !!(s&&s.tipo==='aprox');}
 function cgDrops(s){return ((s&&!cgAprox(s)&&s.drops)||[]).filter(function(d){return d&&!cgVacia(d);});}
 function cgRir(s){var d=cgDrops(s);for(var i=d.length-1;i>=0;i--)if(d[i].rir!=null&&d[i].rir!=='')return d[i].rir;return s?s.rir:null;}
+/* 25 dic 2026 · un RIR en rango vale el medio («0-1» = 0,5); antes contaba sólo el primer número. = numeroRir del Monitor y PROGCLI.rirN */
+function cgRirN(v){var m=String(v==null?'':v).match(/^\s*(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)\s*$/);return m?(cgNum(m[1])+cgNum(m[2]))/2:cgNum(v);}
 function cgKg(t,e){if(typeof PESOS==='undefined')return null;var l=null,b=0,g;try{g=PROGCLI.grupoMon(e.nombre);l=PESOS.leer(t,e.nombre,g==='Otros'?'-':g);}catch(er){l=null;}   /* el grupo del Monitor, como PROGCLI.leeP */
  if(cgNum(t)===0&&(!l||l.ded))l={uni:'kg',kg:0};if(!l)return null;   /* «sin peso» o «0» = 0 kg, más la barra si lleva */
  try{b=+PESOS.barra(e).suma||0;}catch(er){b=0;}return (b>0&&l.uni!=='placas'&&l.kg!=null)?Math.round((l.kg+b)*10)/10:l.kg;}
@@ -1937,7 +1939,7 @@ function cgAusNota(sem){var out=[];if(!CX)return out;(CX.c.observaciones||[]).fo
 /* metricasSemana: series efectivas, volumen total (kg), RIR promedio, días entrenados */
 function cgMet(S){return S.map(function(s){var ser=0,ton=0,dias=0,rs=[];
  cgDiasOk(s,function(d){dias++;(d.ejercicios||[]).forEach(function(e){if(!e||!e.nombre)return;(e.series||[]).forEach(function(x){if(!x||cgVacia(x)||cgAprox(x))return;ser++;
-  var r=cgNum(x.reps),pe=cgKg(x.peso,e),ri=cgNum(cgRir(x));
+  var r=cgNum(x.reps),pe=cgKg(x.peso,e),ri=cgRirN(cgRir(x));
   cgDrops(x).forEach(function(dx){var rd=cgNum(dx.reps),pd=cgKg(dx.peso,e);if(pd!=null&&rd!=null)ton+=pd*rd;});
   if(pe!=null&&r!=null)ton+=pe*r;if(ri!=null)rs.push(ri);});});});
  return {sem:s.sem,hoy:!!s.hoy,dias:dias,series:ser,ton:Math.round(ton),rir:rs.length?rs.reduce(function(a,b){return a+b;},0)/rs.length:null};});}
@@ -1957,7 +1959,7 @@ function cgInt(S){var ref={};
   (e.series||[]).forEach(function(x){if(!x||cgAprox(x))return;var p=cgKg(x.peso,e),r=cgNum(x.reps);if(p==null||r==null||p<=0||r<=0)return;su+=p/R*100;n++;});});});return n?su/n:null;});}
 /* rirDistSemana (el reparto del globito de Esfuerzo) */
 function cgDist(s){var o={n:0,conRir:0,b01:0,b2:0,b3:0};cgDiasOk(s,function(d){(d.ejercicios||[]).forEach(function(e){if(!e||!e.nombre)return;(e.series||[]).forEach(function(x){if(!x||cgVacia(x)||cgAprox(x))return;o.n++;
- var r=cgNum(cgRir(x));if(r==null)return;o.conRir++;if(r<2)o.b01++;else if(r<3)o.b2++;else o.b3++;});});});return o;}
+ var r=cgRirN(cgRir(x));if(r==null)return;o.conRir++;if(r<2)o.b01++;else if(r<3)o.b2++;else o.b3++;});});});return o;}
 /* ---- motivos de cada semana (MOTIVOS, motivosSemana, ausenciasPorSemana, notasSemanales) ---- */
 var CG_MOT=[{k:'descarga',et:'Descarga',ic:'\uD83D\uDCC9',col:'#5fb0ff',re:/descarga|deload|semana de baja carga/},{k:'lesion',et:'Lesión',ic:'\uD83E\uDE79',col:'#ff6f88',re:/lesion|desgarro|esguince|tendinit|tendinopat|contractura|luxacion|molestia|dolor/},
  {k:'enfermedad',et:'Enfermedad',ic:'\uD83E\uDD12',col:'#ffc069',re:/enferm|gripe|gripa|covid|fiebre|angina|virus|reposo|internad/},{k:'viaje',et:'Viaje',ic:'\u2708\uFE0F',col:'#2fd8c6',re:/viaje|vacacion|licencia/},
@@ -3746,7 +3748,7 @@ function num(t){var n=nums(t);return n.length?n[0].v:null;}
 function unidad(t){var n=nrm(t);if(/plac|palc|plca|plaa/.test(n))return 'placas';if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n))return 'lb';if(/kg|kilo/.test(n))return 'kg';return '';}
 /* de qué stack es el ejercicio (null = no es de stack o no se sabe). grupo: el grupo muscular si la app lo sabe */
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
-var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
+var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda|pull ?over(?: [a-z]+)* con cuerda/;   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
 /* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
@@ -4375,7 +4377,7 @@ function nums(t){ var s=String(t==null?'':t), out=[], re=/\d+(?:[.,]\d+)?/g, m;
 /* ---------------------------------------------------------------- pesos (como programar.py) */
 function unidad(t){ var n=nrm(t); if(/plac|palc|plca|plaa/.test(n)) return 'placas'; if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n)) return 'lb'; if(/kg|kilo/.test(n)) return 'kg'; return ''; }
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
-var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda/;
+var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda|pull ?over(?: [a-z]+)* con cuerda/;   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
 /* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
@@ -5127,7 +5129,9 @@ function faltasSem(cx,m){ var DI=cx.diaInfo||function(d){ return diaInfo(cx,d); 
 /* esfuerzo en 5 tonos: del RIR que anotó (lo que le sobraba); si no anotó RIR, de cómo sintió la sesión */
 var LV5=['','muy liviano','liviano','moderado','fuerte','muy fuerte'],ESF5={liviano:2,moderado:3,duro:4};
 function lvRir(r){ return r>=4?1:r>=3?2:r>=2?3:r>=1?4:5; }
-function lvDia(dd){ if(!dd) return null; var t=0,n=0; (dd.ejercicios||[]).forEach(function(e){ series(e).forEach(function(q){ var r=parseFloat(String(q.rir==null?'':q.rir).replace(',','.')); if(!isNaN(r)){ t+=r; n++; } }); }); return n?lvRir(t/n):null; }
+/* 25 dic 2026 · el RIR como número: un rango vale el medio («0-1» = 0,5; antes contaba 0 y el día decía «RIR prom. 0,0»); null si no hay */
+function rirN(v){ var t=String(v==null?'':v).replace(/,/g,'.'),m=t.match(/^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/),n=m?(+m[1]+ +m[2])/2:parseFloat(t); return isFinite(n)?n:null; }
+function lvDia(dd){ if(!dd) return null; var t=0,n=0; (dd.ejercicios||[]).forEach(function(e){ series(e).forEach(function(q){ var r=rirN(q.rir); if(r!=null){ t+=r; n++; } }); }); return n?lvRir(t/n):null; }
 function diasAnio(cx,Y){ var a=FS_ANIO; FS_ANIO={q:null}; try{ return diasAnio0(cx,Y); }finally{ FS_ANIO=a; } }
 function diasAnio0(cx,Y){ var out={},hoy=+cx.hoy,m0=lunes(new Date(Y,0,1)),fin=new Date(Y,11,31),S=cx.ses||{},DI=cx.diaInfo||function(d){ return diaInfo(cx,d); };
   while(+m0<=+fin){ semDias(m0).forEach(function(d){ var t=+d,x=DI(d),k=kd(d),o;
@@ -5232,7 +5236,7 @@ function statsDiaU(cx,d){ var dd=diaDeFecha(cx,d),P=cx.PROGRESO,c2,o={ns:0,ton:0
   if(P){ if(!P.cuenta(dd,c2)) return o; } else if(dd.estado!=='verde') return o; o.cuenta=true;
   (dd.ejercicios||[]).forEach(function(e){ if(!esObj(e)||!e.nombre) return; var gr=grupoEj(e); series(e).forEach(function(s){ if(P&&!P.serieCuenta(s,dd,c2)) return; o.ns++; var G=o.g[gr]||(o.g[gr]={ns:0,ton:0}); G.ns++;
     var tn=tonSerieU(s,e,cx); o.ton+=tn; G.ton+=tn;   /* 19 dic 2026 · rebase: el tonelaje como tonSerieP de la app (sistema/): la serie + drops o pausas, PROGCLI.kgFilas */
-    var ri=parseFloat(String(s.rir==null?'':s.rir).replace(',','.')); if(isFinite(ri)&&ri>=0&&ri<=10) o.rs.push(ri); }); });
+    var ri=rirN(s.rir); if(ri!=null&&ri>=0&&ri<=10) o.rs.push(ri); }); });
   return o; }
 function seriesDia(cx,d){ return statsDiaU(cx,d).ns; }
 /* minutos de cardio de un día, con la regla de la pestaña Cardio (semanas): no libre, no faltado, hecho o con minutos o FC anotados */
@@ -5703,16 +5707,17 @@ function vezPasadaTxt(o){ if(!o) return ''; var t=o.p!=null?co(o.p)+' '+(o.u==='
   return t?'la vez pasada: '+t:''; }
 /* 22 dic 2026 · primero las marcas de cada día (M) y después, por ejercicio (clave), en qué unidad se leen (lectura): 60 kg y 130 lb se comparan
    en kilos (antes, cambiar de unidad borraba la mejor marca anterior) */
-function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],M=[],U={},hoy=+cx.hoy,lun=+cx.lun,ord=0,H=hechosEj(cx,S);   /* 7 dic 2026 · sólo lo hecho */
+function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a.m-+b.m; }); var best={},ev=[],ult=null,M=[],U={},hoy=+cx.hoy,lun=+cx.lun,ord=0,H=hechosEj(cx,S);   /* 7 dic 2026 · sólo lo hecho */
   S.forEach(function(w){ var ds=(w.r||[]).filter(function(d){ return hecho(d,w); }).map(function(d){ return {d:d,f:fechaEnSem(w,d)}; }).filter(function(x){ return x.f&&+x.f<=hoy; }).sort(function(a,b){ return +a.f-+b.f; });
    ds.forEach(function(x){ (x.d.ejercicios||[]).forEach(function(e){ if(!e||!e.nombre||!H[clave(e.nombre)]) return; var k=clave(e.nombre),a=null,r=null;
      series(e).forEach(function(q){ var y=leeP(q.peso,e),rp=num(q.reps),c; if(!y||!(y.v>0)) return; c=a?masP(y,a):1; if(c>0||(c===0&&rp>r)){ a=y; r=rp; } });
      if(a){ M.push({k:k,n:e.nombre,a:a,r:r,f:x.f}); (U[k]=U[k]||[]).push(a); } }); }); });
   Object.keys(U).forEach(function(k){ U[k]=lectura(U[k]); });
   M.forEach(function(x){ var Q=U[x.k]; if(!Q.va(x.a)) return; var u=Q.u,v=Q.kg?x.a.kg:Q.pl?enPl(x.a):x.a.v,b=best[x.k],esRec=!!(b&&v>b.v); if(b) b.n=nomJ(b.n,x.n);
-     if(esRec) ev.push({n:x.n,v:v,r:x.r,u:u,f:x.f});
-     /* 24 dic 2026 · mismo peso con más repeticiones: no es «último récord» (ev), pero sí la mejor marca de la lista */
-     if(b&&v===b.v&&(x.r||0)>(b.r||0)){ b.r=x.r; b.f=x.f; b.i=ord++; }
+     if(esRec){ ev.push({n:x.n,v:v,r:x.r,u:u,f:x.f}); ult=ev[ev.length-1]; }
+     /* 24 dic 2026 · mismo peso con más repeticiones: es la mejor marca de la lista. 25 dic 2026 · y también «Último récord» (ult), que si no
+        quedaba en uno más viejo que los de Progreso; el mismo día gana el de más peso. ev sigue siendo sólo más peso */
+     if(b&&v===b.v&&(x.r||0)>(b.r||0)){ b.r=x.r; b.f=x.f; b.i=ord++; if(!ult||+x.f>+ult.f) ult={n:x.n,v:v,r:x.r,u:u,f:x.f}; }
      if(!b||v>b.v) best[x.k]={n:x.n,v:v,r:x.r,u:u,f:x.f,rec:esRec,i:ord++}; });
   /* 19 dic 2026 · revisión diaria (error 3): «Esta semana hiciste 1» con tres marcas de esta semana en la lista, y dos del mismo día sin
      «Nuevo». La etiqueta pedía b.rec (superó una marca anterior en la misma unidad) y el contador contaba eventos por ejercicio: un
@@ -5721,7 +5726,7 @@ function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a
   lun=+lun0(cx.hoy);
   var mejor=Object.keys(best).map(function(k){ var b=best[k]; return {n:b.n,v:b.v,r:b.r,u:b.u,f:b.f,rec:b.rec,nuevo:+b.f>=lun&&+b.f<=hoy,i:b.i}; })
    .sort(function(a,b){ return (+b.f-+a.f)||(a.i-b.i); }).map(function(b){ delete b.i; return b; });
-  return {ev:ev,mejor:mejor,nuevos:mejor.filter(function(b){ return b.nuevo; }).length,ult:ev.length?ev[ev.length-1]:null}; }
+  return {ev:ev,mejor:mejor,nuevos:mejor.filter(function(b){ return b.nuevo; }).length,ult:ult}; }
 function ultimoRecord(cx,S){ return records(cx,S).ult; }
 function marcaTxt(b){ return co(b.v)+' '+(b.u==='pl'?(b.v===1?'placa':'placas'):b.u)+(b.r?' × '+b.r:''); }
 var TROFEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></svg>';
@@ -5742,7 +5747,7 @@ return {ctx:ctx, movsDe:movsDe, rige:rige, vista:vista, semana:semana, semanasCr
   mejorSem:mejorSem, cmp:cmp, histFuerza:histFuerza, chip:chip, hechosEj:hechosEj, fuerzaLista:fuerzaLista, fuerzaEj:fuerzaEj, subidas:subidas,
   musculos:musculos, musculosHTML:musculosHTML, musculoEj:musculoEj, musculoEjHTML:musculoEjHTML, musculoEjSem:musculoEjSem,
   diaDeFecha:diaDeFecha, diaInfo:diaInfo, tieneDia:tieneDia, faltaSola:faltaSola, soloCardio:soloCardio, grupoDia:grupoDia, grupoEjDia:grupoEjDia, grupoDiaCx:grupoDiaCx, gKey:gKey,
-  LV5:LV5, ESF5:ESF5, lvRir:lvRir, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, motZona:motZona, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
+  LV5:LV5, ESF5:ESF5, lvRir:lvRir, rirN:rirN, lvDia:lvDia, diasAnio:diasAnio, semanasAnio:semanasAnio, faltasSem:faltasSem, motZona:motZona, rachasAnio:rachasAnio, resumenAnio:resumenAnio, cuentaDias:cuentaDias, corteSem:corteSem, minDia:minDia, horasAnio:horasAnio,
   constancia:constancia, constanciaHTML:constanciaHTML,
   constanciaUnica:constanciaUnica, periodo:periodo, seriesDia:seriesDia, seriesRango:seriesRango, statsDia:statsDiaU, cardioDia:cardioDiaU, cardioSes:cardioSesU, periodosCmp:periodosCmp, cmpPorOmision:cmpPorOmision, comparar:comparar, tramosCmp:tramosCmpU, cmpDetalle:cmpDetalle, semanasEntrenando:semanasEntrenando, racha:racha, semanaTxt:semanaTxt, diasTxt:diasTxt,
   ZCAR:ZCAR, COL_PICO:COL_PICO, edad:edad, beta:beta, zonas:zonas, zonaFC:zonaFC, zIdx:zIdx, colT:colT, cap1:cap1, cardio:cardio, cardioHTML:cardioHTML, cardioDet:cardioDet, cardioAppHTML:cardioAppHTML, cardioHojaHTML:cardioHojaHTML,
