@@ -1178,6 +1178,15 @@ button.card{width:100%;text-align:left;display:block;transition:transform .15s}b
 .ent .mx>i{animation:pcel .38s var(--sal) calc(.12s + var(--i,0)*14ms) both}
 .kp{gap:0;margin-top:22px!important}.kp .card{background:none!important;box-shadow:none!important;border-radius:0;padding:0 0 0 16px;border-left:1px solid var(--hair)}.kp .card:first-child{border:0;padding-left:0}.kp span{font-size:13px}.kp b{font-size:30px;font-weight:700;letter-spacing:-.03em}.kp small{font-size:13px;line-height:1.35;display:block}
 .avg{background:none!important;box-shadow:none!important;padding:0;margin:0!important;border-radius:0}.avh{font-size:13px;font-weight:600;padding:12px 0 0}.av1{border-bottom:1px solid var(--hair);padding:10px 0 12px}.av1 b{font-size:15px}.av1 small{font-size:13px}
+.tabs.rsub{background:none;box-shadow:none;padding:0;margin:0 0 6px;gap:8px}.tabs.rsub button{flex:0 0 auto;padding:0 14px!important;border-radius:22px;box-shadow:inset 0 0 0 1px var(--hair)!important}.tabs.rsub button[aria-pressed="true"]{color:var(--tx)!important}.tabs.rsub.pas::before{background:var(--surf3);border-radius:22px}
+.rpn{display:flex;align-items:center;justify-content:space-between;margin:4px -8px 0}.rpn b{font-size:18px;font-weight:700;letter-spacing:-.02em}.rpn .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;color:var(--tx)}.rpn .ib svg{width:22px;height:22px}.rpn .ib:disabled{opacity:.25}
+.rpd{color:var(--tx2);font-size:13.5px}.rpd.su{color:var(--grn)}.rpd.ba{color:var(--red)}
+.rp4,.mx>i.rp4{background:linear-gradient(135deg,var(--grn),color-mix(in srgb,var(--grn) 70%,var(--cya)))}.rp3,.mx>i.rp3{background:color-mix(in srgb,var(--grn) 62%,#e8d24a)}.rp2,.mx>i.rp2{background:color-mix(in srgb,#e8c33f 88%,var(--ora))}.rp1,.mx>i.rp1{background:var(--ora)}.rp0,.mx>i.rp0{background:var(--red)}
+html.claro :is(.rp3,.mx>i.rp3){background:#4f6f16}html.claro :is(.rp2,.mx>i.rp2){background:#7f6200}html.claro :is(.rp1,.mx>i.rp1){background:#a34a06}
+.rpb{display:flex;gap:6px;align-items:stretch;padding:14px 12px 12px!important}.rpb>div{flex:1 1 0;min-width:0;text-align:center}.rpb small{display:block;height:17px;font-size:12px;font-weight:600;color:var(--tx2);font-variant-numeric:tabular-nums}.rpb span{display:flex;align-items:flex-end;height:92px;border-radius:8px;background:color-mix(in srgb,var(--surf3) 45%,transparent);overflow:hidden}.rpb span i{display:block;width:100%;height:calc(var(--p)*100%);border-radius:8px;transform-origin:50% 100%}.rpb em{display:block;margin-top:6px;font-style:normal;font-size:11.5px;color:var(--tx3);white-space:nowrap}.rpb .hy em,.rpb .hy small{color:var(--cya);font-weight:700}
+.rpm>i{display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#06101f;font-variant-numeric:tabular-nums}html.claro .rpm>i{color:#fff}.rpm.m{gap:6px 5px}.rpm.m>i{height:30px}.rpm.a{gap:6px 3px}.rpm.a>i{height:24px;border-radius:5px;position:relative}.rpm.a>i[data-mxc]::after{content:"";position:absolute;inset:-3px -1.5px}.rpm>b{font-size:11.5px;white-space:nowrap}.rpm>b.rpt{font-size:13px;color:var(--tx);text-align:right}
+.rpe .rpb i{animation:rpS .62s cubic-bezier(.2,1.25,.4,1) calc(var(--i)*45ms + .1s) both}@keyframes rpS{from{transform:scaleY(0)}}.rpe .rpb small{animation:rpF .4s ease .55s both}@keyframes rpF{from{opacity:0;transform:translateY(5px)}}.rpe .rpm>i{animation:pcel .38s var(--sal) calc(.12s + min(var(--i)*7ms,.9s)) both}.rpe .rpt{animation:rpF .4s ease .7s both}
+@media (prefers-reduced-motion:reduce){.rpe *{animation:none!important}}
 /* ---------- Ficha ---------- */
 .hdf{display:block}.hdf .hdr{display:flex;align-items:center;gap:8px}.hdf .hdr .ini{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:16px;flex:none}.hdf .hdr>div{flex:1;min-width:0}.hdf h1{font-size:21px;letter-spacing:-.02em;-webkit-line-clamp:1}.hdf .hdr p{font-size:13px}.hdf .fmes{border-radius:8px!important}
 .fidx{margin:10px 0 0;overflow:visible!important}
@@ -1790,9 +1799,9 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
    puente con lo que el Monitor todavía no aplicó encima). Las abiertas se ven en la ficha y las cerradas en un plegable; una de
    4 o 5 de 5 avisa en la cabecera de la ficha, en Avisos (Resumen) y con una etiqueta en Clientes. Sólo se miran: las cierra el
    cliente («Ya no me duele») o vos desde el Monitor. Zonas = MOL_ZONAS del puente. */
-var MOLZ={cuello:['Cuello',0],hombro:['Hombro',1],codo:['Codo',1],muneca:['Muñeca',1],espalda:['Espalda baja',0],cadera:['Cadera',1],rodilla:['Rodilla',1],tobillo:['Tobillo',1]};
+var MOLZ={cuello:['Cuello',0],hombro:['Hombro',1],codo:['Codo',1],muneca:['Muñeca',1],espalda:['Espalda baja',0],cadera:['Cadera',1],rodilla:['Rodilla',1],tobillo:['Tobillo',1],pecho:['Pecho',0],brazo:['Brazo',1],antebrazo:['Antebrazo',1],abdomen:['Abdomen',0],alta:['Espalda alta',0],gluteo:['Glúteo',1],muslo:['Muslo',1],pierna:['Canilla',1],pantorrilla:['Pantorrilla',1]};
 function molZ(k){return Object.prototype.hasOwnProperty.call(MOLZ,k)?MOLZ[k]:null;}
-function molNom(m){var z=m?molZ(m.zona):null;if(!z)return 'Molestia';var a=/^(Muñeca|Cadera|Rodilla|Espalda)/.test(z[0])?'a':'o';return z[0]+(z[1]&&m.lado==='izq'?' izquierd'+a:z[1]&&m.lado==='der'?' derech'+a:'');}
+function molNom(m){var z=m?molZ(m.zona):null;if(!z)return 'Molestia';var a=/^(Muñeca|Cadera|Rodilla|Espalda|Canilla|Pantorrilla)/.test(z[0])?'a':'o';return z[0]+(z[1]&&m.lado==='izq'?' izquierd'+a:z[1]&&m.lado==='der'?' derech'+a:'');}
 function molDe(c){return (Array.isArray(c&&c.molestias)?c.molestias:[]).filter(function(m){return m&&typeof m==='object'&&m.id&&molZ(m.zona);});}
 function molAb(c){return molDe(c).filter(function(m){return m.estado!=='cerrada';});}
 function molFuertes(c){return molAb(c).filter(function(m){return +m.nivel>=4;});}
@@ -6713,7 +6722,7 @@ function mxPos(p,t){var r=t.getBoundingClientRect(),W=Math.min(300,innerWidth-24
  p.style.width=W+'px';var h=p.offsetHeight,tope=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hdh'))||70,arriba=r.bottom+10+h>abajo-8&&r.top-10-h>tope;
  p.classList.toggle('arr',arriba);p.style.left=(x+scrollX)+'px';p.style.top=((arriba?r.top-10-h:r.bottom+10)+scrollY)+'px';p.style.setProperty('--mxf',Math.round(r.left+r.width/2-x)+'px');}
 function mxAbrir(t,tecla){var k=t.getAttribute('data-mxc'),o=MXD[k];if(!o)return;if(MXS===k){mxCerrar(tecla);return;}mxCerrar(false);MXS=k;
- var p=document.createElement('div');p.id='mxPop';p.className='mxp'+(mxMenos()?'':' mxin');p.setAttribute('role','dialog');p.setAttribute('aria-label','Detalle de '+nom1(o.c.nombre)+', '+DS[o.i].toLowerCase()+' '+dm(o.f));p.innerHTML=mxHTML(o);
+ var p=document.createElement('div');p.id='mxPop';p.className='mxp'+(mxMenos()?'':' mxin');p.setAttribute('role','dialog');p.setAttribute('aria-label','Detalle de '+nom1(o.c.nombre)+', '+(o.rp?o.rp.t.toLowerCase():DS[o.i].toLowerCase()+' '+dm(o.f)));p.innerHTML=mxHTML(o);
  document.body.appendChild(p);t.classList.add('mxon');t.setAttribute('aria-expanded','true');mxPos(p,t);
  if(tecla){var b=p.querySelector('.mxv');if(b)try{b.focus({preventScroll:true});}catch(e){}}}
 /* después de render(): si la grilla se repintó y el cuadrado sigue, el cartel se actualiza y queda en su lugar; si no, se cierra */
@@ -7163,6 +7172,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
  if(d.aj){var pj=d.aj.split('|');abrirAj(pj[0],pj[1],pj[2]);return;}
  if(d.per){U.per=+d.per;render();return;}
  if(d.rsem!=null){U.rsem=+d.rsem;render();return;}
+ if(d.rper){if(d.rper!==(U.rper||'s')){U.rper=d.rper;U.roff=0;render();}return;}
+ if(d.roff){U.roff=Math.min(0,(U.roff||0)+ +d.roff);render();return;}
  if(d.rechc){rechCopia(RECH.filter(function(x){return x.uid===d.rechc;})[0]);return;}   /* 21 dic 2026 */
  if(d.rechq){RECH=RECH.filter(function(x){return x.uid!==d.rechq;});guarda(K_RECH,RECH);if(!RECH.length)U.hoja=null;render();return;}   /* 21 dic 2026 */
  if(d.quitar){if(enVuelo({uid:d.quitar})){avisoVuelo();return;}   /* revision-envio-mp 12 dic 2026 */
@@ -7407,6 +7418,43 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 var VCL=V.clientes;V.clientes=function(){return VCL().replace(/<button type="button" class="sec ncli" data-act="nuevoCli">[^<]*<\/button>/,'').replace(/(<div class="hd">.*?<\/div>)<\/div>/,'$1<button type="button" class="mas1 gan" data-act="nuevoCli">+ Nuevo</button></div>');};
 /* ----- Resumen: el porcentaje en un aro ----- */
 var VRE=V.resumen;V.resumen=function(){var i=0;return VRE().replace(/<div class="card" style="margin-top:10px"><span class="muted"[^>]*>([^<]*)<\/span><div class="big num">([^<]*)<\/div><span class="muted"[^>]*>(\d+) de (\d+) sesiones<\/span>/,function(m,t,p,ok,pl){return '<div class="res1"><span class="aro">'+aro(+pl?ok/pl:0,9)+'<b class="num">'+p.replace(' %','<small> %</small>')+'</b></span><p>'+t+'<br><b>'+ok+' de '+pl+'</b> sesiones</p></div><div class="card">';}).replace(/<i class="(ok|fa|sm|hoy|pl|li|vj|de)"( role="button"|><\/i>(?!Hecho|Faltó|Sin|Hoy|Plan|Avis))/g,function(m,c,r){return '<i style="--i:'+(i++)+'" class="'+c+'"'+r;});};
+/* 26 dic 2026 · RESUMEN por semana, mes o año (Ricky: «quiero que se pueda ver semanal, mensual y anual»). La semana queda como estaba.
+   Mes y año usan la cuenta única de las tres apps (PROGCLI.constanciaUnica: hechas de planificadas; viaje, pausa y avisos no cuentan). */
+var RPK='',RPCOL=['rp0','rp1','rp2','rp3','rp4'],MESN=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function rpNiv(h,p){return !h?0:h>=p?4:h/p>=.75?3:h/p>=.5?2:1;}
+function rpSuma(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function rpPer(u,o){var h=hoy0(),y=h.getFullYear(),m=h.getMonth(),P=u==='a'?{a:new Date(y+o,0,1),b:new Date(y+o,11,31),t:String(y+o)}:{a:new Date(y,m+o,1),b:new Date(y,m+o+1,0)},C=[],x,z,i;
+ if(u==='a')for(i=0;i<12;i++)C.push({a:new Date(P.a.getFullYear(),i,1),b:new Date(P.a.getFullYear(),i+1,0),l:MESN[i].charAt(0).toUpperCase(),t:cap1(MESN[i])+' '+P.t});
+ else{P.t=cap1(MESN[P.a.getMonth()])+(P.a.getFullYear()!==y?' '+P.a.getFullYear():'');for(x=PROGCLI.lun0(P.a);+x<=+P.b;x=rpSuma(x,7)){z={a:+x<+P.a?P.a:x,b:rpSuma(x,6)};if(+z.b>+P.b)z.b=P.b;z.l=z.a.getDate()+(+z.b>+z.a?'-'+z.b.getDate():'');z.t=+z.a===+z.b?'Día '+dm(z.a):'Del '+z.a.getDate()+' al '+dm(z.b);C.push(z);}}
+ P.C=C;return P;}
+function rpIni(){var m=null;CL().forEach(function(c){(c.historial||[]).forEach(function(x){if(!x||!x.fecha)return;var l=lunMvd(x.fecha);if(!isNaN(l)&&(!m||+l<+m))m=l;});});return m||lunDatos();}
+function rpCli(c,P,cx){var U=PROGCLI.constanciaUnica(cx,P.a,P.b),o={c:c,he:U.he,pl:U.pl,cum:U.cumplidas,cer:U.cerradas,fa:U.fa,x:P.C.map(function(){return {he:0,pl:0,fa:[],sm:[],ex:0,fu:0};})};
+ U.dias.forEach(function(d){for(var i=0;i<P.C.length;i++)if(+d.d>=+P.C[i].a&&+d.d<=+P.C[i].b){var q=o.x[i];if(d.e==='ok'){q.he++;q.pl++;}else if(d.e==='fa'){q.pl++;q.fa.push(d.d);}else if(d.e==='sm'){q.pl++;q.sm.push(d.d);}else if(d.e==='ex')q.ex++;else if(d.e==='fut'||d.e==='pend')q.fu++;break;}});return o;}
+function rpHTML(o){var q=o.rp.q,c=o.c,D=function(L){var t=L.slice(0,4).map(function(d){return D3[d.getDay()].toLowerCase()+' '+dm(d);});return esc(L.length>4?t.join(', ')+' y '+(L.length-4)+' más':yG(t));},L=[],p=q.pl?Math.round(q.he/q.pl*100):null;
+ if(p!=null)L.push('<p class="mxr">Hizo '+q.he+' de '+q.pl+(q.pl===1?' sesión':' sesiones')+', '+p+' %</p>');
+ if(q.fa.length)L.push('<p class="mxs">Faltó: '+D(q.fa)+'</p>');if(q.sm.length)L.push('<p class="mxs">Sin marcar: '+D(q.sm)+'</p>');
+ if(q.fu)L.push('<p class="mxs">'+(q.fu===1?'Queda 1 sesión':'Quedan '+q.fu+' sesiones')+' por hacer o sin marcar.</p>');
+ if(q.ex)L.push('<p class="mxs">'+q.ex+(q.ex===1?' día que no cuenta':' días que no cuentan')+' (viaje, pausa o lesión).</p>');
+ return '<div class="mxh"><span class="tx"><b>'+esc(c.nombre)+'</b><small>'+esc(o.rp.t)+'</small></span>'+(q.pl?'<span class="chip '+(q.he>=q.pl?'ok':q.he?'wa':'no')+'">'+q.he+' de '+q.pl+'</span>':'')+'</div>'+L.join('')+'<button type="button" class="mxv" data-go="c/'+esc(c.id)+'">Ver ficha <span aria-hidden="true">→</span></button>';}
+var MXH0=mxHTML;mxHTML=function(o){return o.rp?rpHTML(o):MXH0(o);};
+function rpTabs(u){return '<div class="tabs" role="group" aria-label="Ver por">'+[['s','Semana'],['m','Mes'],['a','Año']].map(function(x){return '<button type="button" data-rper="'+x[0]+'" aria-pressed="'+(x[0]===u)+'">'+x[1]+'</button>';}).join('')+'</div>';}
+function rpVista(u){MXD={};var o=U.roff||0,P=rpPer(u,o),A=rpPer(u,o-1),L=CL(),F=[],T=P.C.map(function(){return {he:0,pl:0};}),he=0,pl=0,ah=0,ap=0,cum=0,cer=0,k=u+o,nu=RPK!==k&&!mxMenos(),ini=rpIni(),j=0;RPK=k;
+ L.forEach(function(c){var cx=cxPG(c),r=rpCli(c,P,cx),b=PROGCLI.constanciaUnica(cx,A.a,A.b);ah+=b.he;ap+=b.pl;he+=r.he;pl+=r.pl;cum+=r.cum;cer+=r.cer;r.x.forEach(function(q,i){T[i].he+=q.he;T[i].pl+=q.pl;});if(r.pl||r.x.some(function(q){return q.ex||q.fu;}))F.push(r);});
+ var pc=pl?Math.round(he/pl*100):null,pa=ap?Math.round(ah/ap*100):null,at=u==='a'?A.t:MESN[A.a.getMonth()],df=pc!=null&&pa!=null?pc-pa:null,hi=o?-1:P.C.map(function(z){return +hoy0()>=+z.a&&+hoy0()<=+z.b;}).indexOf(true),
+  nav=function(d,ok,tx,ic){return '<button type="button" class="ib" data-roff="'+d+'" aria-label="'+tx+'"'+(ok?'':' disabled')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+ic+'"/></svg></button>';},
+  s=cab(u==='a'?'Resumen anual':'Resumen mensual',o?'':(u==='a'?'En lo que va del año':'En lo que va del mes'),false)+rpTabs(u);
+ s+='<div class="rpn">'+nav(-1,+A.b>=+ini,u==='a'?'Año anterior':'Mes anterior','M15 5l-7 7 7 7')+'<b>'+P.t+'</b>'+nav(1,o<0,u==='a'?'Año siguiente':'Mes siguiente','M9 5l7 7-7 7')+'</div>';
+ if(!F.length)return s+'<div class="card"><div class="vacio">No hay entrenamientos en este '+(u==='a'?'año':'mes')+'.</div></div>';
+ s+='<div class="rpv'+(nu?' rpe':'')+'"><div class="res1"><span class="aro">'+aro(pl?he/pl:0,9)+'<b class="num">'+(pc!=null?pc+'<small> %</small>':'—')+'</b></span><p>Cumplimiento<br><b>'+he+' de '+pl+'</b> sesiones'+(df!=null?'<br><span class="rpd '+(df>0?'su':df<0?'ba':'')+'">'+(df?(df>0?'▲ ':'▼ ')+Math.abs(df)+(Math.abs(df)===1?' punto':' puntos')+(df>0?' más':' menos'):'Igual')+' que '+at+'</span>':'')+'</p></div>';
+ s+='<div class="card rpb" role="img" aria-label="Cumplimiento por '+(u==='a'?'mes':'semana')+': '+esc(P.C.map(function(z,i){return T[i].pl?z.t+' '+Math.round(T[i].he/T[i].pl*100)+' %':'';}).filter(Boolean).join(', '))+'">'+P.C.map(function(z,i){var t=T[i],p=t.pl?t.he/t.pl:0;return '<div class="'+(i===hi?'hy':'')+'"><small>'+(t.pl?Math.round(p*100):'')+'</small><span><i class="'+(t.pl?RPCOL[rpNiv(t.he,t.pl)]:'')+'" style="--p:'+(t.pl?Math.max(.03,p).toFixed(3):0)+';--i:'+i+'"></i></span><em>'+z.l+'</em></div>';}).join('')+'</div>';
+ s+='<div class="sh"><h2>Por cliente</h2><span>tocá un cuadrado</span></div><div class="card"><div class="mx rpm '+u+'" style="grid-template-columns:'+(u==='a'?'66px repeat(12,minmax(0,1fr)) 38px':'74px repeat('+P.C.length+',minmax(0,1fr)) 42px')+'"><span></span>'+P.C.map(function(z,i){return '<b'+(i===hi?' class="hoyc2"':'')+'>'+(u==='a'?z.l:z.a.getDate())+'</b>';}).join('')+'<b class="rpt">%</b>'+
+  F.map(function(r){return '<span>'+esc(nom1(r.c.nombre))+(ausente(r.c)?(r.c.estado.e==='viaje'?' ✈️':' ⏸️'):'')+'</span>'+r.x.map(function(q,i){if(!q.pl&&!q.ex&&!q.fu)return '<i class="de" style="--i:'+(j++)+'"></i>';var id='rp|'+r.c.id+'|'+i,cl=q.pl?RPCOL[rpNiv(q.he,q.pl)]:q.ex?'li':'pl';MXD[id]={c:r.c,rp:{t:P.C[i].t,q:q}};
+   return '<i class="'+cl+'" style="--i:'+(j++)+'" role="button" tabindex="0" data-mxc="'+esc(id)+'" aria-haspopup="dialog" aria-expanded="false" aria-label="'+esc(nom1(r.c.nombre)+', '+P.C[i].t.toLowerCase()+': '+(q.pl?q.he+' de '+q.pl:q.ex?'no cuenta':'por hacer'))+'">'+(u==='m'&&q.pl?q.he+'/'+q.pl:'')+'</i>';}).join('')+'<b class="rpt num">'+(r.pl?Math.round(r.he/r.pl*100):'—')+'</b>';}).join('')+'</div>'+
+  '<div class="lg2"><span><i class="rp4"></i>Todo</span><span><i class="rp3"></i>75 % o más</span><span><i class="rp2"></i>50 a 74</span><span><i class="rp1"></i>Menos de 50</span><span><i class="rp0"></i>Nada</span>'+(F.some(function(r){return r.x.some(function(q){return !q.pl&&q.ex;});})?'<span><i class="li"></i>No cuenta</span>':'')+'</div></div>';
+ var FA=F.filter(function(r){return r.fa;}).sort(function(a,b){return b.fa-a.fa;}),nf=FA.reduce(function(t,r){return t+r.fa;},0);
+ s+='<div class="kp"><div class="card"><span>Faltas</span><b class="no num">'+nf+'</b><small>'+esc(FA.slice(0,3).map(function(r){return nom1(r.c.nombre)+' '+r.fa;}).join(' · ')||'ninguna')+'</small></div><div class="card"><span>Semanas completas</span><b class="ok num">'+cum+'</b><small>de '+cer+' semanas cerradas</small></div></div>';
+ return s+'</div>';}
+var VRS=V.resumen;V.resumen=function(){var u=U.rper||'s';if(u!=='s')return rpVista(u);RPK='';return VRS().replace('<div class="tabs" role="group"><button type="button" data-rsem="0"',function(m){return rpTabs('s')+m.replace('"tabs"','"tabs rsub"');});};
 /* ----- Ficha: una pestaña por vez (antes, una página de cinco pantallas) ----- */
 /* las últimas semanas arrancan abiertas: ahora hay lugar */
 if(!('f-sem' in PLEG)){PLEG['f-sem']=1;}
