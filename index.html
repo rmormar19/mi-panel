@@ -1237,6 +1237,12 @@ html.claro{--mpa-g:#8a5207;--mpa-m:var(--a1);--mpa-l:#14707f}html.claro .pgc .hm
 .gp i{bottom:5px}
 /* el fondo al desplazar va en la tira misma: el ::after medía 200 % y dejaba deslizar hacia un vacío */
 .gente::after{display:none}.gente{transition:background-color .2s}html.desp .gente{background:var(--surf)}
+/* 27 dic 2026 · Ricky: «arregla lo del peso cortado»: con 4 o más series «12 placas» salía «12 plac…». Si no entra en una línea, baja a otra */
+.sr b,.sr .drp{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;text-wrap:balance;text-align:center}.sr b{line-height:1.12}.sr .drp{line-height:1.2;max-width:100%}
+@media (max-width:379px){.srs[style*="--n:5"] .sr b{font-size:11.5px;letter-spacing:-.02em}}
+@media (max-width:359px){.srs[style*="--n:4"] .sr b{font-size:13px;letter-spacing:-.02em}.srs[style*="--n:5"] .sr b{font-size:10.5px;letter-spacing:-.03em}}
+/* la barrita de avance del cliente salía siempre llena (usaba --pn, que nadie pone): ahora se pinta hasta --p, lo hecho de verdad */
+.gp i{width:auto;background:linear-gradient(90deg,var(--a1),var(--cya)) 0 0/var(--p,0%) 100% no-repeat,color-mix(in srgb,var(--tx3) 28%,transparent)}
 </style>
 </head>
 <body>
