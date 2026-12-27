@@ -733,7 +733,7 @@ html.claro .cgcp[aria-selected="true"]{color:#fff}
 .mdmas summary::after{content:'';margin-left:auto;width:8px;height:8px;border-right:2px solid var(--tx3);border-bottom:2px solid var(--tx3);transform:rotate(45deg);transition:transform .2s}
 .mdmas[open] summary::after{transform:rotate(-135deg)}
 .mdmas summary small{font-weight:600;font-size:12px;color:var(--tx3);background:var(--surf2);border:1px solid var(--line);border-radius:99px;padding:1px 8px}.bajab{margin-top:14px}.baja-c{display:grid;gap:4px;margin-top:14px}.baja-c small{color:var(--tx3);font-size:12.5px}.baja-c .sec{margin-top:8px}
-.novt{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.novn{display:flex;align-items:center;gap:8px}.novn em{font-style:normal}.novn i{font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--a1,#5b8cff);padding:2px 8px;border-radius:999px;animation:novLat 1.6s ease-in-out infinite}.novn svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1);opacity:.8}.novw.ab .novn svg{transform:rotate(180deg)}
+.novt{width:100%;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}.novn{display:flex;align-items:center;gap:8px}.novn em{font-style:normal}.novn i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--sobre)/* 27 dic 2026 · revisión */;background:var(--a1,#5b8cff);padding:2px 8px;border-radius:999px;animation:novLat 1.6s ease-in-out infinite}.novn svg{transition:transform .35s cubic-bezier(.3,1.3,.5,1);opacity:.8}.novw.ab .novn svg{transform:rotate(180deg)}
 .novc{display:grid;grid-template-rows:0fr;opacity:.4;transition:grid-template-rows .4s cubic-bezier(.3,1,.4,1),opacity .3s}.novc>div{overflow:hidden;min-height:0}.novw.ab .novc{grid-template-rows:1fr;opacity:1}.novw.ab .nov .row{animation:novIn .4s ease both}.novw.ab .nov .row:nth-child(2){animation-delay:.05s}.novw.ab .nov .row:nth-child(3){animation-delay:.1s}.novw.ab .nov .row:nth-child(4){animation-delay:.15s}.novw.ab .nov .row:nth-child(5){animation-delay:.2s}.novw.ab .nov .row:nth-child(6){animation-delay:.25s}
 @keyframes novIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}@keyframes novLat{0%,100%{box-shadow:0 0 0 0 rgba(91,140,255,.55)}60%{box-shadow:0 0 0 6px rgba(91,140,255,0)}}
 @media (prefers-reduced-motion: reduce){.novc,.novn svg{transition:none}.novw.ab .nov .row,.novn i{animation:none}}
@@ -1568,7 +1568,7 @@ function txtObj(o){var P=acentos(o).split(',').map(function(x){return x.trim();}
 function enViaje(c,f){var e=c.estado&&c.estado.e;if(e!=='viaje'&&e!=='pausa')return false;var t=+new Date(f.getFullYear(),f.getMonth(),f.getDate());
  var de=c.estado.desde?new Date(c.estado.desde+'T00:00'):null;if(de&&!isNaN(de)&&t<+de)return false;var vh=viajeHasta(c);if(vh&&t>+vh)return false;return true;}
 function viajeTxt(c){var vh=viajeHasta(c),e=c.estado.e;return (e==='viaje'?'✈️ De viaje':'⏸️ En pausa')+(vh?' hasta el '+dm(vh):'');}
-function viajeHasta(c){var t=c.estado&&c.estado.txt||'',m=t.match(/hasta (?:el )?(?:[a-záéíóúñ]+ )?(\d{1,2})\/(\d{1,2})/i);if(!m)return null;var h=new Date(),y=h.getFullYear(),f=new Date(y,+m[2]-1,+m[1]);if(+f<+h-180*864e5)f=new Date(y+1,+m[2]-1,+m[1]);return f;}
+function viajeHasta(c){var t=c.estado&&c.estado.txt||'',m=t.match(/hasta (?:el )?(?:[a-záéíóúñ]+ )?(\d{1,2})\/(\d{1,2})/i);if(!m)return null;var r=new Date((c.estado.desde||'')+'T00:00'),h=isNaN(r)?new Date():r,y=h.getFullYear(),f=new Date(y,+m[2]-1,+m[1]);/* 27 dic 2026 · revisión: el año sale de cuándo se fue */if(+f<+h-(isNaN(r)?180:150)*864e5)f=new Date(y+1,+m[2]-1,+m[1]);return f;}
 function enPauta(c,i){var P=((c.datos||{}).diasPauta||[]).map(function(x){return iDia(x);});return P.length?P.indexOf(i)>=0:(i>=1&&i<=5);}
 /* cuenta para el cumplimiento: días ya pasados con entreno, y hoy solo si ya está marcado */
 function cuenta(e,f,todo){if(e==='de'||e==='li'||e==='vj')return false;if(todo)return true;var h=+hoy0();return +f<h||(+f===h&&(e==='ok'||e==='fa'));}
@@ -2131,7 +2131,10 @@ function cgBase(c){var iso=c&&c.inicio?String(c.inicio).slice(0,10):'';
 function cgSemanas(c,base){var sn=(c.historial||[]).map(function(h){return {t:new Date(h.fecha).getTime(),r:h.rutina};}).sort(function(a,b){return a.t-b.t;}),por={};
  sn.forEach(function(s){por[Math.max(1,Math.floor((cgLunOp(s.t)-base)/CG_SEM)+1)]=s;});
  var ult=sn.length?sn[sn.length-1].r:null,sin=cgCierre(Date.now())&&ult!=null&&JSON.stringify(ult)===JSON.stringify(c.rutina),nH=Math.max(1,Math.floor((cgLunOp(Date.now())-base)/CG_SEM)+1);
- por[nH]={r:sin?[]:c.rutina,hoy:true};
+ /* 27 dic 2026 · revisión: domingo entre el cierre y las 22, c.rutina ya es la que viene: esta semana sale de su foto (= yaCerro de semanasCliente) */
+ var ya=!cgCierre(Date.now())&&!!c.cerrSem&&!!por[nH]&&c.cerrSem===new Date(cgLunOp(Date.now())).toISOString().slice(0,10);
+ if(ya)Object.keys(por).forEach(function(n){if(+n>nH)delete por[n];});
+ por[nH]={r:sin?[]:ya?por[nH].r:c.rutina,hoy:true};
  return Object.keys(por).map(Number).sort(function(a,b){return a-b;}).map(function(n){return {sem:n,rutina:por[n].r,hoy:!!por[n].hoy};});}
 /* semanasProgreso: con la regla «hecho», en las semanas en que rige, sólo lo que cuenta (monVistaRegla) */
 function cgRegla(S,base){var f=CX&&CX.regla;if(!f||typeof PROGRESO==='undefined')return S;
@@ -2173,8 +2176,11 @@ function cgRangos(c,base){var out=[];(c.observaciones||[]).map(function(o){var t
   var n=cgN(tx),aus=CG_RE_PAUSA.test(n)||CG_RE_VIA.test(n);
   if(CG_RE_VOLVIO.test(n)&&(!aus||CG_RE_VPREF.test(n)||CG_RE_VPAS.test(n))){var fin=cgDia0(t)-864e5;out.forEach(function(r){if(r.hasta>fin&&r.desde<=fin+864e5)r.hasta=Math.max(r.desde-864e5,fin);});return;}
   if(!aus||(CG_ORDEN.some(function(dn){return n.indexOf(dn.slice(0,5))!==-1;})&&!CG_RE_LARGA.test(n)))return;
-  var desde=cgDia0(t),ds,h;if(/\bmanana\b/.test(n))desde+=864e5;ds=cgDM(n,t,/se (?:va|fue) (?:de viaje )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(ds!=null)desde=ds;
-  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null){h=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h!=null)h-=864e5;}
+  var desde=cgDia0(t),ds,h;if(/\bmanana\b/.test(n))desde+=864e5;ds=cgDM(n,t,/se (?:va|fue) (?:de viaje )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);
+  /* 27 dic 2026 · revisión: «del 2/1 al 15/1», «desde el 28/12» y la salida de diciembre anotada en enero (= monRangosViaje) */
+  if(ds==null)ds=cgDM(n,t,/\b(?:desde(?: el)?|del(?= (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? (?:al|hasta)\b)) (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(ds!=null)desde=ds;
+  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null)h=cgDM(n,t,/\b(?:desde(?: el)?|del) (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? al (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null){h=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h!=null)h-=864e5;}
+  if(ds!=null){var q=new Date(ds),an=Date.UTC(q.getUTCFullYear()-1,q.getUTCMonth(),q.getUTCDate());if(an>t-150*864e5&&((h!=null&&h<ds)||!/\bse va\b/.test(n)))desde=an;}
   out.push({desde:desde,hasta:h==null?Infinity:h});});return out;}
 /* los días de la rutina y del historial que caen en un viaje; sin marcar no están planificados ni faltados (monEnViaje) */
 function cgDiasViaje(c,R){var out=[];if(!R.length)return out;function mirar(rut,l){(rut||[]).forEach(function(d){var i=d?CG_ORDEN.indexOf(cgN(d.dia)):-1,f=l+i*864e5;if(i>=0&&R.some(function(r){return f>=r.desde&&f<=r.hasta;}))out.push(d);});}
@@ -5186,6 +5192,7 @@ function clave(n){ var t=String(n||''),c=CLV_M['$'+t]; if(c!=null) return c; var
 function nomJ(ant,nue){ return nrm(ant)===nrm(nue)?ant:nue; }
 /* 22 dic 2026 · el grupo que da el Monitor por el nombre (OVERRIDE_GRUPO y REGLAS_GRUPO, en su orden) */
 var G_MON=[['Espalda',['jalon']],['Glúteo',['patada de gluteo','patada gluteo']],['Hombro',['face pull','facepull','rotacion externa']],
+ /* 27 dic 2026 · revisión: = las últimas de OVERRIDE_GRUPO */ ['Pantorrilla',['gemelo','talones']],['Core',['elevacion de piernas','elevaciones de piernas','elevacion de rodillas','elevaciones de rodillas','pallof','dead bug']],['Espalda',['apoyo de pecho','pullover']],['Pecho',['pec deck','lagartija']],['Glúteo',['patada de cadera']],
  ['Femoral',['femoral','isquio','curl de pierna','peso muerto','buenos dias']],['Tríceps',['triceps','press frances','frances','fondos','extension de codo','patada','trasnuca','cuerda']],
  ['Bíceps',['biceps','curl','martillo','predicador']],['Hombro',['militar','vuelo','elevacion','elvacion','deltoide','arnold','pajaro','remo al menton','press de hombro','press hombro','hombro']],
  ['Pecho',['press plano','press inclinado','press inlcinado','press declinado','press de banca','apertura','pectoral','cruce','peck','pull over','pecho']],
@@ -5196,7 +5203,7 @@ function grupoMon(n){ var t='$'+String(n||''),g=GMON_M[t],x,i,j; if(g) return g;
   for(i=0;i<G_MON.length;i++) for(j=0;j<G_MON[i][1].length;j++) if(x.indexOf(G_MON[i][1][j])>=0) return GMON_M[t]=G_MON[i][0]; return GMON_M[t]='Otros'; }
 var CANON_G={biceps:'Bíceps',triceps:'Tríceps',cuadriceps:'Cuádriceps',gluteo:'Glúteo',gluteos:'Glúteo',aductor:'Aductor',aductores:'Aductor',femoral:'Femoral',femorales:'Femoral',espalda:'Espalda',hombro:'Hombro',hombros:'Hombro',pecho:'Pecho',core:'Core',abdomen:'Core',pantorrilla:'Pantorrilla',pantorrillas:'Pantorrilla',otros:'Otros'};
 function canonG(g){ var k=nrm(g); return CANON_G[k]||String(g||''); }
-function musculo(n){ var n0=n; n=nrm(n); var R=[[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
+function musculo(n){ var n0=n; n=nrm(n); var R=[[/plancha|pallof|dead ?bug|elevacion(es)? de (piernas|rodillas)/,'Core'],[/talones/,'Pantorrilla'],[/aduc/,'Aductor'],[/abduc/,'Glúteo'],[/gemel|pantorr/,'Pantorrilla'],[/femoral|peso muerto|rumano|isquio/,'Femoral'],[/hip thrust|glute|patada/,'Glúteo'],[/sentadilla|prensa|extension de cuadri|camilla de cuadri|bulgara|zancada|estocada|hack|sissy/,'Cuádriceps'],[/tricep|frances|fondos/,'Tríceps'],[/curl/,'Bíceps'],[/press militar|vuelo|(^| )lateral|frontal|face ?pull|hombro|invertid/,'Hombro'],[/remo|jalon|dorsal|dominada|pullover|trapecio|encogimiento/,'Espalda'],[/press|apertura|pec ?deck|cruce|pecho|flexion/,'Pecho'],[/abdom|crunch|plancha|elevacion(es)? de piernas|oblicuo/,'Core']];
   for(var i=0;i<R.length;i++) if(R[i][0].test(n)) return R[i][1]; return grupoMon(n0); }   /* 22 dic 2026 · lo que acá era «Otros», el grupo del Monitor (sillón de cuádriceps, rotación externa…) */
 function grupoEj(e){ e=esObj(e)?e:{}; return canonG(e.grupo||musculo(e.nombre)); }
 /* las series que cuentan para el progreso: sin las de aproximación. 8 dic 2026 · un ejercicio null (o sin lista de series) da [] en
