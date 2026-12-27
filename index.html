@@ -1243,6 +1243,8 @@ html.claro{--mpa-g:#8a5207;--mpa-m:var(--a1);--mpa-l:#14707f}html.claro .pgc .hm
 @media (max-width:359px){.srs[style*="--n:4"] .sr b{font-size:13px;letter-spacing:-.02em}.srs[style*="--n:5"] .sr b{font-size:10.5px;letter-spacing:-.03em}}
 /* la barrita de avance del cliente salía siempre llena (usaba --pn, que nadie pone): ahora se pinta hasta --p, lo hecho de verdad */
 .gp i{width:auto;background:linear-gradient(90deg,var(--a1),var(--cya)) 0 0/var(--p,0%) 100% no-repeat,color-mix(in srgb,var(--tx3) 28%,transparent)}
+/* 27 dic 2026 · modo claro: la serie hecha quedaba gris con letra blanca (html.claro .sr le ganaba a .sr.ok) */
+html.claro .sr.ok{background:linear-gradient(135deg,var(--a1),var(--cya))}
 </style>
 </head>
 <body>
