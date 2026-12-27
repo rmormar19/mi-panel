@@ -3349,7 +3349,7 @@ function medVista(T0,seg){
  var nn=mdaNN(sel.v);if(ST.t==null||sel.v[ST.t]==null)ST.t=nn[nn.length-1];
  var pri=true,fx=!!ST.fx,i=ST.t,u=sel.u||'',un=u?' '+u:'',bs=mdaBase(sel,pri),d0=bs?mdaR(sel.v[bs.b]-sel.v[bs.a]):null;
  var mPri=mdaMes(T,0),mAnt=N>1?mdaMes(T,N-2):mPri,cuando=bs?(pri?' desde '+mdaMes(T,bs.a):' vs. '+mdaMes(T,bs.a)):'';
- var s=cab+'<p class="sub mpa-hp">'+(T.nT?T.nT+' toma'+(T.nT===1?'':'s')+' · última el '+T.ult+' · próxima el '+T.prox:'Todavía sin toma de medidas')+(T.nP?' · '+T.nP+' pesada'+(T.nP===1?'':'s')+(T.nT?'':', la última el '+T.ult):'')+'</p>'+bot;
+ var s=cab+'<p class="sub mpa-hp">'+(T.nE?(T.nE===1?'ISAK del '+T.isU:T.nE+' evaluaciones ISAK · la última el '+T.isU)+(T.isC?' · control el '+T.isC:'')+(T.nX?' · '+T.nX+' toma'+(T.nX===1?'':'s')+' · última el '+T.uX:'')+(T.T0&&T.T0.nT&&T.T0.prox?' · próxima el '+T.T0.prox:'')+(T.T0&&T.T0.nP?' · '+T.T0.nP+' pesada'+(T.T0.nP===1?'':'s'):''):T.nT?T.nT+' toma'+(T.nT===1?'':'s')+' · última el '+T.ult+' · próxima el '+T.prox:'Todavía sin toma de medidas')+(T.nP&&!T.nE?' · '+T.nP+' pesada'+(T.nP===1?'':'s')+(T.nT?'':', la última el '+T.ult):'')+'</p>'+bot;
  /* pestañas: cada una sólo con sus medidas */
  s+='<div class="seg mda-tabs" role="tablist" aria-label="Qué medidas ver">'+tabs.map(function(x){return '<button type="button" role="tab" data-mdtab="'+x[0]+'" aria-pressed="'+(x[0]===ST.tab)+'" aria-selected="'+(x[0]===ST.tab)+'">'+x[1]+'</button>';}).join('')+'</div>';
  /* 19 dic 2026 · sin «Desde la primera / Vs. la anterior» (Ricky: «ya lo veo en los gráficos y queda redundante»): siempre desde la primera */
@@ -3410,9 +3410,37 @@ function post(){try{var v=document.querySelector('#v .mpant');if(!v){EVCU={};ret
   marcar(cd);}}}catch(e){}
  try{var v2=document.querySelector('#v .mpant');if(v2)evPost(v2);}catch(e){}}
 /* v2 · las tarjetas de peso y cintura llevan al gráfico de Medidas (como «Tu día» de la app: elige la pestaña y la medida, baja y lo marca) */
-function filaMed(k){var T=ST.T;if(!T)return null;var F=mdaFilas(T);
+/* 27 dic 2026 · MEDIDAS CON LA ISAK (Ricky: «revisa porque no tiene medidas Martina»): la pestaña Medidas sólo leía las tomas del
+   Seguimiento (c.medidas) y las medidas de la evaluación ISAK no aparecían. Se suman acá, sólo para mostrar (no se guarda nada):
+   una columna por fecha y la fila del mismo sitio (SEGISAK.clave) si ya existe. Mismo día: gana la ficha ISAK. */
+var ISK_F=[['masa','Masa corporal','kg'],['talla','Talla','cm'],['talla_sent','Talla sentado','cm'],['envergadura','Envergadura','cm'],
+ ['triceps','Tríceps','mm'],['subescapular','Subescapular','mm'],['biceps','Bíceps','mm'],['cresta','Cresta ilíaca','mm'],['supraespinal','Supraespinal','mm'],['abdominal','Abdominal','mm'],['muslo_pl','Muslo frontal','mm'],['pierna_pl','Pantorrilla medial','mm'],
+ ['muslo_per','Muslo medio','cm'],['pierna_per','Pantorrilla','cm'],['brazo_rel','Brazo relajado','cm'],['brazo_flex','Brazo contraído','cm'],['cintura','Cintura','cm'],['caderas','Cadera','cm'],
+ ['humero','Húmero','cm'],['biestiloideo','Biestiloideo','cm'],['femur','Fémur','cm']];
+function iskClave(f){var u=SEGISAK.unidadDe(f),k=SEGISAK.clave(f.nombre,u),n=nrmP(f.nombre).replace(/^(pliegues?|diametro) (de |del )?/,'').replace(/ mm$/,'');if(k)return k;
+ if(u==='mm'){var m=MDA_S6.filter(function(x){return x[1].test(n);})[0];return m?m[0]:/^(biceps|bicipital)$/.test(n)?'biceps':/^cresta|^supra ?iliac/.test(n)?'cresta':null;}
+ return /^humero/.test(n)?'humero':/^biestiloideo/.test(n)?'biestiloideo':/^femur/.test(n)?'femur':n==='envergadura'?'envergadura':n==='talla sentado'?'talla_sent':null;}
+function medIsak(m,ant){var E=((ant&&ant.evs)||[]).concat((ant&&ant.ctl)||[]).filter(function(e){return e&&e.d&&SEGISAK.dia(e.fecha);});if(!E.length)return m;
+ var F0=(m&&m.fechas)||[],R0=((m&&m.filas)||[]).filter(function(f){return f&&typeof f==='object';}),cols=[],dia={};
+ F0.forEach(function(f,i){var k=SEGISAK.dia(f);cols.push({k:k||String(f),f:f,i:i});if(k&&!dia[k])dia[k]=cols[cols.length-1];});
+ E.forEach(function(e){var k=SEGISAK.dia(e.fecha),c=dia[k];if(!c){c=dia[k]={k:k,f:k,i:-1};cols.push(c);}if(!c.d)c.d=e.d;});
+ cols.sort(function(a,b){return a.k<b.k?-1:a.k>b.k?1:a.i-b.i;});
+ var ya={},filas=R0.map(function(f){var k=iskClave(f),o={nombre:f.nombre,unidad:f.unidad,valores:cols.map(function(c){return c.i<0?null:(f.valores||[])[c.i];})};if(k&&!ya[k])ya[k]=o;return o;});
+ ISK_F.forEach(function(x){if(!cols.some(function(c){return c.d&&antNum(c.d[x[0]])&&c.d[x[0]]>0;}))return;
+  var r=ya[x[0]];if(!r){r={nombre:filas.some(function(q){return nrmP(q.nombre)===nrmP(x[1]);})?x[1]+(x[2]==='mm'?' (pliegue)':' (perímetro)'):x[1],unidad:x[2],valores:cols.map(function(){return null;})};filas.push(r);}else if(!r.unidad)r.unidad=x[2];
+  cols.forEach(function(c,i){if(c.d&&antNum(c.d[x[0]])&&c.d[x[0]]>0)r.valores[i]=c.d[x[0]];});});
+ return {fechas:cols.map(function(c){return c.f;}),filas:filas};}
+/* T = lo que se dibuja (ISAK + tomas); T0 = sólo las tomas, como siempre: de ahí salen las cuentas y la próxima fecha */
+/* de los controles, todo lo medido (p.ctl trae también perímetros; antCli deja sólo los pliegues) */
+function medTI(m,ant,p){var C=(p&&p.ctl&&p.ctl.length?p.ctl:ant&&ant.ctl)||[],T0=medT(m),T=medT(medIsak(m,ant&&{evs:ant.evs,ctl:C}));if(!T||!ant)return T0;T.T0=T0;T.nE=ant.evs.length;
+ var U=ant.evs[ant.evs.length-1].fecha;T.isU=fCorta(U);T.isC=C.length?fCorta(C.map(function(e){return SEGISAK.dia(e.fecha);}).sort().pop()):'';
+ /* tomas de otros días: la del mismo día que la ISAK o un control es la misma medición y no se cuenta dos veces */
+ var ya={};ant.evs.concat(C).forEach(function(e){ya[SEGISAK.dia(e.fecha)]=1;});
+ var X=T.idx.filter(function(i){return !ya[SEGISAK.dia(T.fechas[i])]&&T.F.some(function(f){return f.v[i]!=null&&!/^(masa corporal|peso)/.test(nrmP(f.n||''));});});
+ T.nX=X.length;T.uX=X.length?fCorta(T.fechas[X[X.length-1]]):'';return T;}
+function filaMed(k,T){T=T||ST.T;if(!T)return null;var F=mdaFilas(T);
  return F.filter(function(f){return k==='masa'?f.tab==='masa'&&/^(masa corporal|peso)/.test(nrmP(f.n)):/^cintura/.test(nrmP(f.n));})[0]||null;}
-function puedeMed(k,min){var f=filaMed(k);return !!f&&mdaNN(f.v).length>=(min||2);}
+function puedeMed(k,min){var T0=ST.T&&ST.T.nE&&(min||2)>1?ST.T.T0:ST.T;if(!T0)return false;var f=filaMed(k,T0);return !!f&&mdaNN(f.v).length>=(min||2);}
 function irMed(k){var f=filaMed(k);if(!f)return false;ST.vista='med';ST.tab=f.tab;ST.sel=f.n;ST.t=null;ST.fx=true;ST.sube=true;ENTRA=null;try{render();}catch(e){}return true;}
 /* Evaluación | Medidas, Grasa | Músculo y los chips de «Cómo cambiaste» (data-ant, como en la app) */
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-ant]');if(!b||!b.closest('.mpant'))return;var p=String(b.getAttribute('data-ant')).split(':');
@@ -3496,9 +3524,9 @@ document.addEventListener('click',function(ev){var t=ev.target;if(!t||!t.closest
 /* la sección: c = el cliente, p = su ficha de Mi panel (o null), fem, nom = su nombre (ya escapado), mot = por qué la app no la ve */
 function html(c,p,fem,nom,mot){ST.gn=0;MDAGn=0;   /* 20 dic 2026 · MEDIDAS REAL ARREGLOS: los ids del gráfico iguales en cada vuelta (si no, render() repinta la ficha) */
  if(ST.cid!==c.id){ST.cid=c.id;ST.tab=null;ST.sel=null;ST.t=null;ST.fx=true;ENTRA=c.id+'|'+ST.vista+'|'+(+new Date());}
- var ant=p&&p.evs&&p.evs.length?antCli(p):null,T=medT(c.medidas);ST.ant=ant;ST.T=T;
+ var ant=p&&p.evs&&p.evs.length?antCli(p):null,T=medTI(c.medidas,ant,p);ST.ant=ant;ST.T=T;
  var vis=ant?(ST.vista==='med'?'med':'ev'):'med',seg=ant?antSeg(vis):'';
- seg='<p class="mpa-asi">'+(vis==='ev'?'Evaluación ISAK'+(mot?' · '+nom+' todavía no la ve en su app':''):'Así lo ve '+nom+' en su app.')+'</p>'+seg;
+ seg='<p class="mpa-asi">'+(vis==='ev'?'Evaluación ISAK'+(mot?' · '+nom+' todavía no la ve en su app':''):T&&T.nE?'Medidas de la evaluación ISAK'+(T.nX?' y de las tomas':''):'Así lo ve '+nom+' en su app.')+'</p>'+seg;
  return '<div class="mpant">'+(vis==='ev'?evaHTML(c,ant,seg,fem):medVista(T,seg))+'</div>';}
 return {html:html,post:post,cli:antCli,puedeMed:puedeMed,irMed:irMed,irEv:irEv};
 })();
