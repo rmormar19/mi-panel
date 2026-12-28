@@ -6270,6 +6270,7 @@ var FW='Curl de bíceps en barra W', FP='Press francés con barra W';   /* 24 di
 var FIJOS={'extension de triceps en polea con barrita':'Extensión de tríceps en polea con barra',
   'press frances con barra z':FP, 'press frances en barra z':FP, 'curl con barra z':FW, 'curl en barra z':FW, 'curl de biceps con barra z':FW, 'curl de biceps en barra z':FW, 'curl con barra w':FW, 'curl de biceps con barra w':FW,
   'remo bajo en polea agarre prono abierto':'Remo bajo agarre prono abierto',   /* 25 dic 2026 · Ricky: son el mismo */
+  'remo bajo en polea agarre neutro':'Remo bajo agarre neutro',   /* 28 dic 2026 · Ricky: «Sí, unilos» */
   'curl de biceps con mancuerna en banco inclinado':'Curl de bíceps en banco inclinado', 'curl de biceps con mancuernas en banco inclinado':'Curl de bíceps en banco inclinado'};   /* 26 dic 2026 · Ricky: son el mismo */
 function fijo(n){ var k=clave(espacios(n)); return Object.prototype.hasOwnProperty.call(FIJOS,k)?FIJOS[k]:(typeof n==='string'&&/\bbarra z\b/i.test(n)?n.replace(/\bbarra z\b/gi,'barra W'):n); }
 function fijoEj(e){ var n=e.nombre, f=typeof n==='string'?fijo(n):n, o, k; if(f===n) return e; o={}; for(k in e) if(Object.prototype.hasOwnProperty.call(e,k)) o[k]=e[k]; o.nombre=f; return o; }
