@@ -6961,7 +6961,7 @@ function rsEj(e,prev,inf,ya){var o={nombre:rsTx(e.nombre).trim().slice(0,120),se
   if(!aF)aF=A.anchoDe({nombre:o.nombre});var nC=A.componer(A.visible(o),tF,aF).slice(0,120);
   if(!(ya||[]).some(function(n){return N(n)===N(nC);})){inf.compuso=N(nC)!==N(o.nombre);o.nombre=nC;if(tF)o.agarre=tF;else if(!libR)delete o.agarre;if(aF)o.ancho=aF;}}
  return o;}
-function rsCardio(k){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(k[x]);});o.estado='';o.minReal='';o.fc='';return o;}
+function rsCardio(k){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(k[x]);});if(k.pr==='dia'||k.pr==='fijo')o.pr=k.pr;o.estado='';o.minReal='';o.fc='';return o;}
 function rutSemMP(R,d){var out={cargados:[],saltados:[]},visto={};
  (Array.isArray(d.dias)?d.dias:[]).slice(0,7).forEach(function(p){if(!rsObj(p))return;var i=rsIdx(p.dia);if(i<0||visto[i])return;visto[i]=1;
   var dd=R.filter(function(x){return x&&rsIdx(x.dia)===i;})[0];
@@ -7210,7 +7210,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
    (y no se repite el mismo tipo); lo de «por su cuenta» sin hacer se cambia y se quita como cualquiera. fijo = el de siempre, para todas sus rutinas (c.cardioFijo; null = se quita). Un paquete por cada lista distinta. */
 function carZona(z){return (String(z&&z.zona!=null?z.zona:'').match(/[1-5]/)||[''])[0];}
 function carInd(z){return !!z&&!!z.tipo&&!z.estado&&!z.minReal&&!z.fc;}
-function carK(z){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(z[x]);});o.zona=carZona(z);return o;}
+function carK(z){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(z[x]);});o.zona=carZona(z);if(z.pr==='dia'||z.pr==='fijo')o.pr=z.pr;return o;}   /* pr: 'dia' = sólo ese día, 'fijo' = el de siempre: el armado de la semana que viene no los copia */
 function carLista(d){return ((d&&d.cardio)||[]).filter(carInd).map(carK);}
 function carIgual(a,b){return ['tipo','cant','zona','cuando'].every(function(k){return rsTx(a[k])===rsTx(b[k]);});}
 /* = APPX, case 'cardioDia' (Monitor y servidor) y encima_ del puente */
@@ -7244,13 +7244,14 @@ function carHoja(h){var c=porId(h.cid);if(!c)return '';
 /* L = [{i, C}]: cada día con su lista. Devuelve los uid, para «Deshacer» (vuelve también lo que reemplazó en la cola) */
 function carMandar(c,L,fijo){var lun=lunDatos(),Ls=ymd(lun),G={},O=[],U1=[];if(esRev()){revNo();return U1;}
  L.slice().sort(function(a,b){return ((a.i+6)%7)-((b.i+6)%7);}).forEach(function(x){var k=JSON.stringify(x.C);if(!G[k])O.push(G[k]={C:x.C.slice(0,10),D:[]});G[k].D.push(x.i);});if(!O.length&&fijo!==undefined)O.push({C:[],D:[]});   /* sólo el de siempre: sin días */
- O.forEach(function(g,n){var f0=g.D.length?fechaDe(lun,DS[g.D[0]]):new Date(+lun),d={tipo:'cardioDia',profe:true,semana:Ls,fechaDia:ymd(f0),ts:+f0+12*36e5,dias:g.D.map(function(i){return RS_DIAS[(i+6)%7];}),cardio:JSON.parse(JSON.stringify(g.C)),fecha:hoyISO()};if(!n&&fijo!==undefined)d.fijo=fijo?carK(fijo):null;
+ O.forEach(function(g,n){var f0=g.D.length?fechaDe(lun,DS[g.D[0]]):new Date(+lun),d={tipo:'cardioDia',profe:true,semana:Ls,fechaDia:ymd(f0),ts:+f0+12*36e5,dias:g.D.map(function(i){return RS_DIAS[(i+6)%7];}),cardio:JSON.parse(JSON.stringify(g.C)),fecha:hoyISO()};if(!n&&fijo!==undefined){d.fijo=fijo?carK(fijo):null;if(d.fijo)delete d.fijo.pr;}
   var k='car|'+c.id+'|'+Ls+'|'+g.D.join(',')+('fijo' in d?'|f':''),viejo=COLA.filter(function(q){return q.k===k&&!enVuelo(q);});
   encolar(c.id,d,[nom1(c.nombre)+(g.D.length?' · '+armDiasTx(g.D):''),(g.C.length?'Cardio: '+g.C.map(cardioTx).join(', '):g.D.length?'Sin cardio':'Cardio')+(d.fijo?' · siempre':d.fijo===null?' · ya no es de siempre':'')],k);
   var q=COLA[COLA.length-1];if(q&&q.k===k){U1.push(q.uid);if(viejo.length){U.rsRest=U.rsRest||{};U.rsRest[q.uid]=viejo;}}});return U1;}
 function carGuardar(c,h,quitar){var S=semana(c).filter(carLibre),x=S.filter(function(z){return z.i===h.i;})[0];if(!x){U.hoja=null;render();toast('Ese día ya está marcado: no se puede cambiar');return;}
  if(!quitar&&h.pa==='dia'&&x.d&&(x.d.cardio||[]).some(function(z){return z&&z.tipo&&!carInd(z)&&N(z.tipo)===N(h.tp);})){toast('Ese día ya hizo '+cardioTx({tipo:h.tp}).toLowerCase()+': elegí otro cardio');return;}
- var A=carLista(x.d),old=h.k>=0?A[h.k]:null,K=quitar?null:Object.assign(carK(old||{}),{tipo:h.tp,modo:'min',cant:String(h.mn),zona:h.zo||'',cuando:h.cu==='antes'||h.cu==='propio'?h.cu:'despues'}),KT=K&&K.cuando==='propio'?Object.assign({},K,{cuando:'despues'}):K,B=A.slice();   /* KT: en los otros días y en el de siempre es parte de la rutina */
+ var A=carLista(x.d),old=h.k>=0?A[h.k]:null,K=quitar?null:Object.assign(carK(old||{}),{tipo:h.tp,modo:'min',cant:String(h.mn),zona:h.zo||'',cuando:h.cu==='antes'||h.cu==='propio'?h.cu:'despues'}),fj=carFijo(c),KT=K&&K.cuando==='propio'?Object.assign({},K,{cuando:'despues'}):K,B=A.slice();   /* KT: en los otros días y en el de siempre es parte de la rutina */
+ if(K){if(h.pa==='siempre')K.pr=KT.pr='fijo';else if(h.pa==='dia'&&(!old||old.pr||(fj&&carIgual(old,fj))))K.pr='dia';else{delete K.pr;delete KT.pr;}}   /* 28 dic 2026 · cambiar uno que era de la rutina, aunque sea un día, sigue siendo de la rutina */
  if(quitar){if(!old){U.hoja=null;render();return;}B.splice(h.k,1);}else if(old)B[h.k]=K;else B.push(K);
  var L=[{i:x.i,C:B}],con=S.filter(function(z){return (!!z.d&&(z.d.ejercicios||[]).some(function(e){return e&&e.nombre;}))||(!!old&&(z===x||(quitar&&tiene(z.d))));});   /* con rutina = con ejercicios, como el de siempre; un día de sólo cardio entra si es el que se tocó, o al quitar */
  if(h.pa!=='dia'){L=con.map(function(z){if(z===x)return L[0];var Q=carLista(z.d);
