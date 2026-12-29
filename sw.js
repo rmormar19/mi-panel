@@ -1,9 +1,11 @@
 /* Mi panel · service worker: la app abre sin internet. Los datos viven en el celular (localStorage), no acá. */
-const V = 'mipanel-202612290957';
+const V = 'mipanel-202612291339';
 const BASE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png',
   './fuentes/plex-400.woff2', './fuentes/plex-500.woff2', './fuentes/plex-600.woff2', './fuentes/manrope-500.woff2', './fuentes/manrope-600.woff2', './fuentes/manrope-700.woff2', './fuentes/manrope-800.woff2'];
 /* 11 nov 2026 · al instalar una versión nueva se piden los archivos al servidor, nunca a la copia del navegador */
-self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+/* 29 dic 2026 · los modelos de la tarjeta de Inicio, para que se vean sin internet. Si alguno no baja, la versión se instala igual. */
+const CUERPO = 'e_abductor e_cuerpo e_espalda e_gemelos e_gluteo e_hombro e_hombro_lat e_hombro_post e_piernas e_triceps f_abductor f_biceps f_core f_cuerpo f_gemelos f_hombro f_hombro_ant f_hombro_lat f_pecho f_piernas'.split(' ').reduce((l, n) => l.concat('./cuerpo/' + n + '.webp', './cuerpo/mujer/' + n + '.webp'), []);
+self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(BASE.map(u => new Request(u, { cache: 'reload' }))).then(() => Promise.all(CUERPO.map(u => c.add(u).catch(() => {}))))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('mipanel-') && k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
