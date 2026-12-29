@@ -4480,7 +4480,7 @@ function deRicky(dia,entradas,opts){
         if(opts.limpiarAnotado){ s.rir=''; delete s.hc; delete s.pp; } }); });
   }
   if(opts.limpiarAnotado){ d.estado=null; delete d.parcial; delete d.soloCardio; delete d.agenda; delete d.libre; delete d.avisoLibre;
-    (Array.isArray(d.cardio)?d.cardio:[]).forEach(function(z){ if(esObj(z)){ z.estado=''; z.minReal=''; z.fc=''; } }); }
+    (Array.isArray(d.cardio)?d.cardio:[]).forEach(function(z){ if(esObj(z)){ z.estado=''; z.minReal=''; z.fc=''; delete z.km; } }); }
   return d;
 }
 function tieneCambios(dia,entradas){
