@@ -6967,6 +6967,9 @@ function rsEj(e,prev,inf,ya){var o={nombre:rsTx(e.nombre).trim().slice(0,120),se
   if(!(ya||[]).some(function(n){return N(n)===N(nC);})){inf.compuso=N(nC)!==N(o.nombre);o.nombre=nC;if(tF)o.agarre=tF;else if(!libR)delete o.agarre;if(aF)o.ancho=aF;}}
  return o;}
 function rsCardio(k){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(k[x]);});if(k.pr==='dia'||k.pr==='fijo')o.pr=k.pr;o.estado='';o.minReal='';o.fc='';return o;}
+/* 29 dic 2026 · = APPX.carJunta: el cardio ya hecho ese día queda, en el lugar de uno del mismo tipo de los nuevos */
+function carJuntaMP(antes,K){var H=(Array.isArray(antes)?antes:[]).filter(function(z){return z&&(z.estado||z.minReal||z.fc);}),L=K.slice();
+ H.forEach(function(z){var i=-1;L.forEach(function(k,j){if(N(k.tipo)===N(z.tipo)&&(i<0||(carIgual(k,z)&&!carIgual(L[i],z))))i=j;});if(i>=0)L.splice(i,1);});return H.concat(L);}
 function rutSemMP(R,d){var out={cargados:[],saltados:[]},visto={};
  (Array.isArray(d.dias)?d.dias:[]).slice(0,7).forEach(function(p){if(!rsObj(p))return;var i=rsIdx(p.dia);if(i<0||visto[i])return;visto[i]=1;
   var dd=R.filter(function(x){return x&&rsIdx(x.dia)===i;})[0];
@@ -6976,7 +6979,7 @@ function rutSemMP(R,d){var out={cargados:[],saltados:[]},visto={};
   dd.ejercicios=(Array.isArray(p.ejercicios)?p.ejercicios:[]).filter(function(e){return rsObj(e)&&rsTx(e.nombre).trim();}).slice(0,30);
   var II=[],OO=dd.ejercicios.map(function(e){var q={};II.push(q);return rsEj(e,prev,q);}),EE=dd.ejercicios;   /* 16 dic 2026 · AGARRE: = rutSem_ del puente, sin dos iguales por componer */
   OO=OO.map(function(o,k){if(!II[k].compuso||!OO.some(function(z,j){return j!==k&&N(z.nombre)===N(o.nombre);}))return o;return rsEj(EE[k],prev,{},[o.nombre]);});dd.ejercicios=OO;
-  if(Object.prototype.hasOwnProperty.call(p,'cardio'))dd.cardio=(Array.isArray(p.cardio)?p.cardio:[]).filter(function(k){return rsObj(k)&&rsTx(k.tipo).trim();}).slice(0,10).map(rsCardio);
+  if(Object.prototype.hasOwnProperty.call(p,'cardio'))dd.cardio=carJuntaMP(dd.cardio,(Array.isArray(p.cardio)?p.cardio:[]).filter(function(k){return rsObj(k)&&rsTx(k.tipo).trim();}).slice(0,10).map(rsCardio));
   out.cargados.push(dd.dia);});
  return out;}
 /* rutina nueva del cliente todavía sin mandar, para ese día de la semana que corre */
@@ -7004,10 +7007,10 @@ function armDeDia(d,hecho,todo){var E=(d.ejercicios||[]).filter(function(e){retu
   /* 18 dic 2026 · ya en total (ejTot): otra barra no cambia los pesos */
   var o={n:String(e.nombre).trim(),S:S.length?S:[armSerie()],ss:false,k:e.ss||''};if(b)o.b=b;if(todo){var iO=rsTx(e.indicacion).trim();if(iO&&b)iO=rsTx(PESOS.sinFraseBarra(iO)).trim();if(iO)o.ind=iO;}/* 28 dic 2026 · al cambiar ESE día, la indicación queda */if(b&&PESOS.sigueEnDiscos(e))o.dsc=1;/* 19 dic 2026 · BARRA = TOTAL v2: ejTot no lo pudo pasar (un peso que no se lee): el borrador sigue en discos (dsc) y viaja sin la marca */return o;});
  E.forEach(function(e,j){e.ss=!!(e.k&&E[j+1]&&E[j+1].k===e.k);});E.forEach(function(e){delete e.k;});
- var C=(d.cardio||[]).filter(function(z){return z&&z.tipo&&z.cuando!=='propio';}).slice(0,todo?10:1).map(function(z){var q={tp:String(z.tipo),mn:String(z.cant||z.min||'10'),cu:z.cuando==='antes'?'antes':'despues',zo:carZona(z)};if(todo)q.o=carK(z);return q;});
+ var C=(d.cardio||[]).filter(function(z){return z&&z.tipo&&(todo||z.cuando!=='propio');}).slice(0,todo?10:1).map(function(z){var q={tp:String(z.tipo),mn:String(z.cant||z.min||'10'),cu:z.cuando==='antes'?'antes':'despues',zo:carZona(z)};if(todo)q.o=carK(z);if(z.cuando==='propio'){q.cu='propio';q.di=iDia(d.dia);}return q;});   /* 29 dic 2026 · al cambiar ESE día, también el de «Día propio» (di: de qué día es; en los otros va después de la fuerza) */
  return {grupo:gTxt(d.grupo)||'',E:E,C:C};}
 /* 4 dic 2026 · cambioCli: se copia el día como lo dejó Ricky (sin lo que cambió el cliente), como «Copiar la semana pasada» del Monitor. lun = 'AAAA-MM-DD' del día */
-function armCopiar(a,d,hecho,txt,lun,todo){var cA=porId(a.cid);if(cA&&lun)d=ccRicky(cA,lun,d);var x=armDeDia(d,hecho,todo);a.grupo=x.grupo;a.E=x.E;a.C=x.C;a.sc=0;armFijo(a);armGuardar();U.hoja=null;render();toast('Copiado '+txt+' · editalo a gusto');}
+function armCopiar(a,d,hecho,txt,lun,todo){var cA=porId(a.cid),sC=todo&&d.sinCar;if(cA&&lun)d=ccRicky(cA,lun,d);var x=armDeDia(d,hecho,todo);a.grupo=x.grupo;a.E=x.E;a.C=x.C;a.sc=sC&&!x.C.length?1:0;/* 29 dic 2026 · a ese día ya le había sacado el de siempre: no vuelve */armFijo(a);armGuardar();U.hoja=null;render();toast('Copiado '+txt+' · editalo a gusto');}
 var ARM_TP={aprox:'aproximación',drop:'drop',rp:'rest-pause',fallo:'al fallo',neg:'negativas',cluster:'cluster'};
 var ARM_CT=[['caminata','Caminata'],['bici','Bici'],['eliptica','Elíptica'],['trote','Trote'],['correr','Correr'],['remo','Remo']];
 function armTpTx(s){if(s.t==='drop')return s.dr.map(function(q){return '↘ '+(q.peso||'—')+' × '+(q.reps||'—');}).join(' ');if(s.t==='rp')return 'rest-pause · '+s.np+(s.np===1?' pausa':' pausas')+' de 15 s';
@@ -7020,7 +7023,7 @@ function armPTx(p,e,corto){if(!armBarOk(e)||!p)return p;if(e.dsc){var tD=barTx(p
 function armRes(e){var S=e.S,s0=S[0];if(armIgual(e))return S.length+' × '+(s0.reps||'—')+' · '+(armPTx(s0.peso,e,1)||'sin peso')+(s0.rir!==''?' · RIR '+s0.rir:'')+(s0.t?' · '+(s0.t==='drop'?'drop':ARM_TP[s0.t]):'');
  var rr=S.every(function(s){return s.rir===s0.rir;})&&s0.rir!=='';
  return S.map(function(s){return (armPTx(s.peso,e,1)||'—')+' × '+(s.reps||'—')+(s.t?' '+(s.t==='drop'?'+ drop':ARM_TP[s.t]):'')+(!rr&&s.rir!==''?' RIR '+s.rir:'');}).join(' · ')+(rr?' · RIR '+s0.rir:'');}
-function armCarTx(z){if(z.o&&z.o.modo&&z.o.modo!=='min'&&z.o.cant===z.mn)return cardioTx(z.o)+' · '+(z.cu==='antes'?'antes de la fuerza':'después de la fuerza');return (ARM_CT.filter(function(t){return t[0]===z.tp;})[0]||[0,z.tp])[1]+' '+(z.mn||'—')+' min'+(z.zo?' · zona '+z.zo:'')+' · '+(z.cu==='antes'?'antes de la fuerza':'después de la fuerza');}
+function armCarTx(z){var cT=z.cu==='antes'?'antes de la fuerza':z.cu==='propio'?'por su cuenta':'después de la fuerza';if(z.o&&z.o.modo&&z.o.modo!=='min'&&z.o.cant===z.mn)return cardioTx(z.o)+' · '+cT;return (ARM_CT.filter(function(t){return t[0]===z.tp;})[0]||[0,z.tp])[1]+' '+(z.mn||'—')+' min'+(z.zo?' · zona '+z.zo:'')+' · '+cT;}
 /* el grupo, si no lo escribió: los grupos de los ejercicios */
 function armGrupo(a,c){var t=String(a.grupo||'').trim();if(t)return t.slice(0,80);var G=mapaGrupos(),R=c.regionesEj||{},L=[];
  a.E.forEach(function(e){var g=R[e.n]||G[N(e.n)];if(g&&L.indexOf(g)<0)L.push(g);});return L.length?yG(L.slice(0,3)):(a.E.length?'Entreno':'Cardio');}
@@ -7033,9 +7036,9 @@ function armItem(a,c){var dias=a.dias.slice().sort(function(x,y){return ((x+6)%7
   var en=j>0&&a.E[j-1].ss;if(e.ss&&!en)k++;if(e.ss||en)o.ss=abc.charAt(Math.max(0,k)%10);
   o.barra=armBarOk(e)?e.b:0;if((o.barra>0||PESOS.puedeBarra(e.n))&&!(e.dsc&&o.barra>0))o.pesoTotal=1;/* 19 dic 2026 · BARRA = TOTAL v2: si el borrador siguió en discos (dsc), sin la marca *//* 18 dic 2026 · la marca: los pesos son el total */   /* 7 dic 2026 · barra 20 | 15; la clave va SIEMPRE (0 = sin barra): así el puente no le pone la barra que tenía ese día · (vuelta conjunta) después de ss: mismo orden de claves que guarda el puente */
   return o;});
- var car=a.C.map(function(z){var q=z.o||{},o={tipo:z.tp,modo:q.modo||'min',cant:String(z.mn||''),zona:z.zo||'',intensidad:q.intensidad||'',inclinacion:q.inclinacion||'',velocidad:q.velocidad||'',cuando:z.cu==='antes'?'antes':'despues',nota:q.nota||''};if(q.pr)o.pr=q.pr;return o;});
+ var car=function(i){return a.C.map(function(z){var q=z.o||{},o={tipo:z.tp,modo:q.modo||'min',cant:String(z.mn||''),zona:z.zo||'',intensidad:q.intensidad||'',inclinacion:q.inclinacion||'',velocidad:q.velocidad||'',cuando:z.cu==='antes'?'antes':z.cu==='propio'&&z.di===i?'propio':'despues',nota:q.nota||''};if(q.pr)o.pr=q.pr;return o;});};
  return {tipo:'rutinaSemana',semana:ymd(lun),fechaDia:ymd(lun),ts:+new Date(f0.getFullYear(),f0.getMonth(),f0.getDate(),3)-1,origen:'panel',
-  dias:dias.map(function(i){var o={dia:RS_DIAS[(i+6)%7],grupo:grupo,ejercicios:JSON.parse(JSON.stringify(ej))};if(car.length||a.sc||!c.cardioFijo||!carFijo(c))o.cardio=JSON.parse(JSON.stringify(car));return o;})};}   /* 28 dic 2026 · con cardio de siempre, [] quiere decir «se lo saqué a ese día»: sólo va si lo sacó */
+  dias:dias.map(function(i){var o={dia:RS_DIAS[(i+6)%7],grupo:grupo,ejercicios:JSON.parse(JSON.stringify(ej))};if(a.C.length||a.sc||!c.cardioFijo||!carFijo(c))o.cardio=car(i);return o;})};}   /* 28 dic 2026 · con cardio de siempre, [] quiere decir «se lo saqué a ese día»: sólo va si lo sacó */
 function armDiasTx(L){return yG(L.slice().sort(function(x,y){return ((x+6)%7)-((y+6)%7);}).map(function(i){return DS[i].toLowerCase();}));}
 /* la serie como la lee el cliente en su app */
 function armLinea(s,e){return ((e?armPTx(s.peso,e):s.peso)||'sin peso')+' × '+(s.reps||'—')+(s.rir!==''?' · que te sobren '+s.rir:'')+(s.t&&s.t!=='drop'?' · '+armTpTx(s):'')+(s.t==='drop'?'<br><span class="ar-dr">'+esc(armTpTx(s))+'</span>':'');}
@@ -7053,7 +7056,7 @@ function armDiaBoton(c,w,x){if(!w||!w.act||armTraba()||yaCerro()||cierreYa(+x.f)
 function armDiaAbrir(v){var p=v.split('|'),c=porId(p[0]),i=+p[1],x=c&&armSem(c).filter(function(z){return z.i===i;})[0];if(!x||x.mk){toast('Ese día ya no se puede cambiar');return;}
  var hab=armHay(c.id),a=armDraft(c.id);
  if(hab){ir('armar/'+c.id);setTimeout(function(){toast('Tenías una rutina a medio armar: seguila, o tocá «Empezar de cero»');},80);return;}
- a.dias=[i];a.rep={};if(x.tiene){a.rep[i]=true;armCopiar(a,x.d,false,'el '+DS[i].toLowerCase(),ccL0(),true);}else{a.grupo='';a.E=[];armGuardar();}
+ a.dias=[i];a.rep={};if(x.tiene){a.rep[i]=true;armCopiar(a,x.d,false,'el '+DS[i].toLowerCase(),ccL0(),true);}else{a.grupo='';a.E=[];a.C=x.d?armDeDia(x.d,false,true).C:[];a.sc=x.d&&x.d.sinCar&&!a.C.length?1:0;armFijo(a);armGuardar();}   /* 29 dic 2026 · el cardio que ya tenía ese día va al borrador */
  ir('armar/'+c.id);}
 function armBoton(c){if(armTraba())return '';return '<button type="button" class="sec armb" data-go="armar/'+esc(c.id)+'">'+I.edit+(armHay(c.id)?'Seguir armando la rutina':'Armar rutina')+'</button>';}
 /* ---------- la pantalla ---------- */
@@ -7191,7 +7194,7 @@ document.addEventListener('click',function(ev){var t=ev.target.closest&&ev.targe
  if(!h)return;
  if(h.t==='armCar'){var mI=$('#acm');if(mI&&mI.value.trim())h.mn=mI.value.replace(/\D/g,'').slice(0,3);
   if(o==='ct')h.tp=p[1];if(o==='cm'){h.mn=p[1];if(mI)mI.value='';}if(o==='cu')h.cu=p[1];if(o==='zo')h.zo=p[1];
-  if(o==='cok'){var mn=parseInt(h.mn,10);if(!(mn>=3&&mn<=180)){toast('Poné los minutos');return;}var zc={tp:h.tp,mn:String(mn),cu:h.cu,zo:h.zo||''},zv=a.C[h.k];if(zv&&zv.o&&zv.tp===h.tp&&(!zv.o.modo||zv.o.modo==='min'))zc.o=zv.o;if(h.k>=0&&a.C[h.k])a.C[h.k]=zc;else a.C=[zc];a.sc=0;armGuardar();U.hoja=null;render();return;}
+  if(o==='cok'){var mn=parseInt(h.mn,10);if(!(mn>=3&&mn<=180)){toast('Poné los minutos');return;}var zc={tp:h.tp,mn:String(mn),cu:h.cu,zo:h.zo||''},zv=a.C[h.k];if(zv&&zv.o&&zv.tp===h.tp&&(!zv.o.modo||zv.o.modo==='min'))zc.o=zv.o;if(zv&&zv.di!=null)zc.di=zv.di;if(h.k>=0&&a.C[h.k])a.C[h.k]=zc;else a.C=[zc];a.sc=0;armGuardar();U.hoja=null;render();return;}
   render();return;}
  if(h.t!=='armEj')return;
  var e=a.E[h.j];if(!e){U.hoja=null;render();return;}var gr=grEj(cid,e.n),O=armSel(h,e);
@@ -7264,12 +7267,12 @@ function carMandar(c,L,fijo){var lun=lunDatos(),Ls=ymd(lun),G={},O=[],U1=[];if(e
 function carGuardar(c,h,quitar){var S=semana(c).filter(carLibre),x=S.filter(function(z){return z.i===h.i;})[0];if(!x){U.hoja=null;render();toast('Ese día ya está marcado: no se puede cambiar');return;}
  if(!quitar&&h.pa==='dia'&&x.d&&(x.d.cardio||[]).some(function(z){return z&&z.tipo&&!carInd(z)&&N(z.tipo)===N(h.tp);})){toast('Ese día ya hizo '+cardioTx({tipo:h.tp}).toLowerCase()+': elegí otro cardio');return;}
  var A=carLista(x.d),old=h.k>=0?A[h.k]:null,K=quitar?null:Object.assign(carK(old||{}),{tipo:h.tp,modo:'min',cant:String(h.mn),zona:h.zo||'',cuando:h.cu==='antes'||h.cu==='propio'?h.cu:'despues'}),fj=carFijo(c),KT=K&&K.cuando==='propio'?Object.assign({},K,{cuando:'despues'}):K,B=A.slice();   /* KT: en los otros días y en el de siempre es parte de la rutina */
- if(K){if(h.pa==='siempre')K.pr=KT.pr='fijo';else if(h.pa==='dia'&&(!old||old.pr||(fj&&carIgual(old,fj))))K.pr='dia';else{delete K.pr;delete KT.pr;}}   /* 28 dic 2026 · cambiar uno que era de la rutina, aunque sea un día, sigue siendo de la rutina */
+ var deR=function(k){return !!k&&!k.pr&&!(fj&&carIgual(k,fj));};if(K){if(h.pa==='siempre')K.pr=KT.pr='fijo';else if(deR(old))delete K.pr;else K.pr='dia';}   /* 28 dic 2026 · cambiar uno que era de la rutina, aunque sea un día, sigue siendo de la rutina · 29 dic: «esta semana» también es sólo de esta semana ('dia') */
  if(quitar){if(!old){U.hoja=null;render();return;}B.splice(h.k,1);}else if(old)B[h.k]=K;else B.push(K);
  var L=[{i:x.i,C:B}],con=S.filter(function(z){return (!!z.d&&(z.d.ejercicios||[]).some(function(e){return e&&e.nombre;}))||(!!old&&(z===x||(quitar&&tiene(z.d))));});   /* con rutina = con ejercicios, como el de siempre; un día de sólo cardio entra si es el que se tocó, o al quitar */
  if(h.pa!=='dia'){L=con.map(function(z){if(z===x)return L[0];var Q=carLista(z.d);
    if(quitar){var q2=Q.filter(function(k){return !carIgual(k,old);});return q2.length<Q.length?{i:z.i,C:q2}:null;}
-   var p=-1,q3=Q.filter(function(k,j){var no=k.tipo===K.tipo||(old&&carIgual(k,old));if(no&&p<0)p=j;return !no;});q3.splice(p<0?q3.length:p,0,KT);return {i:z.i,C:q3};}).filter(Boolean);if(!L.length)L=[{i:x.i,C:B}];}
+   var p=-1,eR=false,q3=Q.filter(function(k,j){var no=k.tipo===K.tipo||(old&&carIgual(k,old));if(no&&p<0)p=j;if(no&&deR(k))eR=true;return !no;}),Kz=Object.assign({},KT);if(h.pa!=='siempre'){if(eR)delete Kz.pr;else Kz.pr='dia';}q3.splice(p<0?q3.length:p,0,Kz);return {i:z.i,C:q3};}).filter(Boolean);if(!L.length)L=[{i:x.i,C:B}];}
  var u=carMandar(c,L,!quitar&&h.pa==='siempre'?KT:undefined),lun=+lunDatos();U.hoja=null;if(!u.length){render();return;}FD[c.id]={l:lun,i:x.i};(U.sesAb=U.sesAb||{})[c.id+'|'+ymd(x.f)]=1;render();
  toast((quitar?'Cardio quitado':'Cardio guardado')+(!quitar&&h.pa==='siempre'?' para siempre':L.length>1?' en '+L.length+' días':'')+' · se manda solo',u);}
 function carFijoQuitar(c,sem){var f=carFijo(c),S=semana(c).filter(carLibre),L=[];U.hoja=null;if(!f){render();return;}
