@@ -4155,7 +4155,9 @@ function faltanMP(){if(!D||semVieja()||faltaHora(new Date()))return [];var vale=
    Sin comentarios de doble barra: este archivo también se pega dentro de páginas. */
 var PESOS=(function(){
 var LB=0.45359237;
-var STK={polea:{base:10,paso:10,n:17,et:'poleas'},pierna:{base:10,paso:20,n:15,et:'máquina de piernas'}};
+var STK={polea:{base:10,paso:10,n:17,et:'poleas'},pierna:{base:10,paso:20,n:15,et:'máquina de piernas'},camilla:{base:15,paso:15,kg:7,n:13,et:'camilla femoral'}};
+/* 29 dic 2026 · foto de Ricky: la camilla (curl femoral acostado) tiene 13 placas de 15 lb, y la etiqueta dice 7 kg por placa: valen los kilos de la etiqueta. El femoral sentado sigue con la tabla de piernas */
+var RE_CAMILLA=/femoral[a-z ()]*(?:acostad|camilla)|camilla(?: de)? (?:femoral|cuadriceps?)|cuadriceps?[a-z ()]*camilla/;
 var RE_PIERNA=/extensi(on|ones)( de)? (rodillas?|cuadriceps?|piernas?)|leg extension|(silla|sillon|maquina)( de)? (cuadriceps?|extension)|extensora|curl femoral|camilla femoral/;
 var RE_POLEA_GR=/tricep|bicep|curl|pecho|apertura|cruce|crossover|press|vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid|martillo|extension de codo|patada|copa|frances|pullover|fly/;
 function nrm(t){return String(t==null?'':t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');}
@@ -4167,17 +4169,17 @@ function num(t){var n=nums(t);return n.length?n[0].v:null;}
 function unidad(t){var n=nrm(t);if(/plac|palc|plca|plaa/.test(n))return 'placas';if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n))return 'lb';if(/kg|kilo/.test(n))return 'kg';return '';}
 /* de qué stack es el ejercicio (null = no es de stack o no se sabe). grupo: el grupo muscular si la app lo sabe */
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
-var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda|pull ?over(?: [a-z]+)* con cuerda/;   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
+var RE_JAL_CUERDA=/(?:jalon(?:es)?|traccion(?:es)?)(?: [a-z()]+)* con (?:cuerda|soga)|pull ?over(?: [a-z]+)* con cuerda/;   /* 29 dic 2026 · Ricky: jalones o tracciones con cuerda, parado, van con peso: es la polea de tríceps y bíceps. Jalones y remos sin cuerda, sólo placas */   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
 /* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
    además algo de las tablas («Extensión de tríceps copa en polea», «Copa con cuerda en polea») */
 var RE_SOLO_PL=/\bcopa\b|\bpullover\b|\b(?:press (?:de )?)?pallof(?: press)?\b/g;
 function soloPlacas(n){var m=n.replace(RE_SOLO_PL,' ');return m!==n&&!RE_POLEA_GR.test(m)&&!/cuerda|trasnuca/.test(m);}
-function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n))return 'polea';
+function familia(nombre,grupo){var n=nrm(nombre);if(!n)return null;if(RE_CAMILLA.test(n))return 'camilla';if(RE_PIERNA.test(n))return 'pierna';if(RE_JAL_CUERDA.test(n))return 'polea';if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n))return 'polea';
  if(/polea|cable/.test(n)){if(soloPlacas(n))return null;var g=nrm(grupo);if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n)))return 'polea';}return null;}
-function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;return r1((S.base+S.paso*(p-1))*LB);}
-function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
+function kgDePlacas(p,fam){var S=STK[fam];if(!S||!(p>0))return null;if(S.kg)return r1(S.kg*p);return r1((S.base+S.paso*(p-1))*LB);}
+function placasDeKg(kg,fam){var S=STK[fam];if(!S||!(kg>0))return null;if(S.kg){var q=Math.round(kg/S.kg);return q>=1&&q<=S.n&&Math.abs(S.kg*q-kg)<=0.3?q:null;}var p=Math.round((kg/LB-S.base)/S.paso)+1;if(p<1||p>S.n)return null;return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null;}
 function esHombro(nombre,grupo){return /hombro/.test(nrm(grupo))||(!grupo&&/vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid/.test(nrm(nombre)));}
 /* cómo hay que leer un peso: {val, uni:'kg'|'lb'|'placas', kg (null si no se sabe), fam, ded (unidad deducida)} */
 function leer(txt,nombre,grupo){var v=num(txt);if(v==null)return null;var u=unidad(txt),fam=familia(nombre,grupo);
@@ -4228,7 +4230,7 @@ function pasoUno(v,u,fam,dir,nombre,barraKg){
  if(u==='placas')return Math.max(0,Math.round(v)+dir);
  if(u==='lb')return Math.max(0,Math.round(v+dir*(fam?STK[fam].paso:(v<20?2.5:5))));
  if(fam){var p=placasDeKg(v,fam);if(p!=null)return p+dir>=1?kgDePlacas(p+dir,fam):0;
-  var S=STK[fam],x=(v/LB-S.base)/S.paso+1,q=dir>0?Math.floor(x)+1:Math.ceil(x)-1;q=Math.max(0,Math.min(S.n,q));return q?kgDePlacas(q,fam):0;}
+  var S=STK[fam],x=S.kg?v/S.kg:(v/LB-S.base)/S.paso+1,q=dir>0?Math.floor(x)+1:Math.ceil(x)-1;q=Math.max(0,Math.min(S.n,q));return q?kgDePlacas(q,fam):0;}
  if(deLibras(v))return Math.max(0,Math.round((Math.round(v/4.536)+dir)*45.36)/10);
  var tm=nombre?material(nombre,+barraKg||0,v):null;if(tm){var q2=otroPeso(v,tm,dir);return q2==null?v:q2;}
  return Math.max(0,r1(v+dir*(v<10?1:2.5)));}
@@ -4775,7 +4777,9 @@ if(typeof module!=='undefined')module.exports=VISTA_RICKY;
    Sin Number(): en el entorno de pruebas del servidor no existe como valor; se usa +x. */
 var PROGRESO=(function(){
 var LB=0.45359237;
-var STK={polea:{base:10,paso:10,n:17}, pierna:{base:10,paso:20,n:15}};
+var STK={polea:{base:10,paso:10,n:17}, pierna:{base:10,paso:20,n:15}, camilla:{base:15,paso:15,kg:7,n:13}};
+/* 29 dic 2026 · foto de Ricky: la camilla (curl femoral acostado) tiene 13 placas de 15 lb, y la etiqueta dice 7 kg por placa: valen los kilos de la etiqueta. El femoral sentado sigue con la tabla de piernas */
+var RE_CAMILLA=/femoral[a-z ()]*(?:acostad|camilla)|camilla(?: de)? (?:femoral|cuadriceps?)|cuadriceps?[a-z ()]*camilla/;
 var RE_PIERNA=/extensi(on|ones)( de)? (rodillas?|cuadriceps?|piernas?)|leg extension|(silla|sillon|maquina)( de)? (cuadriceps?|extension)|extensora|curl femoral|camilla femoral/;
 var RE_POLEA_GR=/tricep|bicep|curl|pecho|apertura|cruce|crossover|press|vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid|martillo|extension de codo|patada|copa|frances|pullover|fly/;
 var EJ_CAMPOS=['indicacion','agarre','ancho','barra','pesoTotal','lateralidad','grupo','ss','ssDescanso','aprox'];   /* 18 dic 2026 · pesoTotal: la marca «es total» pasa a la semana siguiente */
@@ -4797,18 +4801,18 @@ function nums(t){ var s=String(t==null?'':t), out=[], re=/\d+(?:[.,]\d+)?/g, m;
 /* ---------------------------------------------------------------- pesos (como programar.py) */
 function unidad(t){ var n=nrm(t); if(/plac|palc|plca|plaa/.test(n)) return 'placas'; if(/\blbs?\b|libra|\d\s*lbs?\b/.test(n)) return 'lb'; if(/kg|kilo/.test(n)) return 'kg'; return ''; }
 /* 14 dic 2026 · Ricky: «Jalones dorsales con cuerda» usa la tabla de las poleas de tríceps y bíceps; el resto de espalda queda sólo en placas */
-var RE_JAL_CUERDA=/jalon(?:es)? dorsal(?:es)? con cuerda|pull ?over(?: [a-z]+)* con cuerda/;   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
+var RE_JAL_CUERDA=/(?:jalon(?:es)?|traccion(?:es)?)(?: [a-z()]+)* con (?:cuerda|soga)|pull ?over(?: [a-z]+)* con cuerda/;   /* 29 dic 2026 · Ricky: jalones o tracciones con cuerda, parado, van con peso: es la polea de tríceps y bíceps. Jalones y remos sin cuerda, sólo placas */   /* 25 dic 2026 · el 24 Ricky le cambió el nombre a «Pullover en polea con cuerda»: es el mismo ejercicio y sigue con la misma tabla */
 /* 14 dic 2026 (2) · Ricky: la patada de glúteo en polea va con la tabla de polea; face pull y rotación externa en polea son de hombro (6 oct): con cualquier grupo */
 var RE_POLEA_CUALQ=/patada (?:de )?gluteo|face ?pull|rotacion externa/;
 /* 22 dic 2026 · copa, pullover y pallof en polea quedan en placas, sin pasar a kilos, como en el Monitor (criterio de la sesión; Ricky no lo definió), salvo que el nombre diga
    además algo de las tablas («Extensión de tríceps copa en polea», «Copa con cuerda en polea») */
 var RE_SOLO_PL=/\bcopa\b|\bpullover\b|\b(?:press (?:de )?)?pallof(?: press)?\b/g;
 function soloPlacas(n){ var m=n.replace(RE_SOLO_PL,' ');return m!==n&&!RE_POLEA_GR.test(m)&&!/cuerda|trasnuca/.test(m);}
-function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea'; if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n)) return 'polea';
+function familia(nombre,grupo){ var n=nrm(nombre); if(!n) return null; if(RE_CAMILLA.test(n)) return 'camilla'; if(RE_PIERNA.test(n)) return 'pierna'; if(RE_JAL_CUERDA.test(n)) return 'polea'; if(/polea|cable/.test(n)&&RE_POLEA_CUALQ.test(n)) return 'polea';
   if(/polea|cable/.test(n)){ if(soloPlacas(n)) return null; var g=nrm(grupo); if(/tricep|bicep|brazo|pecho|hombro/.test(g)||((!g||g==='otros')&&RE_POLEA_GR.test(n))) return 'polea'; }
   return null; }
-function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; return r1((S.base+S.paso*(p-1))*LB); }
-function placasDeKg(kg,fam){ var S=STK[fam]; if(!S||!(kg>0)) return null; var p=Math.floor((kg/LB-S.base)/S.paso+0.5)+1;
+function kgDePlacas(p,fam){ var S=STK[fam]; if(!S||!(p>0)) return null; if(S.kg) return r1(S.kg*p); return r1((S.base+S.paso*(p-1))*LB); }
+function placasDeKg(kg,fam){ var S=STK[fam]; if(!S||!(kg>0)) return null; if(S.kg){ var q=Math.floor(kg/S.kg+0.5); return q>=1&&q<=S.n&&Math.abs(S.kg*q-kg)<=0.3?q:null; } var p=Math.floor((kg/LB-S.base)/S.paso+0.5)+1;
   if(p<1||p>S.n) return null; return Math.abs(kgDePlacas(p,fam)-kg)<=0.3?p:null; }
 function esHombro(nombre,grupo){ return /hombro/.test(nrm(grupo))||(!grupo&&/vuelo|elevaci|lateral|pajaro|face ?pull|hombro|deltoid/.test(nrm(nombre))); }
 function deLibras(v){ return v>0&&pyRound(v*10)%5!==0&&Math.abs(v/4.536-pyRound(v/4.536))<0.03; }
@@ -5333,7 +5337,7 @@ function clave(n){ var t=String(n||''),c=CLV_M['$'+t]; if(c!=null) return c; var
   return CLV_M['$'+t]=CLV_IG[k]||k; }
 function nomJ(ant,nue){ return nrm(ant)===nrm(nue)?ant:nue; }
 /* 22 dic 2026 · el grupo que da el Monitor por el nombre (OVERRIDE_GRUPO y REGLAS_GRUPO, en su orden) */
-var G_MON=[['Espalda',['jalon']],['Glúteo',['patada de gluteo','patada gluteo']],['Hombro',['face pull','facepull','rotacion externa']],
+var G_MON=[['Espalda',['jalon','traccion']],['Glúteo',['patada de gluteo','patada gluteo']],['Hombro',['face pull','facepull','rotacion externa']],
  /* 27 dic 2026 · revisión: = las últimas de OVERRIDE_GRUPO */ ['Pantorrilla',['gemelo','talones']],['Core',['elevacion de piernas','elevaciones de piernas','elevacion de rodillas','elevaciones de rodillas','pallof','dead bug']],['Espalda',['apoyo de pecho','pullover']],['Pecho',['pec deck','lagartija']],['Glúteo',['patada de cadera']],
  ['Femoral',['femoral','isquio','curl de pierna','peso muerto','buenos dias']],['Tríceps',['triceps','press frances','frances','fondos','extension de codo','patada','trasnuca','cuerda']],
  ['Bíceps',['biceps','curl','martillo','predicador']],['Hombro',['militar','vuelo','elevacion','elvacion','deltoide','arnold','pajaro','remo al menton','press de hombro','press hombro','hombro']],
