@@ -1277,6 +1277,35 @@ html.claro .hcl.falto{background:var(--grano),radial-gradient(120% 90% at 92% 12
 .hcn{display:flex;justify-content:space-between;gap:12px;margin:6px 18px 0!important;font-size:13px;color:var(--tx3)}
 @media (max-width:350px){.hcl.cf .pie{gap:6px}.hcl.cf .pie .pri,.hcl.cf .hcfi{padding:0 10px;font-size:13.5px}.hcc{padding:12px 14px 4px}.hcl h2{font-size:22px}.hcl .g{font-size:14px}}
 @media (prefers-reduced-motion:reduce){.fxe{opacity:1}}
+/* 29 dic 2026 · transiciones, color por sección y barra de vidrio, como en la app del cliente */
+/* una capa de color quieta por sección; al cambiar sólo se funde una con otra */
+html{--sc1:#5b86f5;--sc2:#3fb8d6;--amf:30%}html.claro{--amf:22%}
+.f-cli,html[data-sec=cli] .hd::before,html[data-sec=cli] .gente{--sc1:#8d7fe0;--sc2:#5b86f5}.f-tur,html[data-sec=tur] .hd::before,html[data-sec=tur] .gente{--sc1:#d9824a;--sc2:#c65f74}.f-res,html[data-sec=res] .hd::before,html[data-sec=res] .gente{--sc1:#3fb8d6;--sc2:#4d78e8}.f-cob,html[data-sec=cob] .hd::before,html[data-sec=cob] .gente{--sc1:#35b98a;--sc2:#2f9d9a}
+.fds.on{opacity:1}.f-ini{--sc1:#5b86f5;--sc2:#3fb8d6}
+.fds{--am1:var(--sc1);--am2:var(--sc2);opacity:0;transition:opacity .4s linear;position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 38% at 88% 0,color-mix(in srgb,var(--am1) var(--amf),transparent),transparent 100%),radial-gradient(80% 34% at 0 12%,color-mix(in srgb,var(--am2) calc(var(--amf)*.6),transparent),transparent 100%),radial-gradient(110% 30% at 50% 104%,color-mix(in srgb,var(--am1) calc(var(--amf)*.75),transparent),transparent 100%)}
+.hd::before,#v:has(.gente) .hd::before{left:-24px;right:-24px;--sf:color-mix(in srgb,var(--sc1) 9%,var(--surf))}.hd::before{background:linear-gradient(var(--sf) 80%,transparent)}#v:has(.gente) .hd::before{background:var(--sf)}
+.gente{--sf:color-mix(in srgb,var(--sc1) 9%,var(--surf))}html.desp .gente{background:var(--sf);box-shadow:0 -14px 0 var(--sf)}
+@keyframes entraF{from{opacity:0;transform:translate3d(0,14px,0)}}@keyframes entraN{from{opacity:0}}
+.tra.ent>*,.tra.ent>.pan>*{animation:entraF .34s cubic-bezier(.2,.7,.3,1) .07s both}.tra.ent>.hd{animation:entraN .24s ease .05s both}.tra.ent>.pan{animation:none}:is(.tra.ent,.tra.ent>.pan)>:nth-child(2){animation-delay:.1s}:is(.tra.ent,.tra.ent>.pan)>:nth-child(3){animation-delay:.13s}:is(.tra.ent,.tra.ent>.pan)>:nth-child(n+4){animation-delay:.16s}.tra.ent .tral{animation-name:entraN}
+.trv{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none;will-change:opacity,transform;transform-origin:50% 20%}.trv *{animation:none!important;transition:none!important}
+.trz{position:fixed;inset:0;z-index:5;pointer-events:none;overflow:hidden}.trz b{position:absolute;transform-origin:0 0;will-change:transform}.trz b i{position:absolute;inset:0}.trg{background:var(--grad)}
+/* la barra: cápsula de vidrio, con Turno en el medio y sobresaliendo */
+nav.nb{left:14px;right:14px;border-radius:32px;background:linear-gradient(180deg,rgba(150,170,205,.2),rgba(70,85,115,.2)),color-mix(in srgb,var(--surf) 93%,transparent);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 1px rgba(255,255,255,.12),0 18px 36px -12px rgba(0,0,0,.65)}
+html.claro nav.nb{background:linear-gradient(180deg,rgba(236,242,250,.97),rgba(222,231,243,.95));box-shadow:inset 0 0 0 1px rgba(14,26,43,.1),0 16px 30px -16px rgba(14,26,43,.5)}
+nav.nb button{border-radius:27px;color:color-mix(in srgb,var(--tx) 78%,transparent);font-weight:600}nav.nb .in.pas::before{border-radius:27px;background:rgba(6,11,20,.46);transition:transform .5s cubic-bezier(.3,1.35,.4,1),width .5s cubic-bezier(.3,1.35,.4,1),opacity .25s}html.claro nav.nb .in.pas::before{background:rgba(14,26,43,.1)}
+nav.nb button[aria-current="page"] svg{color:inherit}
+nav.nb button[data-go="turno"]{position:relative;justify-content:flex-end;padding-bottom:6px;overflow:visible}
+nav.nb button[data-go="turno"]::before,nav.nb button[data-go="turno"][aria-current="page"]::before{display:block;content:"";position:absolute;z-index:-1;left:50%;top:-24px;width:58px;height:58px;margin:0 0 0 -29px;border-radius:50%;opacity:1;background:linear-gradient(180deg,#46597f,#26365a);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 0 0 5px color-mix(in srgb,var(--surf) 78%,transparent),0 12px 22px -8px rgba(0,0,0,.7)}
+html.claro nav.nb button[data-go="turno"]::before{background:linear-gradient(180deg,#eef3fa,#d3deed);box-shadow:inset 0 0 0 1px rgba(14,26,43,.12),0 0 0 5px rgba(222,231,243,.85),0 12px 20px -10px rgba(14,26,43,.5)}
+nav.nb button[data-go="turno"][aria-current="page"]::before,html.claro nav.nb button[data-go="turno"][aria-current="page"]::before{background:var(--grad)}
+nav.nb button[data-go="turno"] svg{position:absolute;left:50%;top:-8px;width:27px;height:27px;margin-left:-13.5px}nav.nb button[data-go="turno"][aria-current="page"] svg{color:var(--sobre)}nav.nb button[data-go="turno"] .fxan.nb{top:-24px;width:58px;height:58px;margin-left:-29px}
+nav.nb:has([data-go="turno"][aria-current="page"]) .in.pas::before{opacity:0}
+/* una luz suave de color por dato, en Inicio */
+.pan .card:has(.graf7){background:radial-gradient(110% 80% at 100% 100%,color-mix(in srgb,var(--cya) 17%,transparent),transparent 76%),var(--panel)}.pan button.card[data-go="cobros"]{background:radial-gradient(110% 110% at 100% 100%,color-mix(in srgb,var(--grn) 20%,transparent),transparent 76%),var(--panel)}
+@media (prefers-reduced-motion:reduce){.fds{transition:none}}
+
+/* el encabezado fijo y la tira de clientes llegan a los dos bordes: #v ocupa todo el ancho y el margen pasa adentro */
+@supports (overflow:clip){#v{margin-left:calc(var(--mg)*-1);margin-right:calc(var(--mg)*-1);padding-left:var(--mg);padding-right:var(--mg)}}
 </style>
 </head>
 <body>
@@ -7649,10 +7678,15 @@ function sacar(h,q){var e=piezas(h).querySelector(q);return e?e.outerHTML:'';}
 function aro(p,g){var r=50-g/2,c=2*Math.PI*r;return '<svg class="an" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="'+r+'" stroke="color-mix(in srgb,var(--tx3) 22%,transparent)" stroke-width="'+g+'"/>'+(p>0?'<circle class="d" cx="50" cy="50" r="'+r+'" stroke="url(#lgo)" stroke-width="'+g+'" style="--c0:'+c.toFixed(1)+'" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-Math.min(1,p))).toFixed(1)+'"/>':'')+'</svg>';}
 /* la pastilla que corre: recuerda dónde estaba cada grupo y sale de ahí */
 var PAS=[['#nb .in','[aria-current="page"]'],['.tabs','[aria-pressed="true"]'],['.fidx','[aria-current="true"]'],['.semd:not(.ar-sd)','[aria-pressed="true"]'],['.fsem','[aria-pressed="true"]'],['.gente','[aria-pressed="true"]'],['.pgc .pgt','[aria-pressed="true"]'],['.cgch','[aria-selected="true"]'],['.mpant .seg','[aria-pressed="true"]'],['#hoja .tabs','[aria-pressed="true"]']],PASA={};
-function pastillas(){PAS.forEach(function(P){[].forEach.call(document.querySelectorAll(P[0]),function(g,i){if(!g.classList.contains('pas'))g.classList.add('pas');var b=g.querySelector(P[1]),k=P[0]+i+(P[0]==='#nb .in'?'':ruta().v+(ruta().a[0]||'')),a=PASA[k],st=g.style;if(!b||!b.offsetWidth){if(st.getPropertyValue('--po')!=='0')st.setProperty('--po','0');return;}
-  var n=[b.offsetLeft,b.offsetWidth,b.offsetTop,b.offsetHeight],pon=function(x){st.setProperty('--px',x[0]+'px');st.setProperty('--pw',x[1]+'px');st.setProperty('--py',x[2]+'px');st.setProperty('--ph',x[3]+'px');st.setProperty('--po','1');};
-  if(st.getPropertyValue('--px')===n[0]+'px'&&st.getPropertyValue('--pw')===n[1]+'px')return;
-  if(!st.getPropertyValue('--px')){g.classList.add('sinp');pon(a||n);void g.offsetWidth;g.classList.remove('sinp');}pon(n);PASA[k]=n;});});}
+/* las pastillas (PAS): primero se miden todas y después se mueven todas. De a una, cada grupo obligaba a recalcular la pantalla */
+function pastillas(){var W=[],s0=false;PAS.forEach(function(P){[].forEach.call(document.querySelectorAll(P[0]),function(g,i){if(g.closest('.trv'))return;W.push({g:g,P:P,i:i});});});
+ W.forEach(function(w){if(!w.g.classList.contains('pas'))w.g.classList.add('pas');});var r=ruta(),R=r.v+(r.a[0]||'');
+ W.forEach(function(w){var b=w.g.querySelector(w.P[1]);w.k=w.P[0]+w.i+(w.P[0]==='#nb .in'?'':R);w.n=b&&b.offsetWidth?[b.offsetLeft,b.offsetWidth,b.offsetTop,b.offsetHeight]:null;});
+ var pon=function(st,x){st.setProperty('--px',x[0]+'px');st.setProperty('--pw',x[1]+'px');st.setProperty('--py',x[2]+'px');st.setProperty('--ph',x[3]+'px');st.setProperty('--po','1');};
+ W=W.filter(function(w){var st=w.g.style;if(!w.n){if(st.getPropertyValue('--po')!=='0')st.setProperty('--po','0');return false;}if(st.getPropertyValue('--px')===w.n[0]+'px'&&st.getPropertyValue('--pw')===w.n[1]+'px')return false;
+  if(!st.getPropertyValue('--px')){w.s=s0=true;w.g.classList.add('sinp');pon(st,PASA[w.k]||w.n);}return true;});
+ if(s0){void document.body.offsetWidth;W.forEach(function(w){if(w.s)void getComputedStyle(w.g,'::before').transform;});W.forEach(function(w){if(w.s)w.g.classList.remove('sinp');});}
+ W.forEach(function(w){pon(w.g.style,w.n);PASA[w.k]=w.n;});}
 new MutationObserver(pastillas).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['aria-pressed','aria-selected','aria-current','hidden']});
 window.addEventListener('resize',pastillas);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(pastillas);
 /* entrada escalonada: sólo al llegar a otra pantalla */
@@ -7885,6 +7919,53 @@ function fxToque(t){var i,x;
   if(g){fxSalta(g.querySelector('small'),1.3);x=x.closest('.exb').querySelector('.ck');i=fxQ(document,'.exb .ck').indexOf(x);if(x.classList.contains('ok')&&!t.ck[i]){fxA(x,[{transform:'scale(.4) rotate(-40deg)'},{transform:'scale(1.35) rotate(8deg)',offset:.55},{transform:'none'}],{duration:520,easing:'ease-out'});
     if(fxQ(document,'.exb .ck:not(.ok)').length===0){var s=g.querySelector('.ini');fxA(s,[{transform:'scale(.8)'},{transform:'scale(1.28)',offset:.45},{transform:'scale(1.04)'}],{duration:620,easing:'ease-out'});setTimeout(function(){pgxChispas(s,18,58);},140);}}}}}
 /* los días de «La semana» y las tarjetas que llevan a otro lado, al tocarlas */
+
+/* ----- 29 dic 2026 · TRANSICIONES de la app del cliente (Ricky, sobre las de la app: «están perfectas»): lo viejo se va, sus piezas se convierten
+   en las de la pantalla nueva de izquierda a derecha y lo nuevo entra. Sólo se mueven transform y opacity
+   (nada de desenfoques ni colores animados: obligaban a redibujar la pantalla entera en cada cuadro y se trababa). No frena el dedo: lo nuevo ya responde y otro toque corta.
+   Lo viejo sale también por reloj y al bloquear el teléfono: nunca puede quedar encima. Con «menos movimiento», nada. */
+var TR={P:{'':'.hcb .aro,.hero .aro,.graf7 .co i',clientes:'#lista .ini',turno:'.gp .ini,.sr',resumen:'.mx>i,.rpb span i',cobros:'.row .ini,.bar i',c:'.hdr .ini,.fsem button,.hmg .hq:is(.l1,.l2,.l3,.l4,.l5)',rutinas:'.semd button,.ini'},D:'.ini,.tile svg',T:360,N:14,L:[],An:[],tm:0,M:null,pe:null,dentro:false};
+function trSel(v){return TR.P[v]||TR.D;}
+function trPz(raiz,q){var lim=innerHeight-90,L=[];fxQ(raiz,q).forEach(function(e){var r=e.getBoundingClientRect();if(r.width>1&&r.height>1&&r.bottom>40&&r.top<lim&&r.right>0&&r.left<innerWidth)L.push({e:e,r:r});});
+ L.sort(function(a,b){return Math.round(a.r.left/12)-Math.round(b.r.left/12)||a.r.top-b.r.top;});if(L.length>TR.N){var n=L.length;L=L.filter(function(x,i){return Math.floor(i*TR.N/n)!==Math.floor((i-1)*TR.N/n);});}
+ L.forEach(function(x){var c=getComputedStyle(x.e),nada=c.backgroundImage==='none'&&/^(transparent|rgba\(.*, 0\))$/.test(c.backgroundColor);x.c=nada?'':c.backgroundColor;x.g=nada?'':c.backgroundImage;x.o=nada?(x.e.classList.contains('aro')?'50%':'8px'):c.borderTopLeftRadius;});return L;}
+function trPiel(x){var i=document.createElement('i');if(x.c||x.g){i.style.backgroundColor=x.c;i.style.backgroundImage=x.g;}else i.className='trg';i.style.borderRadius=x.o;return i;}
+function trCorta(){clearTimeout(TR.tm);TR.L.forEach(function(e){e.remove();});TR.L=[];TR.An.forEach(function(a){try{a.cancel();}catch(e){}});TR.An=[];}
+document.addEventListener('visibilitychange',function(){if(document.hidden)trCorta();});
+function trPuede(){var v=$('#v');return !mxMenos()&&!!v&&!!v.animate&&!!v.firstChild&&!document.hidden&&!$('#hoja').innerHTML&&!!CONF&&!!D;}
+/* mide lo que se ve, antes de tocar nada */
+function trMide(){if(!trPuede())return null;trCorta();var v=$('#v'),r=v.getBoundingClientRect();return {S:trPz(v,trSel(ruta().v)),x:r.left,w:r.width,K:trPoda(v)};}
+/* sólo viaja lo que se ve: lo de arriba y lo de abajo de la pantalla no se copia ni se vuelve a dibujar */
+function trPoda(v){var A=[],F=[];[].forEach.call(v.children,function(e){var r=e.getBoundingClientRect();if(!r.height&&!r.width)return;if(r.bottom<0||r.top>innerHeight){F.push(e);return;}
+  A.push([e,r]);if(r.height>innerHeight)[].forEach.call(e.children,function(h){if(h.getBoundingClientRect().top>innerHeight)F.push(h);});});return {F:F,A:A};}
+/* se lleva lo viejo a una capa fija, en el mismo lugar en que estaba */
+function trLleva(M,luego){var v=$('#v'),g=document.createElement('div'),m=document.createElement('div');if(!M||!v.firstChild)return null;g.className='trv';g.setAttribute('aria-hidden','true');g.inert=true;m.id='v';m.style.cssText='margin:0 0 0 '+M.x+'px;width:'+M.w+'px;padding:0;position:static';M.K.F.forEach(function(e){e.remove();});M.K.A.forEach(function(k){var r=k[1];k[0].style.cssText+=';position:absolute;margin:0;box-sizing:border-box;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px';});
+ while(v.firstChild)m.appendChild(v.firstChild);g.appendChild(m);if(!luego)document.body.appendChild(g);   /* luego: se cuelga en el cuadro siguiente, para no calcular lo viejo y lo nuevo en la misma tarea */
+ TR.L.push(g);M.g=g;clearTimeout(TR.tm);TR.tm=setTimeout(trCorta,900);return M;}
+function trEntra(M){var v=$('#v'),T,N,z,i;if(!M||!M.g)return;M.g.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-10px) scale(.985)'}],{duration:190,easing:'cubic-bezier(.4,0,.7,.6)',fill:'forwards'}).onfinish=function(){M.g.remove();};
+ v.classList.remove('ent');T=trPz(v,trSel(ruta().v));fxQ(v,':scope>*,:scope>.pan>*').forEach(function(e){if(e.offsetHeight>1100)e.classList.add('tral');});v.classList.add('ent','tra');
+ if(!M.S.length||!T.length)return;z=document.createElement('div');z.className='trz';z.setAttribute('aria-hidden','true');document.body.appendChild(z);TR.L.push(z);N=Math.max(M.S.length,T.length);M.S.forEach(function(s){s.e.style.visibility='hidden';});
+ for(i=0;i<N;i++){var s=M.S[Math.floor(i*M.S.length/N)],t=T[Math.floor(i*T.length/N)],dm=Math.max(0,Math.min(1,t.r.left/innerWidth))*120,b=document.createElement('b'),a=trPiel(s),n=trPiel(t),op={duration:TR.T,delay:dm,easing:'cubic-bezier(.45,.05,.15,1)',fill:'both'},x0=s.r.left-t.r.left,y0=s.r.top-t.r.top,k=s.r.width/t.r.width,q=s.r.height/t.r.height;
+  b.style.cssText='left:'+t.r.left.toFixed(1)+'px;top:'+t.r.top.toFixed(1)+'px;width:'+t.r.width.toFixed(1)+'px;height:'+t.r.height.toFixed(1)+'px';b.appendChild(n);b.appendChild(a);z.appendChild(b);t.dm=Math.max(t.dm||0,dm);
+  b.animate([{transform:'translate('+x0+'px,'+y0+'px) scale('+k+','+q+')'},{transform:'translate('+x0*.45+'px,'+y0*.45+'px) scale('+(k+1)/2+','+(q+1)/2*1.2+')',offset:.45},{transform:'none'}],op);a.animate([{opacity:1},{opacity:1,offset:.25},{opacity:0,offset:.8},{opacity:0}],op);}
+ T.forEach(function(t){if(t.dm!=null)TR.An.push(t.e.animate([{opacity:0},{opacity:0,offset:.9},{opacity:1}],{duration:t.dm+TR.T+60}));});
+ z.animate([{opacity:1},{opacity:1,offset:.8},{opacity:0}],{duration:TR.T+230,fill:'forwards'}).onfinish=function(){z.remove();};}
+/* la sección de la barra a la que pertenece cada pantalla: da el color del fondo */
+var TRF=null;
+function trSec(){var k={'':'ini',clientes:'cli',c:'cli',ej:'cli',armar:'cli',turno:'tur',rutinas:'tur',resumen:'res',cobros:'cob'}[ruta().v]||'ini';document.documentElement.setAttribute('data-sec',k);
+ if(!TRF){TRF={};['ini','cli','tur','res','cob'].forEach(function(n){var e=document.createElement('div');e.className='fds f-'+n;e.setAttribute('aria-hidden','true');document.body.appendChild(e);TRF[n]=e;});}for(var n in TRF)TRF[n].classList.toggle('on',n===k);}
+/* se mide al apoyar el dedo, así al soltarlo sólo queda dibujar. Si entre medio la pantalla cambió, se mide de nuevo */
+document.addEventListener('pointerdown',function(e){TR.pd=null;var b=e.target.closest&&e.target.closest('#nb [data-go],.fidx [data-fv],[data-rper],#lista .row');if(!b)return;var M=trMide();if(M)TR.pd={M:M,y:scrollY,h:location.hash,f:$('#v').firstChild,t:Date.now()};},{capture:true,passive:true});
+function trYa(){var p=TR.pd;TR.pd=null;return p&&trPuede()&&p.y===scrollY&&p.h===location.hash&&p.f===$('#v').firstChild&&Date.now()-p.t<700?p.M:trMide();}
+/* si la dirección no cambia no hay redibujo: la pantalla no se puede vaciar */
+var ir0=ir;ir=function(go){var h=location.hash,M=h==='#/'+go?null:trYa();ir0(go);if(location.hash!==h)TR.M=trLleva(M);};
+/* las pestañas de la ficha y del resumen: misma pantalla, otro contenido */
+document.addEventListener('click',function(e){TR.pe=null;var b=e.target.closest&&e.target.closest('.fidx [data-fv],[data-rper]');if(!b||b.getAttribute('aria-current')==='true'||b.getAttribute('aria-pressed')==='true')return;TR.pe=trYa();setTimeout(function(){TR.pe=null;},0);},true);
+var render02=render0;render0=function(){var M=TR.M;TR.M=null;if(!M&&TR.pe){M=trLleva(TR.pe,true);TR.pe=null;}else if(!M&&U.ultV!=null&&U.ultV!==location.hash)M=trLleva(trMide2(),true);
+ trSec();if(!M){render02();return;}TR.dentro=true;render02();TR.dentro=false;TR.sal=true;setTimeout(function(){TR.sal=false;},0);requestAnimationFrame(function(){if(TR.L.indexOf(M.g)<0)return;if(!M.g.isConnected)document.body.appendChild(M.g);trEntra(M);});};
+/* al volver atrás ya cambió la dirección: las piezas se buscan por la pantalla de antes */
+function trMide2(){var h=String(U.ultV||'').replace(/^#\/?/,'').split('/')[0],M=trMide();if(M)M.S=trPz($('#v'),trSel(h));return M;}
+var entrada2=entrada;entrada=function(){if(TR.sal)return;$('#v').classList.remove('tra');entrada2();};MPN.entrada=function(){entrada();};trSec();
 
 /* ================= arranque ================= */
 if(/#k=/.test(location.hash)){U.cod=(location.hash.match(/#k=([\w-]+)/)||[])[1];if(standalone()||!/iphone|ipad|ipod/i.test(navigator.userAgent)){var cf0=decod(U.cod);history.replaceState(null,'',location.pathname+'#/conectar');if(cf0&&!CONF){render();conectar(cf0);}else render();}else render();}
