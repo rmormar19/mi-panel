@@ -4396,7 +4396,7 @@ if(typeof module!=='undefined')module.exports=PESOS;
    · ejercicio e.por:'A'    entró en lugar de A (lleva también cli:1);
    · serie s.cs:1           serie agregada por el cliente desde la pantalla Hoy;
    · serie s.cp:{peso,reps,t}  la pauta de Ricky ANTES de que el cliente la cambiara;
-   · cliente c.cliCam=[{lun, dia, op:'cambiar'|'quitar'|'serie'|'agregar', de, a, pos, e, s, n, uid, t, g}]: lo que el cliente sacó o agregó
+   · cliente c.cliCam=[{lun, dia, op:'cambiar'|'quitar'|'serie'|'agregar'|'orden', de, a, pos, e, s, n, ord, uid, t, g}]: lo que el cliente sacó, agregó o movió
      (e = copia del ejercicio tal como estaba; s = copia de la serie quitada, n = su número).
 
    VISTA_RICKY.deRicky(dia, entradas, opts) devuelve una COPIA del día sin esos cambios: saca los ejercicios cli sin por,
@@ -4433,7 +4433,7 @@ var VISTA_RICKY=(function(){
 function n(s){ return String(s==null?'':s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim(); }
 function copia(x){ return x==null?x:JSON.parse(JSON.stringify(x)); }
 function esObj(x){ return !!x&&typeof x==='object'&&!Array.isArray(x); }
-var OPS={cambiar:1, quitar:1, serie:1}, OPSA={cambiar:1, quitar:1, serie:1, agregar:1};
+var OPS={cambiar:1, quitar:1, serie:1, orden:1}, OPSA={cambiar:1, quitar:1, serie:1, agregar:1, orden:1};
 function validas(L,conAgr){ return (Array.isArray(L)?L:[]).filter(function(x){ return esObj(x)&&(conAgr?OPSA:OPS)[x.op]; }); }
 function filtrar(cliCam,lun,dia){ var L=String(lun==null?'':lun).slice(0,10), D=n(dia);
   return validas(cliCam,true).filter(function(x){ return String(x.lun==null?'':x.lun).slice(0,10)===L&&n(x.dia)===D; }); }
@@ -4445,6 +4445,21 @@ function estaDeRicky(L,nm){ return L.some(function(e){ return esObj(e)&&!e.cli&&
 function lugar(L,p){ p=Math.floor(+p); if(!(p>=0)) return L.length; return Math.min(p,L.length); }
 /* vuelve a poner e (si no está ya como de Ricky) en su lugar */
 function reponer(L,x,elegir){ if(!esObj(x.e)||!nom(x.e)) return; if(estaDeRicky(L,nom(x.e))) return; L.splice(elegir?elegir(L,x):lugar(L,x.pos),0,copia(x.e)); }
+/* 31 dic 2026 · ORDEN (Ricky: «quiero poder seleccionar el cuadrado del ejercicio y moverlo de lugar»). Entrada {op:'orden', ord:[nombres como
+   estaban antes]}: deRicky vuelve a ese orden. enOrden(L, nombres): los ejercicios de L en ese orden. Una superserie (seguidos con el mismo ss) se
+   mueve entera. Un nombre que no está no hace nada; uno del día que no vino en la lista queda después del que tenía antes. No toca L */
+function enOrden(L,nombres){ var N=(Array.isArray(nombres)?nombres:[]).map(n), us={}, B=[], C, S=[];
+  (Array.isArray(L)?L:[]).forEach(function(e){ var u=B[B.length-1], a=u&&u[u.length-1]; if(a&&esObj(e)&&esObj(a)&&e.ss&&a.ss&&String(e.ss)===String(a.ss)) u.push(e); else B.push([e]); });
+  C=B.map(function(b){ var r=-1; b.forEach(function(e){ var a=nom(e), i; if(!a) return; for(i=0;i<N.length;i++) if(N[i]===a&&!us[i]){ us[i]=1; if(r<0||i<r) r=i; return; } }); return {b:b, r:r, q:[]}; });
+  var ini=[], u=null; C.forEach(function(c){ if(c.r>=0){ S.push(c); u=c; } else (u?u.q:ini).push(c); });
+  S.sort(function(a,b){ return a.r-b.r; });
+  var out=[], pon=function(c){ c.b.forEach(function(e){ out.push(e); }); c.q.forEach(pon); }; ini.forEach(pon); S.forEach(pon); return out; }
+function mismoOrden(A,B){ return A.length===B.length&&A.every(function(e,i){ return e===B[i]; }); }
+/* anota el cambio de orden en las entradas del día (E): si lo último que hizo ya era un cambio de orden, vale el de antes de ése. ant y des: los
+   ejercicios antes y después. Devuelve {nueva: los nombres de antes} si va una entrada, {saca: la entrada} si volvió al de antes, o {} */
+function anotaOrden(E,ant,des){ var u=null, t=-1; validas(E,true).forEach(function(x){ var w=Math.max(+x.t||0,+x.tq||0); if(w>=t){ t=w; u=x; } });
+  if(!u||u.op!=='orden') return {nueva:ant.map(function(e){ return String(esObj(e)&&e.nombre||''); }).filter(Boolean)};
+  return mismoOrden(enOrden(des,u.ord),des)?{saca:u}:{}; }
 function sinMarcasEj(e){ delete e.cli; delete e.por; }
 /* deshace un 'agregar': saca el que agregó el cliente con ese nombre (si sigue en el día) */
 function sacarAgr(L,x){ var a=n(x.de); for(var k=0;k<L.length;k++) if(esObj(L[k])&&L[k].cli&&L[k].por==null&&nom(L[k])===a){ L.splice(k,1); return; } }
@@ -4454,7 +4469,8 @@ function deshacerEj(L,E,elegir){ var V=[], k;
   E.forEach(function(x,i){ V.push({t:+x.t||0, i:i, j:0, x:x, o:x.op}); if(x.op==='agregar'&&x.tq!=null&&esObj(x.e)) V.push({t:+x.tq||0, i:i, j:1, x:x, o:'sacado'}); });
   V.sort(function(a,b){ return (a.t-b.t)||(a.i-b.i)||(a.j-b.j); });
   for(k=V.length-1;k>=0;k--){ var x=V[k].x, o=V[k].o;
-    if(o==='cambiar') deshacerCambiar(L,x,elegir); else if(o==='quitar') reponer(L,x,elegir); else if(o==='agregar') sacarAgr(L,x);
+    if(o==='orden'){ var LO=enOrden(L,x.ord); L.splice.apply(L,[0,L.length].concat(LO)); }
+    else if(o==='cambiar') deshacerCambiar(L,x,elegir); else if(o==='quitar') reponer(L,x,elegir); else if(o==='agregar') sacarAgr(L,x);
     else if(o==='sacado'&&!L.some(function(e){ return esObj(e)&&nom(e)===nom(x.e); })) L.splice(elegir?elegir(L,x):lugar(L,x.pos),0,copia(x.e)); } }
 function deshacerCambiar(L,x,elegir){ var a=n(x.a), de=n(x.de), i=-1, k;
   for(k=0;k<L.length&&i<0;k++) if(esObj(L[k])&&nom(L[k])===a&&n(L[k].por)===de) i=k;
@@ -4722,7 +4738,7 @@ function proxima(d){ var hay=false, L=esObj(d)&&Array.isArray(d.ejercicios)?d.ej
     delete e.ree; e.series.forEach(function(s){ if(esObj(s)) delete s.sl; }); });
   return d; }
 deRicky.filtrar=filtrar;
-return {deRicky:deRicky, filtrar:filtrar, tieneCambios:tieneCambios, volver:volver, conPos:conPos, n:n,
+return {deRicky:deRicky, enOrden:enOrden, mismoOrden:mismoOrden, anotaOrden:anotaOrden, filtrar:filtrar, tieneCambios:tieneCambios, volver:volver, conPos:conPos, n:n,
   quedan:quedan, vuelve:vuelve, quedo:quedo, tomar:tomar, ajustar:ajustar, llega:llega, reemplazado:reemplazado, proxima:proxima,
   lg:lg, espera:espera, mostrar:mostrar, pauta:pauta, destino:destino, rescatar:rescatar};
 })();
