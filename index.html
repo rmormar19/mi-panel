@@ -399,7 +399,7 @@ div.row .tx b{white-space:normal}
 .drp{display:block;font-size:10.5px;color:var(--vio,#8b6fe0);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drf{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:6px 0 0 42px}.drn{font:700 12.5px var(--d);color:var(--vio,#8b6fe0);min-width:22px}
 .tpr{display:flex;align-items:center;gap:8px;margin:6px 0 2px}.tpl{flex:none;font-size:12.5px;color:var(--tx3);font-weight:600;min-width:34px}
-.tpsc{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:1px}.tpsc::-webkit-scrollbar{display:none}
+.tpsc{display:flex;gap:4px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:none;padding:7px 1px;margin:-6px 0}   /* 31 dic 2026 · el aire de arriba y abajo deja tocar 42 px; se ve igual */.tpsc::-webkit-scrollbar{display:none}
 .tpsc button{flex:none;min-height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--surf2);color:var(--tx2);font:600 12px var(--d)}
 .tpsc button[aria-pressed="true"]{border-color:var(--a1);color:var(--a1);box-shadow:0 0 0 1px var(--a1) inset}.tpsc .pir{border-style:dashed;background:transparent}
 .tpp{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0 0 42px}.tpm{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--tx2)}
@@ -409,6 +409,7 @@ div.row .tx b{white-space:normal}
 /* 13 nov 2026 · unidad, tipo de serie, pirámide y superserie */
 .aju{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 2px 8px;min-height:30px}.aju .eq{font-size:12.5px;color:var(--tx3);font-weight:600}
 .uns{display:flex;gap:4px}.uns button{min-height:30px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:var(--surf2);color:var(--tx2);font:600 12.5px var(--d)}.uns button[aria-pressed="true"]{border-color:var(--a1);color:var(--a1);box-shadow:0 0 0 1px var(--a1) inset}
+:is(.tpsc,.uns) button{position:relative}:is(.tpsc,.uns) button::after{content:"";position:absolute;inset:-6px -2px}   /* 31 dic 2026 · zona de toque de 42 px */
 .jin.jr{font-size:18px}
 .qn.tps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0 0 6px}.qn.tps button{min-width:0;padding:8px 2px;font-size:12.5px}
 .tpx{margin:2px 2px 6px}.aj3{display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin-top:10px}.aj3 .l{margin:0 4px 0 0}.aj3 .sec{min-height:40px;font-size:13px;padding:0 6px}
@@ -416,7 +417,7 @@ div.row .tx b{white-space:normal}
 .ssb.on{border-style:solid;border-color:var(--a1);background:rgba(var(--a1rgb,110,155,255),.08)}
 .qn.ajs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:0 0 4px}
 .qn.ajs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:0;min-height:58px;padding:6px 2px;border-radius:14px;font-family:var(--d);font-weight:600;font-size:11.5px;line-height:1.2;overflow:hidden}
-.qn.ajs button b{font-weight:700;font-size:13.5px}.qn.ajs button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ajs button.cz:not([aria-pressed="true"]){color:var(--a1);border-color:var(--a1)}.ajh{margin:4px 2px 10px;color:var(--tx3);font-size:11.5px}
+.qn.ajs button b{font-weight:700;font-size:13.5px}.qn.ajs button span{max-width:100%;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ajs button.cz:not([aria-pressed="true"]){color:var(--a1);border-color:var(--a1)}.ajh{margin:4px 2px 10px;color:var(--tx3);font-size:11.5px}
 .ajv{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;font-size:12.5px}.ajv span{padding:4px 9px;border-radius:99px;background:var(--surf2);border:1px solid var(--line);font-family:var(--d)}.ajv small{flex-basis:100%;color:var(--tx3);font-size:11.5px}
 .sug button{display:inline-flex;align-items:center;gap:6px;text-align:left}.sug button small{font-size:11.5px;font-weight:500;color:var(--tx3)}
 .aj2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.aj2 .sec{margin:0}
@@ -1724,8 +1725,12 @@ function cab(t,sub,atras){return '<div class="hd">'+(atras!==false?'<button type
 /* explicaciones-plegadas-mp 7 dic 2026 · Ricky: «quiero que las eplxicaciones de las cosas no aparezcan siempre, sino que haya un deslizante en cada item que tenga informacion sobre lo que esta mostrando». Encabezado de vista con la (i) en el título y la explicación
    justo debajo, fuera del encabezado fijo (así hdMedir mide lo mismo) */
 function cabIx(t,k,html){return cab(t).replace('<h1>'+t+'</h1>','<div class="ixt"><h1>'+t+'</h1>'+infoBtn(k,t)+'</div>')+infoTxt(k,html);}
+/* 31 dic 2026 · punto amarillo si los datos tienen más de 15 minutos y no se están trayendo; al abrir espera a la primera lectura (U.leyo) */
+function datosViejos(){var m=Date.now()-new Date(D.chequeado||D.leido);return m>2*864e5||(m>9e5&&!U.leyendo&&!U.enviando&&(!!U.leyo||!navigator.onLine));}
+/* 31 dic 2026 · lo que anotaste no pudo salir (falló el envío o no hay internet): se ve en «Para atender» y en Turno */
+function envFalta(){return !!COLA.length&&(!!U.envMal||!navigator.onLine);}
 function lineaEstado(){if(!D)return '';var v=semVieja();
- return '<div class="estado'+(v||Date.now()-new Date(D.chequeado||D.leido)>2*864e5?' viejo':'')+'"><i></i><span>Datos de <b>'+hace(D.chequeado||D.leido)+'</b> · guardados en el celular</span><button type="button" data-act="sync">'+(U.leyendo?'Actualizando…':'Actualizar'+(COLA.length?' · '+COLA.length:''))+'</button></div>'+
+ return '<div class="estado'+(v||datosViejos()?' viejo':'')+'"><i></i><span>Datos de <b>'+hace(D.chequeado||D.leido)+'</b> · guardados en el celular</span><button type="button" data-act="sync">'+(U.leyendo?'Actualizando…':'Actualizar'+(COLA.length?' · '+COLA.length:''))+'</button></div>'+
   (v?'<div class="aviso">'+txVieja()+'</div>':'');}
 function filaCli(c,sub,der,tab){return '<button type="button" class="row" data-go="c/'+esc(c.id)+(tab?'/'+tab:'')+'"><span class="ini" style="background:'+col(c.nombre)+'">'+esc(ini(c.nombre))+'</span><span class="tx"><b>'+esc(c.nombre)+'</b><small>'+sub+'</small></span>'+(der||'')+I.fl+'</button>';}
 function dots(c){return '<span class="dots" aria-hidden="true">'+semana(c).filter(function(x){return x.e!=='de'&&x.e!=='li';}).map(function(x){return '<i class="'+x.e+'"></i>';}).join('')+'</span>';}
@@ -1765,6 +1770,7 @@ V['']=function(){var L=CL(),dow=new Date().getDay(),hoyS=sesHoy(),cb=cobros(),ac
     Hasta el domingo 10/1/2027 no se pide marcar ni medir (28 dic 2026: la rutina que falta sí se dice); el lunes 11/1 vuelve solo. «Un cambio tuyo no entró» sigue. */
  var AT=[],fiestas=enFiestas();
  if(RECH.length)AT.push('<button type="button" class="row" data-act="rech"><span class="ini" style="background:var(--surf3);color:var(--red)" aria-hidden="true">!</span><span class="tx"><b>'+(RECH.length===1?'Un cambio tuyo no entró':RECH.length+' cambios tuyos no entraron')+'</b><small>'+(RECH.length===1?'No llegó':'No llegaron')+' al Monitor</small></span><span class="chip no">Ver</span>'+I.fl+'</button>');   /* 22 dic 2026 */
+ if(envFalta())AT.push('<button type="button" class="row" data-act="sync"><span class="ini" style="background:var(--surf3);color:var(--yelt)" aria-hidden="true">!</span><span class="tx"><b>'+COLA.length+(COLA.length===1?' cambio':' cambios')+' sin enviar</b><small>'+(navigator.onLine?'Falló el envío: se reintenta':'Sin internet: sale al volver')+'</small></span><span class="chip wa">Mandar</span>'+I.fl+'</button>');   /* 31 dic 2026 · tocar lo manda ya; el motivo completo, en Avisos */
  faltanMP().forEach(function(x){AT.push(filaL(x.c,x.go,esc(x.s),'<span class="chip no">Armar</span>'));});   /* 28 dic 2026 · también durante las fiestas: ver faltanMP */
  pend.forEach(function(x){AT.push(filaL(x.c||{id:'',nombre:x.nombre},'cobros','debe '+MES[new Date().getMonth()]+' · '+usd(x.cuota),'<span class="chip wa">Cobrar</span>'));});
  if(!fiestas&&!semVieja())L.forEach(function(c){var sm=semana(c).filter(function(x){return x.e==='sm'&&!enViaje(c,x.f);});if(sm.length)AT.push(filaL(c,'c/'+c.id,'sin marcar: '+sm.map(function(x){return D3[x.i].toLowerCase();}).join(', '),'<span class="chip">Marcar</span>'));});
@@ -6729,7 +6735,7 @@ function textoSemana(c){var lT=lunDatos(),RT=rutB(c),wT=cerroHoy()?semanasCli(c)
 
 /* ================= Modo turno ================= */
 V.turno=function(){var dow=new Date().getDay(),L=sesHoy(),hs=[];L.forEach(function(x){var k=horaK(x);if(hs.indexOf(k)<0)hs.push(k);});
- var s=cab('Turno',DS[dow]+' '+dm(new Date())+' · '+L.length+' sesiones hoy',false);
+ var s=cab('Turno',DS[dow]+' '+dm(new Date())+' · '+L.length+' sesiones hoy'+(envFalta()?' · <b style="color:var(--yelt)">'+COLA.length+' sin enviar</b>':''),false);   /* 31 dic 2026 */
  if(semVieja())return s+'<div class="aviso">'+txVieja()+'</div>';
  if(!L.length)return s+'<div class="card"><div class="vacio">'+(cerroHoy()?'La semana cerró a las 22:00. Lo de hoy quedó en el historial de cada cliente.':'Hoy nadie tiene sesión.')+'</div></div>';
  /* 10 nov 2026 · uno a la vez: arriba todos los de hoy por hora; abajo sólo el que elegiste */
@@ -7204,7 +7210,10 @@ function armHoja(h){var c=porId(h.cid),a=U.arm;if(!c||!a)return '';var s='';
 /* ---------- los toques ---------- */
 function armRestaurar(quit){if(!quit.length)return;var R=U.rsRest||{},A=U.armDes||{},vuelve=[];
  quit.forEach(function(u){if(R[u])vuelve=vuelve.concat(R[u]);if(A[u]){var T=lee(K_ARM)||{};T[A[u].cid]=A[u];guarda(K_ARM,T);U.arm=null;}delete R[u];delete A[u];});
+ vuelve=vuelve.filter(function(v){return !mpHecho(v)&&!ENVI.some(function(e){return e.uid===v.uid;});});   /* 31 dic 2026 · lo que ya salió no se manda otra vez */
  if(vuelve.length){COLA=COLA.filter(function(q){return !vuelve.some(function(v){return v.uid===q.uid;});}).concat(vuelve).sort(function(x,y){return x.t-y.t;});guarda(K_COLA,COLA);}}
+/* 31 dic 2026 · «Deshacer» de un Hecho, Faltó o No viene que ya se mandó: se encola lo que había antes. Si no había nada marcado no hay paquete que lo borre: se avisa */
+function estVuelve(du){var x=ENVI.filter(function(e){return du.indexOf(e.uid)>=0&&e.k&&e.k.indexOf('est|')===0;})[0],a=x&&(U.estAnt||{})[x.uid];if(!x)return '';if(!a)return 'Ya se envió: volvé a marcar el día';encolar(a.cid,a.d,a.desc,a.k);return 'Deshecho';}
 function armMandar(c,a){var SM=armSem(c),mal=a.dias.map(function(i){return SM.filter(function(z){return z.i===i;})[0];}).filter(function(x){return !x||x.mk;});
  if(mal.length){a.dias=a.dias.filter(function(i){return !mal.some(function(x){return x&&x.i===i;});});armGuardar();U.hoja=null;render();toast((mal[0]?'El '+DS[mal[0].i].toLowerCase()+' ya está marcado («'+mal[0].mk+'»)':'Ese día ya no está')+': no se puede cambiar');return;}
  var sinOk=a.dias.filter(function(i){var x=SM.filter(function(z){return z.i===i;})[0];return x.tiene&&!a.rep[i];})[0];
@@ -7385,16 +7394,24 @@ function render0(){var r=ruta(),v=$('#v');
  if(!igual)v.innerHTML=html;U.ultHTML=ixSin(html.replace(/ fani"/g,'"'));   /* 6 dic 2026 · la animación del día recién elegido no cuenta como cambio en la vuelta siguiente */
  var hl=igual?null:v.querySelector('.hoyl');if(hl){if(hlT!=null)hl.scrollTop=hlT;else{var hs0=hl.querySelector('.sig');hl.scrollTop=hs0&&hs0.previousElementSibling?Math.max(0,hs0.offsetTop-14):0;}hoyFade(hl);}$('#nb').hidden=false;U.ultV=location.hash;if(!igual){llAj();var l2=llT?v.querySelector('.lll'):null;if(l2){l2.scrollTop=llT;llFade(l2);}}   /* 7 dic 2026 · «Para atender»: renglones enteros y, si se repinta la misma pantalla, queda donde lo dejaste */
  var tp=igual?null:v.querySelector('.tabs [aria-pressed="true"]'),tb=tp&&tp.parentNode;if(tb&&tb.scrollWidth>tb.clientWidth)tb.scrollLeft=Math.max(0,tp.getBoundingClientRect().left-tb.getBoundingClientRect().left+tb.scrollLeft-(tb.clientWidth-tp.offsetWidth)/2);
- var hj=$('#hoja'),habia=!!hj.innerHTML;if(hoja&&!habia){var tt=$('#toast');if(tt&&tt.classList.contains('conb')){tt.classList.remove('on','conb');U.deshacer=null;}}var shA=habia&&hj._h===U.hoja&&hj.querySelector('.sheet'),stA=shA?shA.scrollTop:0;hj.innerHTML=hoja;hj._h=U.hoja;if(shA){var shN=hj.querySelector('.sheet');if(shN)shN.scrollTop=stA;}hj.classList.toggle('nueva',!!hoja&&!habia);   /* 12 nov 2026 · la ventana no vuelve arriba al tocar algo adentro (el 2.º toque de «Quitar ejercicio» caía en otro lado) */document.body.style.overflow=hoja?'hidden':'';
+ var hj=$('#hoja'),habia=!!hj.innerHTML;if(hoja&&!habia){U.hojaY=scrollY;var tt=$('#toast');if(tt&&tt.classList.contains('conb')){tt.classList.remove('on','conb');U.deshacer=null;}}var shA=habia&&hj._h===U.hoja&&hj.querySelector('.sheet'),stA=shA?shA.scrollTop:0;hj.innerHTML=hoja;hj._h=U.hoja;if(shA){var shN=hj.querySelector('.sheet');if(shN)shN.scrollTop=stA;}hj.classList.toggle('nueva',!!hoja&&!habia);   /* 12 nov 2026 · la ventana no vuelve arriba al tocar algo adentro (el 2.º toque de «Quitar ejercicio» caía en otro lado) */document.body.style.overflow=hoja?'hidden':'';
  if(igual)return;
  if(mismo){v.style.animation='none';window.scrollTo(0,y);return;}
  var sec={'':'',clientes:'clientes',c:'clientes',ej:'clientes',armar:'clientes',turno:'turno',resumen:'resumen',cobros:'cobros'}[r.v];
  document.querySelectorAll('#nb button').forEach(function(b){if(b.dataset.go===sec)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
  v.style.animation='none';void v.offsetWidth;v.style.animation='';}
-function ir(go){if(/^#\/c\//.test(location.hash))FY[location.hash]=scrollY;var h='#/'+go;if(location.hash===h){render();return;}location.hash=h;window.scrollTo(0,0);}
+function ir(go){if(/^#\/c\//.test(location.hash))FY[location.hash]=scrollY;var h='#/'+go;if(location.hash===h){render();return;}U.irA=h;location.hash=h;window.scrollTo(0,0);}
 var FPILA=[location.hash];   /* 29 nov 2026 · para saber si se volvió atrás (y devolver la ficha a donde estaba) */
-window.addEventListener('hashchange',function(){var h=location.hash;window.__novAb=false;   /* 2 dic 2026 · Novedades: al cambiar de pantalla vuelven plegadas */
- U.fAtras=FPILA.length>1&&FPILA[FPILA.length-2]===h;if(U.fAtras)FPILA.pop();else{FPILA.push(h);if(FPILA.length>60)FPILA.shift();}if(!/^#\/c\//.test(h))U.fAbre=null;render();window.scrollTo(0,0);fichaIr();});
+/* 31 dic 2026 · «atrás» con una ventana abierta: cierra la ventana y la pantalla de abajo queda donde estaba (se vuelve a la misma con forward; si el
+   navegador no vuelve en medio segundo, se sigue como un «atrás» común). U.irA: el cambio lo pidió la app (ir), no el botón «atrás».
+   history.state: 1 en las pantallas ya vistas; una nueva llega sin marca, aunque sea a la misma dirección */
+if(!history.state)history.replaceState(1,'');
+function alHash(ev){var h=location.hash,mia=U.irA===h,hv=U.hojaV;U.irA=U.hojaV=null;
+ if(hv){clearTimeout(hv.t);if(h===hv.h){render();window.scrollTo(0,hv.y);return;}}
+ else if(U.hoja&&!mia){U.hoja=null;if(history.state&&FPILA.length>1&&FPILA[FPILA.length-2]===h){U.hojaV={h:new URL(ev.oldURL).hash,y:U.hojaY||0,t:setTimeout(alHash,500)};history.forward();return;}}
+ if(!history.state)history.replaceState(1,'');window.__novAb=false;   /* 2 dic 2026 · Novedades: al cambiar de pantalla vuelven plegadas */
+ U.fAtras=FPILA.length>1&&FPILA[FPILA.length-2]===h;if(U.fAtras)FPILA.pop();else{FPILA.push(h);if(FPILA.length>60)FPILA.shift();}if(!/^#\/c\//.test(h))U.fAbre=null;render();window.scrollTo(0,0);fichaIr();}
+window.addEventListener('hashchange',alHash);
 /* la ficha al llegar: atrás → donde estaba; link de una pestaña → su plegable a la vista */
 function fichaIr(){var r=ruta(),h=location.hash;if(r.v!=='c')return;if(U.fAtras&&FY[h]!=null){window.scrollTo(0,FY[h]);return;}var k=FTAB[r.a[1]],e=r.a[1]==='notas'?document.getElementById('fs-datos'):k&&document.querySelector('[data-pk="'+k+'"]');if(e){var hh=document.querySelector('#v .hd');window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-(hh?hh.offsetHeight:60)-10));}}
 var toastT;function toast(t,uids,ms){var e=$('#toast');U.deshacer=uids&&uids.length?uids:null;e.textContent=t;if(U.deshacer){var b=document.createElement('button');b.type='button';b.dataset.act='deshacer';b.textContent='Deshacer';e.appendChild(b);}
@@ -7419,7 +7436,7 @@ async function actualizar(silencio){if(U.leyendo||!CONF)return;if(!navigator.onL
   else{j.chequeado=j.leido;D=j;try{medColaEncima();}catch(e){}cambio=true;if(!guarda(K_DATOS,D))toast('No se pudo guardar en el celular');else if(!silencio)toast('Datos actualizados');limpiarEnviados();avisoSinAplicar();}}
  catch(e){if(!silencio)toast(e.message&&!/fetch|network|load/i.test(e.message)?e.message:'No hay conexión con el puente');}
  try{sincPagosMon();}catch(e){}
- U.leyendo=false;if(!silencio)render();else renderSeguro(cambio);
+ U.leyendo=false;U.leyo=1;if(!silencio)render();else renderSeguro(cambio);
  try{antSync();}catch(e){}}   /* 29 nov 2026 · antropometría: sólo si cambió su huella */
 /* 12 nov 2026 · se actualiza solo (pedido de Ricky: lo que se cambia en el Monitor o en la app del cliente tiene que aparecer
    sin tocar nada): al abrir, al volver a la app, al recuperar internet y cada minuto mientras está a la vista. Si nada cambió,
@@ -7454,7 +7471,9 @@ async function enviarSolo(){if(!CONF||!COLA.length||U.leyendo||U.enviando||!navi
  finally{U.vuelo=null;}   /* revision-envio-mp 12 dic 2026 */
  U.enviando=false;if(bien){await actualizar(true);limpiarEnviados();renderSeguro(true);if(COLA.length)programarEnvio(avz?5000:60000);   /* 21 dic 2026 · si no entró nada, no se insiste cada 5 segundos */}
  else await actualizar(true);return true;}   /* 28 dic 2026 · true: ya pidió los datos */
-setInterval(function(){pasoSem();autoAct();},60000);document.addEventListener('visibilitychange',autoAct);window.addEventListener('online',autoAct);
+/* 31 dic 2026 · el «hace X» del pie sigue siendo cierto sin redibujar la pantalla; al cortarse internet se redibuja una vez */
+function estVivo(){var e=D&&$('.estado'),b=e&&e.querySelector('b');if(!b)return;b.textContent=hace(D.chequeado||D.leido);if(datosViejos())e.classList.add('viejo');}
+setInterval(function(){pasoSem();autoAct();estVivo();},60000);document.addEventListener('visibilitychange',autoAct);window.addEventListener('online',autoAct);window.addEventListener('offline',function(){if(D)renderSeguro();});
 
 async function enviarYActualizar(){if(U.enviando){toast('Enviando…');return;}if(U.leyendo)return;   /* revision-envio-mp 12 dic 2026 · ya se está mandando solo: se avisa */if(!navigator.onLine){toast('No hay conexión. Tus cambios siguen guardados y se mandan solos cuando vuelva.');return;}clearTimeout(envT);
  U.leyendo=true;render();var mal=false,lote=COLA.slice(0,200);U.vuelo={};lote.forEach(function(x){U.vuelo[x.uid]=1;});   /* revision-envio-mp 12 dic 2026 */
@@ -7521,11 +7540,12 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
   var kS='est|'+ps[0]+'|'+ymd(xS.f),rS=buscaK(kS),dS=rS&&rS.x.d.tipo==='soloCardio'?rS.x.d:null,sig=-1;
   semana(cS).forEach(function(z){if(sig<0&&+z.f>+xS.f&&!tiene(z.d)&&z.e!=='ok')sig=z.i;});
   U.hoja={t:'cardio',cid:ps[0],i:+ps[1],ct:dS?dS.cardio:'caminata',mn:dS?String(dS.min):'45',ca:dS?(dS.ai!=null?dS.ai:-1):sig,quitar:!!(rS&&rS.pend&&dS)};render();return;}
- if(d.est){var pe=d.est.split('|'),cE=porId(pe[0]),xe=cE&&semana(cE).filter(function(z){return z.i===+pe[1];})[0];if(!xe)return;var isoE=ymd(xe.f),k='est|'+pe[0]+'|'+isoE;
+ if(d.est){var pe=d.est.split('|'),cE=porId(pe[0]),xe=cE&&semana(cE).filter(function(z){return z.i===+pe[1];})[0];if(!xe)return;var isoE=ymd(xe.f),k='est|'+pe[0]+'|'+isoE,tE=Date.now(),rp=U.estT&&U.estT.b===d.est&&tE-U.estT.t<400;U.estT={b:d.est,t:tE};if(rp)return;   /* 31 dic 2026 · doble toque sin querer: el segundo no cuenta */
   if(xe.local&&xe.local.pend&&xe.local.v===pe[2]){var rV=buscaK(k);if(rV&&rV.pend&&enVuelo(rV.x)){avisoVuelo();return;}   /* revision-envio-mp v2 12 dic 2026 · sin revés */   /* revision-envio-mp 12 dic 2026 */
    COLA=COLA.filter(function(x){return x.k!==k;});guarda(K_COLA,COLA);render();toast('Quitado');return;}
   var dE=pe[2]==='libre'?{tipo:'libre',dia:xe.d.dia,fechaDia:isoE,libre:true,observacion:{texto:'No viene el '+DS[xe.i].toLowerCase()+' '+dm(xe.f)+' (marcado desde el celular).',fecha:hoyISO()}}:{tipo:'sesion',dia:xe.d.dia,estado:pe[2],ts:+xe.f+12*36e5,series:0,total:0};
-  encolar(pe[0],dE,[nom1(cE.nombre)+' · '+DS[xe.i].toLowerCase()+' '+dm(xe.f),pe[2]==='verde'?'Sesión hecha':pe[2]==='rojo'?'Faltó':'No viene'],k);render();toast('Guardado en el celular');return;}
+  var antE=buscaK(k),n7;encolar(pe[0],dE,[nom1(cE.nombre)+' · '+DS[xe.i].toLowerCase()+' '+dm(xe.f),pe[2]==='verde'?'Sesión hecha':pe[2]==='rojo'?'Faltó':'No viene'],k);n7=buscaK(k);n7=n7&&n7.pend?n7.x.uid:0;if(n7&&antE){U.estAnt=U.estAnt||{};U.estAnt[n7]=antE.x;if(antE.pend){U.rsRest=U.rsRest||{};U.rsRest[n7]=[antE.x];}}   /* 31 dic 2026 · «Deshacer» devuelve lo que había (ver armRestaurar y estVuelve) */
+  render();toast(nom1(cE.nombre)+', '+DS[xe.i].toLowerCase()+' '+xe.f.getDate()+': '+(pe[2]==='verde'?'hecho':pe[2]==='rojo'?'faltó':'no viene'),n7?[n7]:null);return;}
  if(d.h&&U.hoja){var ph=d.h.split('|'),H=U.hoja,tx=$('#hnota');if(tx)H.txt=tx.value;var mo=$('#hmonto');if(mo)H.monto=mo.value;
   var hn=$('#hejn');if(hn)H.nn=hn.value;var hp=$('#hejpn');if(hp)H.np=hp.value;var hc=$('#hej');if(hc)H.nn=hc.value;
   if(ph[0]==='as')H.ns=Math.max(1,Math.min(10,H.ns+(+ph[1])));if(ph[0]==='ar')H.nr=Math.max(1,Math.min(50,H.nr+(+ph[1])));
@@ -7574,8 +7594,8 @@ document.addEventListener('click',function(ev){var t=ev.target.closest('button,[
   U.hoja=null;render();toast('Guardado en el celular');return;}
  if(a==='bajaCli'){var idB=d.v,cB=porId(idB);if(!cB)return;if(U.bajaArm!==idB){U.bajaArm=idB;render();setTimeout(function(){if(U.bajaArm===idB){U.bajaArm=null;render();}},3500);return;}
   U.bajaArm=null;encolar(idB,{tipo:'bajaCliente',baja:true,nombre:cB.nombre,fecha:hoyISO()},[nom1(cB.nombre),'Dar de baja'],'baja|'+idB);render();toast('Baja guardada en el celular');return;}
- if(a==='deshacer'){var du=U.deshacer||[];if(!du.length)return;if(COLA.some(function(q){return du.indexOf(q.uid)>=0&&enVuelo(q);})){avisoVuelo(du);return;}   /* revision-envio-mp 12 dic 2026 · sigue el botón para probar de nuevo */var dn=COLA.length,dq=COLA.filter(function(q){return du.indexOf(q.uid)>=0;}).map(function(q){return q.uid;});COLA=COLA.filter(function(q){return du.indexOf(q.uid)<0;});guarda(K_COLA,COLA);armRestaurar(dq);U.deshacer=null;render();   /* 16 nov 2026 · Armar rutina: vuelven el borrador y los cambios que la rutina nueva reemplazaba */
-  if(dn===COLA.length)toast('Ya se envió: cambialo de nuevo desde el ejercicio');else toast('Deshecho');return;}
+ if(a==='deshacer'){var du=U.deshacer||[];if(!du.length)return;if(COLA.some(function(q){return du.indexOf(q.uid)>=0&&enVuelo(q);})){avisoVuelo(du);return;}   /* revision-envio-mp 12 dic 2026 · sigue el botón para probar de nuevo */var dn=COLA.length,dq=COLA.filter(function(q){return du.indexOf(q.uid)>=0;}).map(function(q){return q.uid;});COLA=COLA.filter(function(q){return du.indexOf(q.uid)<0;});guarda(K_COLA,COLA);armRestaurar(dq);var eV=estVuelve(du);U.deshacer=null;render();   /* 16 nov 2026 · Armar rutina: vuelven el borrador y los cambios que la rutina nueva reemplazaba */
+  if(eV)toast(eV);else if(!dq.length)toast('Ya se envió: cambialo de nuevo desde el ejercicio');else toast('Deshecho');return;}
  if(a==='aj-nota'){var Hn=U.hoja,cN=porId(Hn.cid),xN=cN&&semana(cN).filter(function(z){return z.i===Hn.i;})[0];if(!xN)return;
   U.hoja={t:'anotar',cid:Hn.cid,i:Hn.i,iso:Hn.iso,dia:Hn.dia,e:Hn.e,n:1,rir:null,tags:[],txt:''};var SN=seriesDe(Hn.e);for(var qN=1;qN<=SN.length;qN++){if(!serLocal(Hn.cid,Hn.iso,Hn.e,qN)){U.hoja.n=qN;break;}if(qN===SN.length)U.hoja.n=SN.length;}hojaSerie(U.hoja);render();return;}
  if(a==='vuelta'){var qv=d.v.split('|'),cv=porId(qv[0]);if(!cv)return;var n6=COLA.length;encolar(cv.id,{tipo:'vuelta',acc:qv[1],ts:Date.now()},[nom1(cv.nombre),'Volvió · '+(qv[1]==='reentrada'?'con reentrada':'donde quedó')],'vuelta|'+cv.id);render();toast(nom1(cv.nombre)+': volvió '+(qv[1]==='reentrada'?'con reentrada':'donde quedó'),COLA.slice(n6).map(function(q){return q.uid;}));return;}
