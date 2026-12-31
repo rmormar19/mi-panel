@@ -2369,9 +2369,10 @@ function cgBloque(c,sem){if(cgViajeEn(sem))return 6;var ini=parseInt(c&&c.bloque
 function cgFase(c,sem,tope){var s=cgBloque(c,sem),re=!!c&&c.reentradaSemana===sem,f;
  if(s<=2)f={rir:3};else if(s<=4)f={rir:2};else if(s===5)f={rir:1};else f={rir:3,ventana:true};
  if(tope!=null&&f.rir<tope){f.rir=tope;f.limitado=true;}f.s=s;
+ if(c&&c.esfRir==='0-1'&&!f.ventana&&tope==null)f.propio=true;   /* 31 dic 2026 · quien entrena siempre cerca del fallo (= faseCliente y bandaEsfuerzo del Monitor) */
  if(!re&&cgViajeEn(sem)){f.ventana=false;return f;}
- if(re&&CX&&sem===CX.sa&&!cgEnPausa(c)){f.s=1;f.ventana=false;f.rir=3;}return f;}
-function cgBanda(c,sem,no,tope){var f=cgFase(c,sem,tope);if(no&&no.k==='descarga')return {lo:3,hi:4,txt:'RIR 3–4 (descarga)'};if(f.ventana)return null;
+ if(re&&CX&&sem===CX.sa&&!cgEnPausa(c)){f.s=1;f.ventana=false;f.propio=false;f.rir=3;}return f;}
+function cgBanda(c,sem,no,tope){var f=cgFase(c,sem,tope);if(no&&no.k==='descarga')return {lo:3,hi:4,txt:'RIR 3–4 (descarga)'};if(f.propio||(f.ventana&&tope==null&&c.esfRir==='0-1'))return {lo:0,hi:1.5,txt:'RIR 0–1'};if(f.ventana)return null;
  if(f.limitado)return {lo:f.rir-0.5,hi:f.rir+0.5,txt:'RIR '+f.rir+' (tope clínico)'};if(f.s===5)return {lo:1,hi:2,txt:'RIR 1–2'};return {lo:f.rir-0.5,hi:f.rir+0.5,txt:'RIR '+f.rir};}
 function cgEstado(r,b,t){if(r==null)return null;if(t!=null&&r<t)return r<t-0.3?'bad':'warn';if(!b)return t!=null?'ok':r<0.7?'bad':r<1?'warn':'ok';if(r<b.lo-0.3)return 'bad';if(r<b.lo||r>b.hi+0.3)return 'warn';return 'ok';}
 /* ---- faltas parciales ---- */
