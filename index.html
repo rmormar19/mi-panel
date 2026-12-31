@@ -1640,7 +1640,7 @@ function txtObj(o){var P=acentos(o).split(',').map(function(x){return x.trim();}
 function enViaje(c,f){var e=c.estado&&c.estado.e;if(e!=='viaje'&&e!=='pausa')return false;var t=+new Date(f.getFullYear(),f.getMonth(),f.getDate());
  var de=c.estado.desde?new Date(c.estado.desde+'T00:00'):null;if(de&&!isNaN(de)&&t<+de)return false;var vh=viajeHasta(c);if(vh&&t>+vh)return false;return true;}
 function viajeTxt(c){var vh=viajeHasta(c),e=c.estado.e;return (e==='viaje'?'✈️ De viaje':'⏸️ En pausa')+(vh?' hasta el '+dm(vh):'');}
-function viajeHasta(c){var t=c.estado&&c.estado.txt||'',m=t.match(/hasta (?:el )?(?:[a-záéíóúñ]+ )?(\d{1,2})\/(\d{1,2})/i);if(!m)return null;var r=new Date((c.estado.desde||'')+'T00:00'),h=isNaN(r)?new Date():r,y=h.getFullYear(),f=new Date(y,+m[2]-1,+m[1]);/* 27 dic 2026 · revisión: el año sale de cuándo se fue */if(+f<+h-(isNaN(r)?180:150)*864e5)f=new Date(y+1,+m[2]-1,+m[1]);return f;}
+function viajeHasta(c){var t=c.estado&&c.estado.txt||'',D='(?:el )?(?:[a-záéíóúñ]+ )?(\\d{1,2})\\/(\\d{1,2})',r=new Date((c.estado&&c.estado.desde||'')+'T00:00'),h=isNaN(r)?new Date():r;function f(m,q){if(!m)return null;var y=h.getFullYear(),x=new Date(y,+m[2]-1,+m[1]-q);/* 27 dic 2026 · revisión: el año sale de cuándo se fue */if(+x<+h-(isNaN(r)?180:150)*864e5)x=new Date(y+1,+m[2]-1,+m[1]-q);return x;}var a=f(t.match(new RegExp('hasta '+D,'i')),0),b=a||c.estado&&c.estado.e==='viaje'?f(t.match(new RegExp('vuelve (?:a entrenar )?'+D,'i')),1):null;return a&&b?(+b>+a?b:a):a||b;}   /* 31 dic 2026 · si dice qué día vuelve, hasta el día anterior (= monRangosViaje) */
 function enPauta(c,i){var P=((c.datos||{}).diasPauta||[]).map(function(x){return iDia(x);});return P.length?P.indexOf(i)>=0:(i>=1&&i<=5);}
 /* cuenta para el cumplimiento: días ya pasados con entreno, y hoy solo si ya está marcado */
 function cuenta(e,f,todo){if(e==='de'||e==='li'||e==='vj')return false;if(todo)return true;var h=+hoy0();return +f<h||(+f===h&&(e==='ok'||e==='fa'));}
@@ -2242,7 +2242,7 @@ function cgKg(t,e){if(typeof PESOS==='undefined')return null;var l=null,b=0,g;tr
    no encuentran nada ---- */
 var CX=null,   /* lo de este cliente mientras dura cgCalc: {c, base, sa: semana en curso, regla, vj: días de viaje, viajes, pausas} */
  CG_RE_VIA=/\b(de viaje|viaj[aeo]|viajara|se va|se fue|vacacion|no va a (venir|ir|entrenar|poder)|no viene|no vendra|no puede venir|deja de venir|dejo de venir|ausente|ausencia|en pausa|baja temporal|licencia|reposo|internad)/,
- CG_RE_LARGA=/\b(hasta|desde|semana|semanas|dias|mes|meses|vacacion|se va|se fue|viaja|viajo|viajara|no va a|no viene|no vendra|deja de|en pausa|baja temporal|licencia|reposo|internad)/,
+ CG_RE_LARGA=/\b(hasta|desde|semana|semanas|dias|mes|meses|vacacion|se va|se fue|viaja|viajo|viajara|no va a|no viene|no vendra|deja de|en pausa|baja temporal|licencia|reposo|internad)|^(?=[\s\S]*\bviaj)[\s\S]*(?:\bvuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?\d{1,2}\/\d{1,2}|\bdel (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? al (?:[a-z]+ )?\d{1,2}\/\d{1,2})/,
  CG_RE_VOLVIO=/^\s*(retoma|retomo|vuelve|volvio|alta|reanuda|regresa|regreso)\b|\b(vuelve a entrenar|vuelve a venir|volvio a entrenar|volvio a venir|retoma (el )?entren|re ?entrada|reincorpor|ya volvio|volvio de|regreso de|de vuelta)\b/,
  CG_RE_VPREF=/^\s*(retoma|retomo|vuelve|volvio|alta|reanuda|regresa|regreso|re ?entrada)\b/,CG_RE_VPAS=/\b(volvio|regreso|ya volvio|post|despues del?|tras el)\b/,
  CG_RE_ENTERA=/toda la semana|semana entera|toda la semna|todos los dias|no vino en la semana/;
@@ -2260,7 +2260,7 @@ function cgRangos(c,base){var out=[];(c.observaciones||[]).map(function(o){var t
   var desde=cgDia0(t),ds,h;if(/\bmanana\b/.test(n))desde+=864e5;ds=cgDM(n,t,/se (?:va|fue) (?:de viaje )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);
   /* 27 dic 2026 · revisión: «del 2/1 al 15/1», «desde el 28/12» y la salida de diciembre anotada en enero (= monRangosViaje) */
   if(ds==null)ds=cgDM(n,t,/\b(?:desde(?: el)?|del(?= (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? (?:al|hasta)\b)) (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(ds!=null)desde=ds;
-  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null)h=cgDM(n,t,/\b(?:desde(?: el)?|del) (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? al (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null){h=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h!=null)h-=864e5;}
+  h=cgDM(n,t,/hasta (?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(h==null)h=cgDM(n,t,/\b(?:desde(?: el)?|del) (?:[a-z]+ )?\d{1,2}\/\d{1,2}(?:\/\d{2,4})? al (?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);var vu=cgDM(n,t,/vuelve (?:a entrenar )?(?:el )?(?:[a-z]+ )?(\d{1,2})\/(\d{1,2})/);if(vu!=null&&(h==null||vu-864e5>h))h=vu-864e5;
   if(ds!=null){var q=new Date(ds),an=Date.UTC(q.getUTCFullYear()-1,q.getUTCMonth(),q.getUTCDate());if(an>t-150*864e5&&((h!=null&&h<ds)||!/\bse va\b/.test(n)))desde=an;}
   out.push({desde:desde,hasta:h==null?Infinity:h});});return out;}
 /* los días de la rutina y del historial que caen en un viaje; sin marcar no están planificados ni faltados (monEnViaje) */
@@ -7298,7 +7298,7 @@ function carZona(z){return (String(z&&z.zona!=null?z.zona:'').match(/[1-5]/)||['
 function carInd(z){return !!z&&!!z.tipo&&!z.estado&&!z.minReal&&!z.fc;}
 function carK(z){var o={};['tipo','modo','cant','zona','intensidad','inclinacion','velocidad','cuando','nota'].forEach(function(x){o[x]=rsTx(z[x]);});o.zona=carZona(z);if(z.pr==='dia'||z.pr==='fijo')o.pr=z.pr;return o;}   /* pr: 'dia' = sólo ese día, 'fijo' = el de siempre: el armado de la semana que viene no los copia */
 function carLista(d){return ((d&&d.cardio)||[]).filter(carInd).map(carK);}
-function carIgual(a,b){return ['tipo','cant','zona','cuando'].every(function(k){return rsTx(a[k])===rsTx(b[k]);});}
+function carIgual(a,b){var t=function(k,q){var v=rsTx(k[q]).trim();return q==='zona'?v.replace(/^z/i,''):q==='modo'?v||'min':q==='tipo'?N(v):v;};return ['tipo','modo','cant','zona','cuando'].every(function(q){return t(a,q)===t(b,q);});}   /* 31 dic 2026 · = APPX.carIgual del Monitor y carIgual_ del puente: también minutos o kilómetros, y «Z2» = «2» */
 /* = APPX, case 'cardioDia' (Monitor y servidor) y encima_ del puente */
 function carDiaMP(R,d){var C=(Array.isArray(d.cardio)?d.cardio:[]).filter(function(k){return rsObj(k)&&rsTx(k.tipo).trim();}).slice(0,10);
  (Array.isArray(d.dias)?d.dias:[]).slice(0,7).forEach(function(n){var i=rsIdx(n);if(i<0)return;var dd=R.filter(function(x){return x&&rsIdx(x.dia)===i;})[0];if(dd&&!ccDiaLibre(dd))return;
