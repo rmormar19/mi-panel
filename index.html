@@ -6248,14 +6248,16 @@ function records(cx,S){ S=(S||semanas(cx)).slice().sort(function(a,b){ return +a
      if(esRec){ ev.push({n:x.n,v:v,r:x.r,u:u,f:x.f}); ult=ev[ev.length-1]; }
      /* 24 dic 2026 · mismo peso con más repeticiones: es la mejor marca de la lista. 25 dic 2026 · y también «Último récord» (ult), que si no
         quedaba en uno más viejo que los de Progreso; el mismo día gana el de más peso. ev sigue siendo sólo más peso */
-     if(b&&v===b.v&&(x.r||0)>(b.r||0)){ b.r=x.r; b.f=x.f; b.i=ord++; if(!ult||+x.f>+ult.f) ult={n:x.n,v:v,r:x.r,u:u,f:x.f}; }
-     if(!b||v>b.v) best[x.k]={n:x.n,v:v,r:x.r,u:u,f:x.f,rec:esRec,i:ord++}; });
+     if(b&&v===b.v&&(x.r||0)>(b.r||0)){ b.r=x.r; b.f=x.f; b.pri=false; b.i=ord++; if(!ult||+x.f>+ult.f) ult={n:x.n,v:v,r:x.r,u:u,f:x.f}; }
+     if(!b||v>b.v) best[x.k]={n:x.n,v:v,r:x.r,u:u,f:x.f,rec:esRec,pri:!b,i:ord++}; });
   /* 19 dic 2026 · revisión diaria (error 3): «Esta semana hiciste 1» con tres marcas de esta semana en la lista, y dos del mismo día sin
      «Nuevo». La etiqueta pedía b.rec (superó una marca anterior en la misma unidad) y el contador contaba eventos por ejercicio: un
      ejercicio nuevo o con otra unidad quedaba con fecha de esta semana, sin etiqueta y sin contar. Regla única: récord (mejor marca de
-     la lista) con fecha en la semana en curso (lunes de HOY a hoy) = nuevo; el contador es cuántos de la lista son nuevos. */
+     la lista) con fecha en la semana en curso (lunes de HOY a hoy) = nuevo; el contador es cuántos de la lista son nuevos.
+     2 ene 2027 · revisión: la primera vez de un ejercicio no supera nada, así que no es un récord nuevo («Último récord» ya no la contaba).
+     Lleva «Primera vez» (primera) y no entra en el contador. */
   lun=+lunRef(cx);
-  var mejor=Object.keys(best).map(function(k){ var b=best[k]; return {n:b.n,v:b.v,r:b.r,u:b.u,f:b.f,rec:b.rec,nuevo:+b.f>=lun&&+b.f<=hoy,i:b.i}; })
+  var mejor=Object.keys(best).map(function(k){ var b=best[k]; return {n:b.n,v:b.v,r:b.r,u:b.u,f:b.f,rec:b.rec,nuevo:!b.pri&&+b.f>=lun&&+b.f<=hoy,primera:!!b.pri&&+b.f>=lun&&+b.f<=hoy,i:b.i}; })
    .sort(function(a,b){ return (+b.f-+a.f)||(a.i-b.i); }).map(function(b){ delete b.i; return b; });
   return {ev:ev,mejor:mejor,nuevos:mejor.filter(function(b){ return b.nuevo; }).length,ult:ult}; }
 function ultimoRecord(cx,S){ return records(cx,S).ult; }
@@ -6265,7 +6267,7 @@ var TROFEO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
    Sin marcas, nada. o.n: cuántos se ven cerrados (4). El botón lleva data-rec="1" (abrir) o "0" (cerrar). */
 function recordsHTML(cx,S,o){ o=o||{}; var K=records(cx,S),M=K.mejor,n=o.n||4; if(!M.length) return '';
   var L=o.todos?M:M.slice(0,n);
-  var filas=L.map(function(b){ return '<div class="prr'+(b.nuevo?' prnv':'')+'"><span class="prn"><b>'+esc(nombreEj(b.n))+'</b><span class="s">'+marcaTxt(b)+'</span></span><span class="prf">'+(b.nuevo?'<span class="chip prnuevo">Nuevo</span>':'')+'<small>'+fechaCorta(cx,b.f)+'</small></span></div>'; }).join('');
+  var filas=L.map(function(b){ return '<div class="prr'+(b.nuevo?' prnv':'')+'"><span class="prn"><b>'+esc(nombreEj(b.n))+'</b><span class="s">'+marcaTxt(b)+'</span></span><span class="prf">'+(b.nuevo?'<span class="chip prnuevo">Nuevo</span>':b.primera?'<span class="chip">Primera vez</span>':'')+'<small>'+fechaCorta(cx,b.f)+'</small></span></div>'; }).join('');
   var pie=M.length>n?'<button type="button" class="sec full prvt" data-rec="'+(o.todos?'0':'1')+'" aria-expanded="'+(o.todos?'true':'false')+'">'+(o.todos?'Ver menos':'Ver los '+M.length+' récords')+'</button>':'';
   /* 7 dic 2026 · explicaciones plegadas: con el patrón, «Tu mejor marca…» se pliega y «Esta semana hiciste N» (un dato) queda a la vista */
   /* el dato lleva el espacio de adelante como siempre: Mi panel lo pasa a tercera persona con .replace(' Esta semana hiciste ', …) */
