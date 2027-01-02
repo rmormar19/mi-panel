@@ -1824,7 +1824,7 @@ function tile(go,ic,t,sub,num,cls){return '<button type="button" class="tile '+(
 
 V.clientes=function(){var L=CL(),q=N(U.q),F={act:function(c){return !ausente(c);},aus:ausente,todos:function(){return true;}};
  var vis=L.filter(F[U.filtro]||F.todos).filter(function(c){return !q||N(c.nombre).indexOf(q)>=0;}),cb=cobros();
- var pagoDe=function(c){var x=(cb.L||[]).filter(function(z){return z.c&&z.c.id===c.id;})[0];if(!x)return '';return x.pago?'<span class="chip ok">Pagó</span>':x.cuota?'<span class="chip wa">Debe</span>':'';};
+ var pagoDe=function(c){var x=(cb.L||[]).filter(function(z){return z.c&&z.c.id===c.id;})[0];if(!x)return '';return x.pago?'<span class="chip ok">Pagó</span>':x.cuota&&!x.ap?'<span class="chip wa">Debe</span>':'';};
  return cab('Clientes',L.length+' clientes')+'<input class="buscar" type="search" id="q" placeholder="Buscar cliente" value="'+esc(U.q)+'" autocomplete="off" aria-label="Buscar cliente">'+
   '<div class="tabs" role="group" aria-label="Filtro">'+[['act','Activos'],['aus','De viaje o en pausa'],['todos','Todos']].map(function(f){return '<button type="button" data-filtro="'+f[0]+'" aria-pressed="'+(U.filtro===f[0])+'">'+f[1]+'</button>';}).join('')+'</div>'+
   '<button type="button" class="sec ncli" data-act="nuevoCli">+ Nuevo cliente</button>'+altasPendHTML()+
@@ -3592,7 +3592,7 @@ function ejG(vals,labs,tit,col,uni,mejor,nom,key){if(vals.length===1)return evUn
 /* 1 ene 2027 · Ricky: «Quiero poder presionar en cualquiera de los cuadrantes y me lleve al dato con el gráfico». Con una sola medición, su
    punto (el mismo dibujo que las variables ISAK, antVarHTML) y que con la próxima se ve el cambio */
 function evUno(v,cuando,col,uni,nom){return '<svg class="mpv-uno" viewBox="0 0 340 104" width="100%" role="img" aria-label="'+antEsc(nom)+': '+antF(v)+' '+uni+', una sola medición"><line x1="30" x2="330" y1="58" y2="58" stroke="var(--line)"/><circle cx="180" cy="58" r="6.5" fill="'+col+'" stroke="var(--surf)" stroke-width="2"/><text x="180" y="38" text-anchor="middle" font-size="15" font-weight="700" fill="'+col+'">'+antF(v)+' '+uni+'</text><text x="180" y="88" text-anchor="middle" font-size="12" fill="var(--tx3)">'+antEsc(cuando)+'</text></svg><p class="ghint">Con la próxima medición vas a ver el cambio.</p>';}
-function evMets(ant){var M=EV_MET.map(function(k){return ANT_MET.filter(function(m){return m[0]===k;})[0];}).filter(function(m){return m&&antSerie(ant,m[0]).length>0;}),sc=!M.some(function(m){return m[0]==='cintura';});return M.filter(function(m){return m[0]!=='masa'||sc;});}   /* 19 dic 2026 · Peso sólo si no hay cintura */
+function evMets(ant){var M=EV_MET.map(function(k){return ANT_MET.filter(function(m){return m[0]===k;})[0];}).filter(function(m){return m&&antSerie(ant,m[0]).length>0;}),sc=antSerie(ant,'cintura').length<2;return M.filter(function(m){return m[0]!=='masa'||sc;});}   /* 19 dic 2026 · Peso sólo si no hay cintura (2 ene 2027: o si se midió una sola vez) */
 function evDest(ant,k){var md=k==='masa'||k==='cintura';if(md&&puedeMed(k,2))return 'med';if(evMets(ant).some(function(m){return m[0]===k;}))return 'evo';if(md&&puedeMed(k,1))return 'med';return '';}
 function evaHTML(c,ant,seg,fem){var E=ant.evs,n=E.length,ul=E[n-1],pr=n>1?E[n-2]:null,d=ul.d,pd=pr?pr.d:null,ct=antCtlUlt(ant),C=(ant.ctl||[]);fem=!!fem||ant.sexo==='F';
  var s=seg+'<p class="sub mpa-hp'+(n>1||ct?'':' uno')+'">'+(n>1?n+' evaluaciones · la última el '+antFecha(ul.fecha):'Evaluación del '+antFecha(ul.fecha))+(ct?' · control el '+antFecha(ct.fecha):'')+'</p>';
